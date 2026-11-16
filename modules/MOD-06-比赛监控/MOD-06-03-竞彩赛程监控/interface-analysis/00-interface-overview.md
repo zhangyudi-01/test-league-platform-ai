@@ -41,7 +41,7 @@ data-backend operation 使用 `/sporttery/...`；设计文档/权限配置列出
 
 | Finding ID | 等级 | 发现 | 依据与后续处理 |
 |---|---|---|---|
-| IAF-001 | 高 | 模块需求要求按事件更新时间最大值决定行颜色，详细设计 §8.2 明确 `update_time DESC,event_id DESC`；当前 Rules 排序键是事件 `createTime DESC,eventId DESC`。 | 业务预期按 update_time 口径确定；API-001 分析记录实现偏差，测试构造 create/update 时间顺序交叉的数据，不把 create_time 写成预期。 |
+| IAF-001 | 高 | 模块需求要求按事件更新时间最大值决定行颜色，详细设计 §8.2 明确 `update_time DESC,event_id DESC`；当前 Rules 排序键是事件 `createTime DESC,eventId DESC`。 | 业务预期按 update_time 口径确定；API-001 记录实现偏差，测试构造每条自身合法（`update_time >= create_time`）且多事件时间交叉的数据（先建后更 vs 后建未更），不把 create_time 写成预期。 |
 | IAF-002 | 中 | 用户确认详细设计中的事件快照和关联任务描述是旧口径，并最新更正事件标题取 `event_name`；当前本地 Service 仍取 `reason_title`。 | 按模块 Q-004 设计预期，不加入旧任务或快照字段；记录字段映射实现差异，实际接口返回尚未验证。 |
 | IAF-003 | 中 | 多个 OpenAPI 参数标记 `required:false`，但 Service 将其作为必需并返回业务 code=2；备注 POST schema 也没有 `required` 字段或 `remark` 长度边界。 | 接口测试可按运行时业务校验测试缺参；建议接口文档补齐 required、maxLength、响应错误 schema 与参数格式错误行为。 |
 | IAF-004 | 已确认 | Live operation 接受 sportId=1/2；当前链路分别查竞彩赛程，但旧版 `/s-match/live` 只实现纳米/贝泰足球进程，未发现篮球进程分支。 | 用户确认沿用旧进程并增加 `if_change`，旧代码没有的篮球进程本轮不新增；见 [API-002 Q-001](../interfaces/API-002-get-match-live/clarification-questions.md)。入口接受 `2` 不等于篮球进程已支持，也不推定篮球请求的空数组或错误响应。 |

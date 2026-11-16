@@ -61,7 +61,7 @@ data-backend operation 为 `GET /sporttery/match-monitor`；管理端 BFF 路径
 7. `drawStatus` 由竞彩 `sell_status` 派生：`sell_status=4` 为 1/“已开奖”，其他值（0待开售/1已开售/2暂停销售/3已停售）为 0/“未开奖”。
 8. `eventCount` 按 `sport_id + source_id(竞彩官方 matchId)` 统计当前竞彩事件表匹配行数；列表计数查询不加事件详情接口使用的 `source_type=SPORTTERY` 条件。`remarkCount` 按 `sport_id + official matchId + remark_type=1` 统计。事件计数可能与事件详情接口返回条数不同，若存在同键的其他 source_type 事件，这是两个查询口径的差异，不可假设相等。
 9. 颜色异常类型由竞彩事件 `reason_title` 判定，当前不使用 `sporttery_task` 和 `confirm_result`。按事件更新时间选择：比赛提前为 `RED`，推迟为 `YELLOW`，取消/中断/腰斩为 `ORANGE`，比赛方变更为 `GREEN`；无事件返回 `NONE`。同更新时间按详细设计中事件 ID 倒序决胜。用户最新确认的“比赛方变更”替代原需求与详细设计中的“球队变更”，见 Q-011。
-10. 返回列表不分页。空开赛时间行保留且排在有开赛时间行之后；其余按竞彩编号中的数字部分升序，无法解析编号的记录置后，同号按官方 `matchId` 排序。
+10. 返回列表不分页。先按业务日正序排列；同一业务日内，空开赛时间行保留且排在有开赛时间行之后，其余按竞彩编号中的数字部分升序，无法解析编号的记录置后，同号按官方 `matchId` 排序。
 
 排序、行颜色及集合/null 语义依据当前需求、用户确认和 FC-001/DC-001；历史详细设计中的任务解除规则本期不适用。
 
@@ -126,7 +126,7 @@ data-backend operation 为 `GET /sporttery/match-monitor`；管理端 BFF 路径
 
 | 事项 | 业务依据 | 当前实现/契约差异 | 本分析处理 |
 |---|---|---|---|
-| 行颜色事件选取时间 | 需求 RSU-008 写“事件更新时间最大”；竞彩管理详细设计 §8.2 明确 `update_time DESC,event_id DESC` | 当前 Rules 使用 `create_time DESC,event_id DESC` | 按更具体的业务详细设计作为预期；当前实现记为高风险偏差，测试需使用 create/update 时间顺序交叉数据，不把 create_time 改写成需求 |
+| 行颜色事件选取时间 | 需求 RSU-008 写“事件更新时间最大”；竞彩管理详细设计 §8.2 明确 `update_time DESC,event_id DESC` | 当前 Rules 使用 `create_time DESC,event_id DESC` | 按更具体的业务详细设计作为预期；当前实现记为高风险偏差。测试构造自身合法（每条记录 `update_time >= create_time`）且时间交叉的数据（EX000000017 先建后更 vs EX000000018 后建未更），不把 create_time 改写成需求 |
 | 足球 live 对象 | 需求 RSU-004 与用户回答 Q-001 确认列表返回五字段对象，沿用历史列表映射；用户反馈开发已修复 | 新版 OpenAPI 已引用五字段 DTO；本地子模块 `95884a32` 的列表 DTO/Service 未体现该修复 | 不以旧源码否定用户反馈；需取得修复后的源码或运行证据，核验映射及部署状态 |
 | 直播对象的 null/字段存在性 | 模块 Q-003 及沿用的历史列表空值口径 | OpenAPI 3.1 未声明字段 `required`，对象和状态/时钟字段的类型未包含 `null` | 按业务口径设计断言；建议补充文档的字段存在性及可空定义，实际返回待验证 |
 | 状态文案字段 | 需求要求页面显示状态、开奖文案 | 当前列表 DTO/OpenAPI 仅提供数值 `matchStatus`、`drawStatus`，没有 `matchStatusName`、`drawStatusName` | 文案及“未匹配”是页面展示；不把两个人造 Name 字段作为 API 响应预期 |

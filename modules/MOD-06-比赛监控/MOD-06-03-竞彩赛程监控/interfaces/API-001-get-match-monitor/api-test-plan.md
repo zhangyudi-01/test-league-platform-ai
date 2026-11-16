@@ -80,7 +80,7 @@
 | 36 | 主客队排名 | 【方向一致】标准比赛主、客排名不同，竞彩赛程 `if_change=0` → `homePosition`、`awayPosition` 分别对应标准主、客排名 | RSU-003、DC-001 |
 | 37 | 主客队排名 | 【方向互换】标准比赛主、客排名不同，竞彩赛程 `if_change=1` → 两侧排名交换以对齐竞彩队序，竞彩主客球队 ID 和名称不交换 | RSU-002、RSU-003、DC-001 |
 | 38 | 主客队排名 | 【单侧无排名】标准比赛只有一侧排名，且 `if_change=1` → 有排名值与 `null` 按对调后的竞彩主客位置返回 | RSU-003、模块 Q-003、DC-001 |
-| 39 | 比赛状态 | 【标准状态为空】标准比赛存在但 `status_id=null` → 对应列表行 `matchStatus=null`，不把其他比赛状态填入该行 | RSU-004、模块 Q-003、DC-001 |
+| 39 | 比赛状态 | 【标准状态透传】关联标准比赛处于未开赛状态（`status_id=1000`） → 对应列表行 `matchStatus=1000`，原样透传标准比赛状态 | RSU-004、模块 Q-003、DC-001 |
 | 40 | 贝泰直播对象 | 【赛中状态与五字段映射】足球赛程关联的标准比赛分别处于比赛中子状态 `status_id=1100`、`1101`、`1102`、`1103`，存在贝泰 ID 且贝泰 live 行存在；三个 ID 均不同 → 对象 `matchId` 对应贝泰 ID，`status`、`matchStatus`、`matchClock`、`stoppageClock` 分别对应该 live 行源值 | API-001 Q-001、RSU-004、ADC-001 |
 | 41 | 贝泰直播对象 | 【状态字段不混淆】赛中足球标准比赛的 `status_id` 与其贝泰 live 的 `match_status` 分别为不同值 → 顶层 `matchStatus` 返回前者，直播对象内的 `matchStatus` 返回后者 | OpenAPI、API-001 Q-001、ADC-001 |
 | 42 | 贝泰直播对象 | 【无贝泰 ID】足球标准比赛存在但 `beitai_match_id=null` → 列表行保留，`beitaiFootballMatchLiveDTO=null` | API-001 Q-001、模块 Q-003、ADC-001 |
@@ -128,7 +128,7 @@
 | 84 | 比赛状态 | 【标准状态原值】关联标准比赛的 `status_id` 为已知值 → 列表 `matchStatus` 原样等于该值 | OpenAPI、RSU-004、DC-001 |
 | 85 | 足球比分 | 【官方半场缺失不补齐】已开奖，官方半场为 null、全场为 `3:1`，标准半场主客为 1、2，`if_change=1` → `score.half=null`、`score.full="3:1"`、`score.source=SPORTTERY` | API-001 Q-008、DC-001 |
 | 86 | 足球比分 | 【官方全场缺失不补齐】已开奖，官方半场为 `1:0`、全场为 null，标准全场主客为 2、3，`if_change=0` → `score.half="1:0"`、`score.full=null`、`score.source=SPORTTERY` | API-001 Q-008、DC-001 |
-| 87 | 贝泰直播对象 | 【非比赛中状态不返回直播】足球标准比赛分别处于未开赛 `1000`、完场 `1200`、推迟 `1300`、中断 `1400`、腰斩 `1500`、取消 `1600`、待定 `1700` 或 `status_id=null`，且对应贝泰 live 行均存在 → 均返回 `beitaiFootballMatchLiveDTO=null`，仅比赛中状态返回 live 对象 | RSU-004、ADC-001 |
+| 87 | 贝泰直播对象 | 【非比赛中状态不返回直播】足球标准比赛分别处于未开赛 `1000`、完场 `1200`、推迟（`1300`、`1301`）、中断 `1400`、腰斩 `1500`、取消 `1600`、待定 `1700`，且对应贝泰 live 行均存在 → 均返回 `beitaiFootballMatchLiveDTO=null`，仅比赛中状态返回 live 对象 | RSU-004、ADC-001 |
 | 88 | 足球比分 | 【官方全空不回退】已开奖，竞彩半场和全场均为 null，标准半场和全场有值 → `score=null` | API-001 Q-010、DC-001 |
 | 89 | 篮球比分 | 【官方全场缺失不回退】已开奖，竞彩 `home_score`、`away_score` 均为 null，标准全场比分有值 → `score=null` | API-001 Q-010、DC-001 |
 | 90 | 事件颜色 | 【无事件】目标赛程没有竞彩事件和任务 → `rowColor="NONE"` | API-001 Q-007、DC-001 |
@@ -138,7 +138,7 @@
 | 94 | 事件颜色 | 【比赛中断】仅存在本场 `event_name="比赛中断"` 的竞彩事件，无任务 → `rowColor="ORANGE"`，`taskType="比赛中断"` | RSU-008、API-001 Q-007、DC-001 |
 | 95 | 事件颜色 | 【比赛腰斩】仅存在本场 `event_name="比赛腰斩"` 的竞彩事件，无任务 → `rowColor="ORANGE"`，`taskType="比赛腰斩"` | RSU-008、API-001 Q-007、DC-001 |
 | 96 | 事件颜色 | 【比赛方变更】仅存在本场 `event_name="比赛方变更"` 的竞彩事件，无任务 → `rowColor="GREEN"`，`taskType="比赛方变更"` | RSU-008、API-001 Q-007、Q-011、DC-001 |
-| 97 | 事件颜色 | 【更新时间优先】本场提前事件创建更晚但更新时间更早，推迟事件创建更早但更新时间更晚，无任务 → `rowColor="YELLOW"` | RSU-008、API-001 Q-007、DC-001 |
+| 97 | 事件颜色 | 【多事件按更新时间倒序取最新】同一赛程先后存在比赛推迟与比赛提前事件，推迟事件先创建后被更新（更新时间最新），提前事件后创建且未变动（创建时间较新），按更新时间倒序取最新事件（推迟生效） → `rowColor="YELLOW"`，`taskType="比赛推迟"` | RSU-008、API-001 Q-007、DC-001 |
 | 98 | 事件颜色 | 【更新时间相同】本场提前和推迟事件更新时间相同，推迟事件 ID 更大，无任务 → `rowColor="YELLOW"` | 详细设计 §8.2、API-001 Q-007、DC-001 |
 | 99 | 事件颜色 | 【比赛及项目隔离】足球和篮球赛程官方 ID 相同，足球仅有提前事件、篮球仅有比赛方变更事件，无任务 → 足球 `rowColor="RED"`，篮球 `rowColor="GREEN"` | RSU-008、API-001 Q-007、Q-011、DC-001 |
 | 100 | 事件颜色 | 【非颜色事件】本场仅有不属于六类异常的竞彩事件，无任务 → `rowColor="NONE"` | 详细设计 §8.2、API-001 Q-007、DC-001 |
@@ -152,15 +152,28 @@
 | 108 | 足球比分 | 【官方比分为空串或占位符】已开奖，足球竞彩 `half_score=""`、`full_score="-"` → 均不视为有效 `N:M` 比分，`score=null` | RSU-005、模块 Q-003、DC-001 |
 | 109 | 列表排序 | 【跨项目编号交叉排序】同一业务日同时存在足球 `周二002` 与篮球 `周二001` 且开赛时间均非空，查询 `sportIds=[1,2]` → 合并后按编号数值全局升序，篮球 `周二001` 排在足球 `周二002` 之前 | RSU-001、RSU-002、DC-001 |
 | 110 | 主客队排名 | 【标准排名为空串】关联标准比赛一侧排名为空字符串 `""`、另一侧有排名 → 空串侧归一化返回 `null`，有值侧正常返回 | RSU-003、模块 Q-003、DC-001 |
+| 111 | 列表排序 | 【业务日优先于编号排序】跨业务日区间内，较早业务日存在编号为 `周二001`、`周二002` 的赛程，较晚业务日存在编号为 `周三001`、`周三002` 的赛程（含跨运动项目） → 先按 `businessDate` 升序，同一业务日内再按编号数值升序排列（`周二001`、`周二002`、`周三001`、`周三002`），不把不同业务日的同编号赛程排在一起 | RSU-002、DC-001 |
+| 112 | 贝泰直播对象 | 【直播clock与status双null】足球标准比赛处于比赛中（`status_id=1100`），贝泰 live 存在，`match_clock=null`、`stoppage_clock=null`、`match_status=null` → 直播对象 `matchClock=null`、`stoppageClock=null`、`matchStatus=null`（对应前端规则 a.ii：双空回退展示“比赛中”） | RSU-004、ADC-001 |
+| 113 | 贝泰直播对象 | 【进行中状态live】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=null`、`match_status="live"` → 直播对象 `matchClock="10'"`、`stoppageClock=null`、`matchStatus="live"`（对应前端规则 a.iii：进行中状态集显示时钟分钟值） | RSU-004、ADC-001 |
+| 114 | 贝泰直播对象 | 【进行中状态1st_half(补时空串)】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=""`、`match_status="1st_half"` → 直播对象 `matchClock="10'"`、`stoppageClock=""`、`matchStatus="1st_half"`（对应前端规则 a.iii：补时空串视为空，显示时钟分钟值 10'） | RSU-004、ADC-001 |
+| 115 | 贝泰直播对象 | 【进行中状态2nd_half】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=null`、`match_status="2nd_half"` → 直播对象 `matchClock="10'"`、`stoppageClock=null`、`matchStatus="2nd_half"`（对应前端规则 a.iii：下半场无补时显示时钟分钟值 10'） | RSU-004、ADC-001 |
+| 116 | 贝泰直播对象 | 【进行中状态overtime(补时空串)】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=""`、`match_status="overtime"` → 直播对象 `matchClock="10'"`、`stoppageClock=""`、`matchStatus="overtime"`（对应前端规则 a.iii：加时补时空串显示时钟分钟值 10'） | RSU-004、ADC-001 |
+| 117 | 贝泰直播对象 | 【进行中状态1st_extra】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=null`、`match_status="1st_extra"` → 直播对象 `matchClock="10'"`、`stoppageClock=null`、`matchStatus="1st_extra"`（对应前端规则 a.iii：加时上半场无补时显示时钟分钟值 10'） | RSU-004、ADC-001 |
+| 118 | 贝泰直播对象 | 【进行中状态2nd_extra(补时空串)】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=""`、`match_status="2nd_extra"` → 直播对象 `matchClock="10'"`、`stoppageClock=""`、`matchStatus="2nd_extra"`（对应前端规则 a.iii：加时下半场补时空串显示时钟分钟值 10'） | RSU-004、ADC-001 |
+| 119 | 贝泰直播对象 | 【非进行中状态paused(补时空串)】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=""`、`match_status="paused"` → 直播对象 `matchClock="10'"`、`stoppageClock=""`、`matchStatus="paused"`（对应前端规则 a.iii：补时空串且非进行中状态集显示 match_status 值 paused） | RSU-004、ADC-001 |
+| 120 | 贝泰直播对象 | 【时钟非空状态为空串】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="10'"`、`stoppage_clock=null`、`match_status=""` → 直播对象 `matchClock="10'"`、`stoppageClock=null`、`matchStatus=""`（对应前端规则 a.iii：状态为空串回退展示“比赛中”，不展示空白字符串） | RSU-004、ADC-001 |
+| 121 | 贝泰直播对象 | 【补时双非空2nd_half】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="90'"`、`stoppage_clock="3'"`、`match_status="2nd_half"` → 直播对象 `matchClock="90'"`、`stoppageClock="3'"`、`matchStatus="2nd_half"`（对应前端规则 a.iv：双非空拼接展示 90'+3'） | RSU-004、ADC-001 |
+| 122 | 贝泰直播对象 | 【非进行中补时paused】足球标准比赛处于比赛中，贝泰 live 存在，`match_clock="45'"`、`stoppage_clock="2'"`、`match_status="paused"` → 直播对象 `matchClock="45'"`、`stoppageClock="2'"`、`matchStatus="paused"`（对应前端规则 a.iv：双非空透传供前端处理） | RSU-004、ADC-001 |
+| 123 | 贝泰直播对象 | 【直播字段空字符串】足球标准比赛处于比赛中，贝泰 live 存在，`status="closed"`、`match_status=""`、`match_clock=""`、`stoppage_clock=""` → 直播对象 `status="closed"`、`matchStatus=""`、`matchClock=""`、`stoppageClock=""`（数据库空字符串场景完整透传不转为 null） | RSU-004、ADC-001 |
 
 ## 四、需求覆盖与职责边界
 
 | 需求 | 接口方案去向 | 其他层边界 |
 | --- | --- | --- |
 | RSU-001 运动项目、业务日及自动刷新 | 1～17、75～77 覆盖 API 参数；自动刷新不由该接口参数控制 | 刷新间隔和定时触发属于功能测试 |
-| RSU-002 列表字段、编号排序、不分页 | 18～32、101～103、109 | 页面字段展示和可读性属于功能测试 |
+| RSU-002 列表字段、业务日与编号排序、不分页 | 18～32、101～103、109、111 | 页面字段展示和可读性属于功能测试 |
 | RSU-003 主客排名 | 36～38、105、110 | 无排名时是否隐藏由页面验证 |
-| RSU-004 状态与直播 | 33～35、39～47、78、84、87、104 | 状态文案、分钟及补时格式属于功能测试；进程内容由 API-002 负责 |
+| RSU-004 状态与直播 | 33～35、39～47、78、84、87、104、112～123 | 状态文案、分钟及补时格式属于功能测试；进程内容由 API-002 负责 |
 | RSU-005 比分及队序 | 48～62、79～80、85～86、88～89、106～108 | 页面无比分时显示 `-` 属于功能测试 |
 | RSU-006 事件和备注数量 | 63～72 | 超链接样式、点击和弹窗分别由功能及其他接口验证 |
 | RSU-007 开奖状态 | 81～83 | 开奖状态文案及筛选属于功能测试 |

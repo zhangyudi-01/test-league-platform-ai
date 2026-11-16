@@ -44,7 +44,7 @@ WITH request_params AS (
     JOIN source_matches m ON m.sport_id = e.sport_id AND m.match_id = e.source_id
     GROUP BY e.sport_id, e.source_id
 ), event_rank AS (
-    SELECT e.sport_id, e.source_id, e.event_id, e.reason_title,
+    SELECT e.sport_id, e.source_id, e.event_id, e.event_name, e.reason_title,
            ROW_NUMBER() OVER (PARTITION BY e.sport_id, e.source_id
                               ORDER BY e.update_time DESC, e.event_id DESC) AS rn
     FROM sporttery_match_event e
@@ -64,7 +64,8 @@ SELECT m.sport_id, m.match_id, m.business_date, m.match_no, m.match_time,
        s.status_id, s.home_position, s.away_position,
        s.home_score_half, s.away_score_half, s.home_score, s.away_score,
        COALESCE(ec.event_count, 0) AS event_count, er.event_id AS latest_event_id,
-       er.reason_title AS latest_reason_title, COALESCE(rc.remark_count, 0) AS remark_count,
+       er.event_name AS latest_event_name, er.reason_title AS latest_reason_title,
+       COALESCE(rc.remark_count, 0) AS remark_count,
        live.match_id AS live_match_id, live.status AS live_status,
        live.match_status AS live_match_status, live.match_clock, live.stoppage_clock
 FROM source_matches m

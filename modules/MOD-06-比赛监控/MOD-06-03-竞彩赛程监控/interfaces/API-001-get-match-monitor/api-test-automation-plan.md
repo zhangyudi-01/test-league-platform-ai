@@ -36,7 +36,7 @@ SQL 返回无序源数据，测试代码独立转换为响应预期：
 
 ### 3.2 基础数据 Workbook
 
-`tests/test-league-platform/data/init/竞彩赛程监控列表基础数据.xlsx` 与接口测试用例 Excel 分开。一个 Sheet 对应一个真实表，首行为数据库字段名和项目支持的类型表达、第二行为说明、第三行起为可直接入库的基础数据；Sheet 按以下依赖顺序排列：
+`tests/test-league-platform/data/init/竞彩赛程监控基础数据.xlsx` 与接口测试用例 Excel 分开。一个 Sheet 对应一个真实表，首行为数据库字段名和项目支持的类型表达、第二行为说明、第三行起为可直接入库的基础数据；Sheet 按以下依赖顺序排列：
 
 | 顺序 | Sheet / 表 | 共享基础数据及用途 |
 | --- | --- | --- |
@@ -89,18 +89,18 @@ DC-001 的赛程、赛事、球队、标准比赛、部分事件及备注由基�
 | L：73 | 对固定基础赛程、标准比赛、事件和备注做双请求及前后快照；验证只读。 | `check_read_only` | `integration-passed`；fixture 按主键清理基础数据 |
 | M：74 | 仅隔离环境以可撤销方式注入后端查询异常，断言业务 code 31；HTTP 500 时显式验证 body。 | `check_backend_failure` | `blocked`；尚无已确认的安全隔离故障注入能力 |
 | N：79、81～83 | 使用初始化的足球/篮球赛程及对应比分、销售状态。 | `assert_sporttery_match_list` | `integration-passed`；fixture 按主键清理 |
-| O：90～100 | 独立业务日初始化六类标题、时间交叉及跨项目事件。 | `check_no_initialized_match_events`、`check_initialized_match_events` | 2026-11-03 最新实测：90～96、98～100 通过，97 失败；fixture 按主键清理 |
+| O：90～100 | 独立业务日初始化六类标题、时间交叉及跨项目事件（O-097 整改为先建后更 vs 后建未更的规范交叉数据）。 | `assert_sporttery_match_list` | 90～96、98～100 通过，97 因后端排序按 create_time 仍失败（确证为接口实现缺陷）；fixture 按主键清理 |
 
 ## 五、Excel、脚本与执行
 
 本接口已创建的文件：
 
-- `tests/test-league-platform/data/init/竞彩赛程监控列表基础数据.xlsx`：第 3.2 节的共享基础数据，与接口用例 Workbook 分开。
+- `tests/test-league-platform/data/init/竞彩赛程监控基础数据.xlsx`：第 3.2 节的共享基础数据，与接口用例 Workbook 分开。
 - `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/conftest.py`：定义第 3.3 节所述显式基础数据 fixture。
 - `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/test_get_sporttery_match_monitor.py`：单个 pytest 参数化入口、表中场景 generator、必要的最小增量造数和断言。针对跨场景可复用能力先检查当前工程，不顺手重构旧代码。
 - `tests/test-league-platform/data/data-bff/接口测试用例_查询竞彩赛程监控列表.xlsx`：保留工程惯用的 `接口路径`、接口名及按行关联的 `接口名-参数` Sheet；不再包含场景数据 Sheet，不记录凭据。
 
-使用独立的 `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/` 目录，不修改旧的 `match_monitoring/` 目录及初始化函数。列表初始化 Workbook 当前有 12 个真实业务表 Sheet；无额外场景控制列或路由层。
+使用独立的 `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/` 目录，不修改旧的 `match_monitoring/` 目录及初始化函数。列表初始化 Workbook 当前有 18 个真实业务表 Sheet；无额外场景控制列或路由层。
 
 当前结构：`api_test_data` 读取接口用例和参数表，基础 fixture 初始化真实业务记录；业务 generator 按请求和业务键查库定位数据，必要时准备差异数据并恢复或清理；fixture 按主键逆序清理基础数据。没有场景表、标题路由或占位符解析。业务错误仅检查已确认的业务 code。Excel 使用 `xlsxwriter` 写入并以项目读取器回读。
 
@@ -140,3 +140,14 @@ DC-001 的赛程、赛事、球队、标准比赛、部分事件及备注由基�
 - 2026-11-03 响应断言与入口重构：参考球队智能推荐，参数化入口统一调用 `data_bff.test()`；98 条成功用例补充 `code/data` 预期骨架，由独立 SQL 填充列表，首次响应的 JSON 对比交由公共框架完成。五条参数错误请求实测 HTTP 200、`code=2`；错误文案不固定。通过 11 项本地断言反例检查；完整串行回归 `100 passed, 3 failed`（78、87、97），不分页用例单独连续执行两次通过。Workbook 经 Microsoft Excel 只读打开、项目读取器回读，103 条均可收集；初始化表主键及不分页临时赛程无残留。
 - 2026-11-03 按用户反馈移除测试脚本内重复读取初始化 Workbook 的代码，基础赛程按业务键查库，事件和备注按业务日及运动项目查库；缺失标准比赛和无事件场景保留独立前提。103 条处理函数表达式均只传 `case_dict`，Excel 只读打开、项目读取器、语法及收集检查通过。14 条代表用例连续两次各 `14 passed`；完整串行回归 `100 passed, 3 failed`，失败仍为 78、87、97。执行后基础主键及本轮临时赛程、标准比赛、赛事、球队和事件检查无残留。
 - 2026-11-03 固定场景数据重构：27、29、33、73 的固定赛程、标准赛事/球队、事件和备注改由基础 Workbook 初始化，处理函数按业务日查库并保留必要场景前提及只读快照。旧 `s_event` 场景仍按单用例创建和清理，避免每条列表用例初始化时都触发旧事件链；本地代码可见其 CDC 消息依赖 `identity_data.eventName`，已补测试事件名称，部署端消息处理未单独核实。两份 Workbook 经 Excel 只读打开和项目读取器校验，103 条用例及处理函数收集通过；27、29、33、73、68、69 均单条通过，27、29、33、73 再次串行通过。完整串行回归 `100 passed, 3 failed`，仍为 78、87、97；12 张基础表的初始化主键及旧域测试事件均无残留。
+- 2026-11-09 测试点 O-097 基础数据及用例整改：排查确认原基础数据 EX000000017 的 create_time（2088-11-04）晚于其自身的 update_time（2088-11-02）存在物理与业务逻辑畸形。整改方案保证每条记录自身 `update_time >= create_time`：EX000000017(推迟，create: 2088-11-01 12:00:00, update: 2088-11-03 12:00:00，最新更新) 与 EX000000018(提前，create: 2088-11-02 12:00:00, update: 2088-11-02 12:00:00，后建未更)。同步更新初始化基础数据表与用例表（测试点名称更新为“O-097 多事件按更新时间倒序取最新”），均使用 xlsxwriter 重新生成并经项目读取器与 pytest 收集核对。实测执行 97 依然返回 RED（比赛提前）而预期为 YELLOW（比赛推迟），确证原失败不受造数畸形干扰，实系后端服务使用 create_time DESC 排序的实现缺陷，按规则保留正确业务预期。代表用例连续两次执行通过，数据库检查零残留。
+- 2026-11-11 补充与优化比赛状态与贝泰直播时钟/状态/空串场景（112～123 共 12 条用例，按方案 A 完成正交数据分布调整）：
+  1. 依据比赛监控列表需求规则 a.i～a.iv，对处于比赛中（status_id=1100）的足球比赛贝泰直播对象覆盖全部时钟及状态分支，特别是将“空串 `''` 也视为空”与 `NULL` 的正交组合全部覆盖：
+     - a.ii：match_clock 与 match_status 双 null（case_dict135，回退展示“比赛中”）；全字段空字符串（case_dict146，回退展示“比赛中”）；
+     - a.iii：match_clock 非空、stoppage_clock 为空（覆盖 NULL 与空串 `''` 两种形式）：
+       - active 状态集（live、1st_half、2nd_half、overtime、1st_extra、2nd_extra）：覆盖 stoppage_clock 为 null（136、138、140）与 stoppage_clock 为空串 `''`（137、139、141），验证补时空串不误触发规则 iv 拼接，前端均正确展示时钟分钟值；
+       - 非进行中状态（paused）：覆盖 stoppage_clock 为空串 `''`（142），展示 paused；
+       - 状态为空串 `''`（143）：match_clock 有值但 match_status 为空串 `''`，验证接口透传空串，前端按规则 iii 回退展示“比赛中”（防止页面显示空白字符串）；
+     - a.iv：match_clock 和 stoppage_clock 均非空，覆盖进行中（144，2nd_half 展示 45'+1'）与非进行中（145，paused）；
+  2. 基础数据 Workbook（`data/init/竞彩赛程监控基础数据.xlsx`）与用例表（`data/data-bff/接口测试用例_查询竞彩赛程监控列表.xlsx`）保持 12 场隔离业务日赛程（2089-02-23～2089-03-23），用例总数保持 147 条。
+  3. 写入端严格使用 xlsxwriter，经 Microsoft Excel COM 打开、pylightxl 回读与 api_test_data 回读验证通过；pytest 收集到 147 项；12 条新场景串行连续执行两遍均通过（Round 1: 11.46s, Round 2: 10.53s）；数据库检查无任何测试数据残留。
