@@ -51,7 +51,7 @@ def context_signature(bundle: InputBundle) -> str:
 
 
 def plan_source_hash(model: ModuleModel, bundles: dict[str, InputBundle]) -> str:
-    payload = {
+    payload: dict[str, Any] = {
         "manifest_sha256": model.manifest_sha256,
         "fixed_source_fingerprint_sha256": (
             next(iter(bundles.values())).session_source_fingerprint_sha256 if bundles else None
@@ -65,6 +65,9 @@ def plan_source_hash(model: ModuleModel, bundles: dict[str, InputBundle]) -> str
             for rsu in model.rsus
         ],
     }
+    selected = tuple(getattr(model, "selected_submodules", ()) or ())
+    if selected:
+        payload["selected_submodules"] = list(selected)
     return sha256_text(json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
 
 

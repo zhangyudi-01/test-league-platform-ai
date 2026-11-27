@@ -70,6 +70,8 @@ python -B .codex/skills/rsu-test-point-generation/scripts/run_generation.py `
 - `--session-reset-after`、`--session-recovery`：Foundation/会话连续瞬时失败后的恢复策略，不是单 RSU 或会话级业务熔断。
 - `--context-refresh-interval N`：旧命令兼容参数。接受、输出一次弃用提示并忽略；独立 fork 不执行同会话周期重锚。
 - `--workdir`、`--output-dir`、`--preanalysis-dir`、`--logs-dir`、`--model`、`--profile`、`--codex-bin`：显式路径或 Codex 配置覆盖。
+- `--submodule <名称或ID>`（可重复）：仅读取并生成 `02-sentence-test-point-map.md` 中对应 `#### <子模块>` 分段的 RSU；未指定 `--output-dir` 时默认隔离输出到 `<test-points-dir>/<子模块目录>/`。
+- `--list-submodules`：只读列出 `02-sentence-test-point-map.md` 中的所有 `####` 子模块分段及 RSU 范围后退出，不修改状态。
 
 完整参数以 `run_generation.py --help` 为准。
 

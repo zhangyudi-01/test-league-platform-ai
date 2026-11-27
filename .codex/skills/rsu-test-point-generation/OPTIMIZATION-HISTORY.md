@@ -11,6 +11,12 @@
 - 验证应写实际执行过的测试或产物检查；没有自动验证时明确写“人工确认”，不填模糊的“已验证”。
 - 日期采用仓库所在时区的自然日；本文首次建立时，已回填本次会话中完成或确认的优化。
 
+## RSU-OPT-052
+
+| 日期 | 类型 | 现象/原因 | 修复与决策 | 验证/影响 |
+|---|---|---|---|---|
+| 2026-11-25 | 需求与缺陷 / 当前 Skill 与上游衔接 | 1) 父模块统一前置分析在 `02-sentence-test-point-map.md` 中覆盖多个子模块时，下游原先只能全量读取所有 RSU，无法仅针对当前测试的子模块（如 `MOD-07-02-02-告警核实`）生成测试点，且兄弟子模块的 `pending Q` 或共享 FC/DC 中引用的兄弟 RSU 会互相阻塞或污染范围；2) `common.py` 的 `load_manifest_layout` 仍要求 `artifacts.module_requirement` 必须在 `preanalysis_dir` 内，与上游 PRE-OPT-013 单一事实源（`../00-module-requirement-pack.md`）不兼容。 | 解析 `02-sentence-test-point-map.md` 中 `### RSU 映射` 下的 `#### <子模块>` 分段，全链路（`run_generation.py`、`adaptive_runner.py`、`adaptive_worker.py` 及全部 13 个阶段脚本）新增可重复 `--submodule` 参数与 `--list-submodules` 查询：支持按完整标题、子模块 ID 或子模块名精确匹配；默认输出隔离到 `<test-points-dir>/<子模块>/` 并在 `generation-state.json` 校验 `selected_submodules`；`build_bundle`、Baseline `context_dispositions` 账本、来源索引、指纹和最终化严格限定为目标子模块 RSU 与其依赖，忽略共享卡片中提及的兄弟子模块 RSU 且不被兄弟子模块 pending 问题阻塞；同步放宽 `load_manifest_layout` 允许 `module_requirement` 位于 `module_dir` 内。 | 新增 `test_submodule_scoping.py` 5 项回归测试（含端到端 `module-baseline` 隔离生成、兄弟 pending Q 不阻塞、共享 FC 不泄漏、越界 RSU 硬拦截、状态防串用与单一事实源 manifest 路由），两个 Skill 全量测试 195 passed、`compileall` 及 `--help` 均通过。 |
+
 ## RSU-OPT-051
 
 | Date | Type | Symptom / Cause | Fix / Decision | Verification / Impact |

@@ -184,6 +184,8 @@ class RunnerConfig:
     dry_run: bool = False
     run_readiness: bool = False
     worker_packet_budget_bytes: int = DEFAULT_WORKER_PACKET_BUDGET_BYTES
+    submodules: tuple[str, ...] = ()
+    list_submodules: bool = False
 
 
 @dataclass
@@ -446,6 +448,21 @@ def parse_args(argv: list[str] | None = None) -> RunnerConfig:
     parser.add_argument("--preanalysis-dir", type=Path, help="Explicit preanalysis directory.")
     parser.add_argument("--output-dir", type=Path, help="Explicit generation output directory.")
     parser.add_argument(
+        "--submodule",
+        action="append",
+        dest="submodules",
+        default=[],
+        help=(
+            "Restrict test-point generation to one or more #### submodule sections in "
+            "02-sentence-test-point-map.md (matches full heading, submodule ID, or title; may be repeated)."
+        ),
+    )
+    parser.add_argument(
+        "--list-submodules",
+        action="store_true",
+        help="List available #### submodule sections in 02-sentence-test-point-map.md and exit.",
+    )
+    parser.add_argument(
         "--workdir",
         type=Path,
         default=default_workdir(),
@@ -694,6 +711,8 @@ def parse_args(argv: list[str] | None = None) -> RunnerConfig:
         dry_run=args.dry_run,
         run_readiness=args.run_readiness,
         worker_packet_budget_bytes=args.worker_packet_budget_bytes,
+        submodules=tuple(args.submodules or ()),
+        list_submodules=args.list_submodules,
     )
 
 
@@ -705,6 +724,8 @@ def layout_cli_args(config: RunnerConfig) -> list[str]:
         result.extend(["--preanalysis-dir", str(config.preanalysis_dir)])
     if config.output_dir is not None:
         result.extend(["--output-dir", str(config.output_dir)])
+    for submodule in getattr(config, "submodules", ()) or ():
+        result.extend(["--submodule", str(submodule)])
     return result
 
 
@@ -716,6 +737,8 @@ def layout_prompt(config: RunnerConfig) -> str:
         lines.append(f"--preanalysis-dir: {config.preanalysis_dir}")
     if config.output_dir is not None:
         lines.append(f"--output-dir: {config.output_dir}")
+    for submodule in getattr(config, "submodules", ()) or ():
+        lines.append(f"--submodule: {submodule}")
     return "\n".join(f"- {line}" for line in lines)
 
 
@@ -732,6 +755,8 @@ def phase_command(config: RunnerConfig, script_name: str) -> str:
         parts.extend(["--preanalysis-dir", f'"{config.preanalysis_dir}"'])
     if config.output_dir is not None:
         parts.extend(["--output-dir", f'"{config.output_dir}"'])
+    for submodule in getattr(config, "submodules", ()) or ():
+        parts.extend(["--submodule", f'"{submodule}"'])
     return " ".join(parts)
 
 
@@ -3465,6 +3490,18 @@ def main(argv: list[str] | None = None) -> int:
     configure_process_stdio()
     try:
         config = parse_args(argv)
+        if config.list_submodules:
+            from common import WorkflowError, format_submodules_listing, parse_module, resolve_module_layout
+
+            try:
+                layout = resolve_module_layout(
+                    config.module_dir, config.preanalysis_dir, config.manifest
+                )
+                model = parse_module(layout)
+            except WorkflowError as exc:
+                raise RunnerError(str(exc)) from exc
+            print(format_submodules_listing(model))
+            return EXIT_OK
         run_pipeline(config)
         return EXIT_OK
     except AttentionRequired as exc:

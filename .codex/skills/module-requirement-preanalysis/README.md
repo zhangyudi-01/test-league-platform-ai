@@ -34,6 +34,7 @@
 | 模块逻辑基线 | 先形成模块背景、目标、能力、主链路、分支和边界，再拆 RSU。 |
 | 全文读取防漏 | 通读全文并补齐截断，在 Context Pack 简记实际范围与缺口，不新增阅读日志。 |
 | 两遍 RSU 语义拆分 | 第一遍分类来源结构并记录拆分决策，第二遍执行语义闭合，不按行、编号或标点机械切分。 |
+| 父模块子模块分组 | 多子模块统一前置分析时，在 `### RSU 映射` 下按 `#### <子模块>` 分段维护标准 8 列 RSU 表，`RSU-ID` 全局连续唯一，供下游按 `--submodule` 精准定向生成。 |
 | 来源角色分类 | 区分 `visual-placeholder`、`structural-container`、`field-fragment`、`independent-contract`、`composite-contract` 和 `unresolved`。 |
 | 父级行为保护 | `父级条件（原文）` 只保存最小条件；创建、状态变化、跳转、提示、展示等行为必须进入某个 RSU 的 `原文内容`。 |
 | 原文保真与图片归一化 | 校验 RSU 与父级文字能够在来源中归一化匹配；行尾 Markdown 原型图不会把 `image.png` 等 alt 文本混入业务原文。 |
@@ -208,6 +209,8 @@ python -X utf8 -B "$SkillDir/scripts/scaffold_preanalysis.py" `
 | `--data-closure-title <name>` | 默认标题 | 首张 DC 卡的业务数据路径标题。 |
 | `--data-source-id <SRC-ID>` | `SRC-DB-SCHEMA` | 首张 DC 卡引用的数据来源资源 ID。 |
 | `--data-source <path>` | 无 | schema、SQL、代码或数据库设计来源；启用 DC 时必填。 |
+| `--submodule <name>` | 自动发现 | 可重复；显式指定 `### RSU 映射` 下的 `####` 子模块分段名。省略且模块根下存在 ≥2 个含需求包的 `MOD-*` 子目录时自动生成。 |
+| `--aggregate-submodules` | 关闭 | 模块根无总需求包且未传 `--requirement-source` 时，将已发现子目录的 `00-module-requirement-pack.md` 按目录顺序无损拼接到 `preanalysis/00-module-requirement-pack.md`。 |
 
 查看当前代码的权威参数：
 

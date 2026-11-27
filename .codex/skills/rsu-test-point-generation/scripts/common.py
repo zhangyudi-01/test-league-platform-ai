@@ -11,10 +11,10 @@ import re
 import subprocess
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator
+from typing import Any, Iterable, Iterator
 from urllib.parse import quote, unquote
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
@@ -138,11 +138,21 @@ class Resource:
 
 
 @dataclass(frozen=True)
+class SubmoduleSection:
+    heading: str
+    submodule_id: str | None
+    title: str
+    line: int
+    rsu_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class RequirementUnit:
     rsu_id: str
     cells: tuple[str, ...]
     line: int
     order: int
+    submodule: str | None = None
 
     @property
     def source_id(self) -> str:
@@ -226,6 +236,16 @@ class ModuleModel:
     rsus: list[RequirementUnit]
     rsu_by_id: dict[str, RequirementUnit]
     questions: dict[str, Question]
+    all_rsus: list[RequirementUnit] = field(default_factory=list)
+    all_rsu_by_id: dict[str, RequirementUnit] = field(default_factory=dict)
+    submodules: list[SubmoduleSection] = field(default_factory=list)
+    selected_submodules: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.all_rsus:
+            self.all_rsus = list(self.rsus)
+        if not self.all_rsu_by_id:
+            self.all_rsu_by_id = {item.rsu_id: item for item in self.all_rsus}
 
     @property
     def fixed_resource_ids(self) -> tuple[str, str, str]:
@@ -626,7 +646,10 @@ def load_manifest_layout(
             artifacts[logical_key],
             f"artifacts.{logical_key}",
         )
-        require_within(resolved, preanalysis_dir, f"artifacts.{logical_key}")
+        if logical_key == "module_requirement":
+            require_within(resolved, module_dir, f"artifacts.{logical_key}")
+        else:
+            require_within(resolved, preanalysis_dir, f"artifacts.{logical_key}")
         if resolved in seen_paths:
             raise WorkflowError(f"multiple manifest artifact roles point to the same file: {resolved}")
         if not resolved.is_file():
@@ -768,11 +791,216 @@ def add_layout_arguments(parser) -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        help="Generation output directory; defaults to manifest output.test_points_dir or <module-dir>/test-points for legacy inputs.",
+        help="Generation output directory; defaults to manifest output.test_points_dir (or a submodule subdirectory when --submodule is specified).",
+    )
+    parser.add_argument(
+        "--submodule",
+        action="append",
+        dest="submodules",
+        default=[],
+        help=(
+            "Restrict generation to one or more submodule sections defined by #### headings "
+            "under ### RSU 映射 in 02-sentence-test-point-map.md (matches full heading, "
+            "submodule ID like MOD-07-02-02, or title like 告警核实; may be repeated)."
+        ),
     )
 
 
-def parse_module(layout: ModuleLayout) -> ModuleModel:
+SUBMODULE_HEADING_ID_RE = re.compile(r"^(MOD-\d+(?:-\d+)*)(?:[\s\-]+(.+))?$")
+
+
+def _extract_headings_with_levels(text: str) -> list[tuple[int, int, str]]:
+    result: list[tuple[int, int, str]] = []
+    fence_char: str | None = None
+    for number, line in enumerate(text.splitlines(), start=1):
+        fence = re.match(r"^\s*([\x60~]{3,})", line)
+        if fence:
+            current_char = fence.group(1)[0]
+            if fence_char is None:
+                fence_char = current_char
+            elif current_char == fence_char:
+                fence_char = None
+            continue
+        if fence_char is not None:
+            continue
+        match = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if match:
+            result.append((number, len(match.group(1)), match.group(2).strip()))
+    return result
+
+
+def _parse_submodule_heading(heading: str) -> tuple[str | None, str]:
+    match = SUBMODULE_HEADING_ID_RE.fullmatch(heading.strip())
+    if match:
+        submodule_id = match.group(1)
+        title = (match.group(2) or submodule_id).strip()
+        return submodule_id, title
+    return None, heading.strip()
+
+
+def _extract_rsu_table_sections(
+    map_text: str,
+    rsu_tables: list[Table],
+) -> tuple[dict[int, str | None], list[SubmoduleSection]]:
+    headings = _extract_headings_with_levels(map_text)
+
+    def context_at(line_number: int) -> tuple[str | None, str | None, str | None, int | None]:
+        h2 = h3 = h4 = None
+        h2_line = h4_line = None
+        for heading_line, level, title in headings:
+            if heading_line > line_number:
+                break
+            if level == 1:
+                h2 = h3 = h4 = None
+                h2_line = h4_line = None
+            elif level == 2:
+                h2, h3, h4 = title, None, None
+                h2_line, h4_line = heading_line, None
+            elif level == 3:
+                h3, h4 = title, None
+                h4_line = None
+            elif level == 4:
+                h4 = title
+                h4_line = heading_line
+        return h2, h3, h4, (h4_line if h4 is not None else h2_line)
+
+    has_h4_under_current = any(
+        context_at(table.line)[0] == "当前模块原文单元"
+        and context_at(table.line)[1] in {"RSU 映射", None}
+        and context_at(table.line)[2] is not None
+        for table in rsu_tables
+    )
+    if not has_h4_under_current:
+        return {table.line: None for table in rsu_tables}, []
+
+    table_section_by_line: dict[int, str | None] = {}
+    section_order: list[str] = []
+    section_line: dict[str, int] = {}
+    section_rsu_ids: dict[str, list[str]] = {}
+    for table in sorted(rsu_tables, key=lambda item: item.line):
+        h2, h3, h4, ctx_line = context_at(table.line)
+        if h2 == "当前模块原文单元" and h3 in {"RSU 映射", None}:
+            section_name = h4
+        else:
+            section_name = h4 or h2
+        table_section_by_line[table.line] = section_name
+        if section_name is None:
+            continue
+        if section_name not in section_rsu_ids:
+            section_order.append(section_name)
+            section_line[section_name] = ctx_line or table.line
+            section_rsu_ids[section_name] = []
+        for _, cells in table.rows:
+            section_rsu_ids[section_name].append(clean_cell(cells[0]))
+
+    sections: list[SubmoduleSection] = []
+    for name in section_order:
+        sub_id, title = _parse_submodule_heading(name)
+        sections.append(
+            SubmoduleSection(
+                heading=name,
+                submodule_id=sub_id,
+                title=title,
+                line=section_line[name],
+                rsu_ids=tuple(section_rsu_ids[name]),
+            )
+        )
+    return table_section_by_line, sections
+
+
+def normalize_requested_submodules(requested: Iterable[str] | None) -> list[str]:
+    if not requested:
+        return []
+    result: list[str] = []
+    for raw in requested:
+        for part in re.split(r"[,，、;；]+", str(raw)):
+            cleaned = part.strip()
+            if cleaned and cleaned not in result:
+                result.append(cleaned)
+    return result
+
+
+def resolve_submodule_selection(
+    submodules: list[SubmoduleSection],
+    requested: Iterable[str] | None,
+) -> tuple[str, ...]:
+    queries = normalize_requested_submodules(requested)
+    if not queries:
+        return ()
+    if not submodules:
+        raise WorkflowError(
+            "02-sentence-test-point-map.md does not define #### submodule sections under ### RSU 映射; "
+            "partition the RSU map by submodule first before using --submodule"
+        )
+    available = "、".join(section.heading for section in submodules)
+    matched: set[str] = set()
+    for query in queries:
+        q_folded = query.casefold()
+        candidates = [s for s in submodules if s.heading.casefold() == q_folded]
+        if not candidates:
+            candidates = [
+                s for s in submodules
+                if s.submodule_id is not None and s.submodule_id.casefold() == q_folded
+            ]
+        if not candidates:
+            candidates = [s for s in submodules if s.title.casefold() == q_folded]
+        if not candidates:
+            raise WorkflowError(
+                f"unknown submodule {query!r}; available submodules in 02-sentence-test-point-map.md: {available}"
+            )
+        if len(candidates) > 1:
+            choices = "、".join(item.heading for item in candidates)
+            raise WorkflowError(
+                f"ambiguous submodule {query!r}; matches multiple sections ({choices}); "
+                "pass the full heading or submodule ID"
+            )
+        matched.add(candidates[0].heading)
+    return tuple(section.heading for section in submodules if section.heading in matched)
+
+
+def safe_submodule_dirname(selected_submodules: tuple[str, ...]) -> str:
+    def clean_part(value: str) -> str:
+        sanitized = re.sub(r'[<>:"/\\|?*]+', "_", value.strip()).strip(" .")
+        return sanitized or "submodule"
+
+    if len(selected_submodules) == 1:
+        return clean_part(selected_submodules[0])
+    joined = "scope-" + "__".join(clean_part(item) for item in selected_submodules)
+    if len(joined) <= 80:
+        return joined
+    digest = sha256_text("|".join(selected_submodules))[:8]
+    return f"{joined[:64].rstrip('_-')}-{digest}"
+
+
+def format_submodules_listing(model: ModuleModel) -> str:
+    if not model.submodules:
+        return (
+            f"MODULE={model.module_name}\n"
+            "SUBMODULES=NONE (single-module RSU map without #### submodule sections)\n"
+            f"TOTAL_RSUS={len(model.all_rsus)}"
+        )
+    lines = [
+        f"MODULE={model.module_name}",
+        f"SUBMODULE_COUNT={len(model.submodules)}",
+        f"TOTAL_RSUS={len(model.all_rsus)}",
+    ]
+    for section in model.submodules:
+        rsu_range = (
+            f"{section.rsu_ids[0]}..{section.rsu_ids[-1]}"
+            if len(section.rsu_ids) > 1
+            else (section.rsu_ids[0] if section.rsu_ids else "NONE")
+        )
+        lines.append(
+            f"SUBMODULE={section.heading}\tID={section.submodule_id or '-'}\t"
+            f"TITLE={section.title}\tRSU_COUNT={len(section.rsu_ids)}\tRSUS={rsu_range}"
+        )
+    return "\n".join(lines)
+
+
+def parse_module(
+    layout: ModuleLayout,
+    requested_submodules: Iterable[str] | None = None,
+) -> ModuleModel:
     module_dir = layout.module_dir
     preanalysis_dir = layout.preanalysis_dir
     map_path = layout.artifact_paths["02-sentence-test-point-map.md"]
@@ -781,7 +1009,8 @@ def parse_module(layout: ModuleLayout) -> ModuleModel:
         if not path.is_file():
             raise WorkflowError(f"required upstream artifact is missing: {path}")
 
-    map_tables = extract_tables(read_text(map_path))
+    map_text = read_text(map_path)
+    map_tables = extract_tables(map_text)
     resource_tables = find_tables(map_tables, RESOURCE_HEADERS)
     if len(resource_tables) != 1:
         raise WorkflowError("map must contain exactly one fixed resource-index table")
@@ -798,9 +1027,13 @@ def parse_module(layout: ModuleLayout) -> ModuleModel:
             raise WorkflowError(f"duplicate resource ID: {resource_id}")
         resources[resource_id] = Resource(resource_id, resolved, clean_cell(cells[2]), line)
 
-    rsus: list[RequirementUnit] = []
+    rsu_tables = sorted(find_tables(map_tables, RSU_HEADERS), key=lambda item: item.line)
+    table_section_by_line, submodules = _extract_rsu_table_sections(map_text, rsu_tables)
+
+    all_rsus: list[RequirementUnit] = []
     seen_rsus: set[str] = set()
-    for table in sorted(find_tables(map_tables, RSU_HEADERS), key=lambda item: item.line):
+    for table in rsu_tables:
+        section_name = table_section_by_line.get(table.line)
         for line, cells in table.rows:
             rsu_id = clean_cell(cells[0])
             if not re.fullmatch(r"RSU-\d{3}", rsu_id):
@@ -808,9 +1041,22 @@ def parse_module(layout: ModuleLayout) -> ModuleModel:
             if rsu_id in seen_rsus:
                 raise WorkflowError(f"duplicate RSU ID: {rsu_id}")
             seen_rsus.add(rsu_id)
-            rsus.append(RequirementUnit(rsu_id, tuple(cells), line, len(rsus) + 1))
-    if not rsus:
+            all_rsus.append(
+                RequirementUnit(rsu_id, tuple(cells), line, len(all_rsus) + 1, section_name)
+            )
+    if not all_rsus:
         raise WorkflowError("map contains no RSU rows")
+
+    selected_submodules = resolve_submodule_selection(submodules, requested_submodules)
+    if selected_submodules:
+        selected_set = set(selected_submodules)
+        rsus = [item for item in all_rsus if item.submodule in selected_set]
+        if not rsus:
+            raise WorkflowError(
+                f"selected submodule(s) contain no RSU rows: {', '.join(selected_submodules)}"
+            )
+    else:
+        rsus = list(all_rsus)
 
     questions: dict[str, Question] = {}
     for table in extract_tables(read_text(q_path)):
@@ -844,6 +1090,10 @@ def parse_module(layout: ModuleLayout) -> ModuleModel:
         rsus,
         {item.rsu_id: item for item in rsus},
         questions,
+        all_rsus=all_rsus,
+        all_rsu_by_id={item.rsu_id: item for item in all_rsus},
+        submodules=submodules,
+        selected_submodules=selected_submodules,
     )
 
 
@@ -1008,9 +1258,10 @@ def parent_behavior_source_ids(model: ModuleModel, rsu: RequirementUnit) -> list
     if not parent_has_observable_behavior(rsu.parent_text):
         return []
     parent_text = normalize_requirement_text(rsu.parent_text)
+    pool = model.all_rsus if getattr(model, "all_rsus", None) else model.rsus
     return [
         item.rsu_id
-        for item in model.rsus
+        for item in pool
         if parent_text in normalize_requirement_text(item.source_text)
     ]
 
@@ -1098,10 +1349,15 @@ def build_bundle(model: ModuleModel, rsu: RequirementUnit) -> InputBundle:
         if evidence:
             evidence_materials.append(evidence)
 
+    all_rsu_by_id = getattr(model, "all_rsu_by_id", None) or model.rsu_by_id
     for support_id in support_ids:
-        if support_id not in model.rsu_by_id:
+        if support_id not in all_rsu_by_id:
             blockers.append(f"dependency content references undefined {support_id}")
 
+    # When running with --submodule, shared FC/DC cards may list RSUs from sibling
+    # submodules in their provenance/range section. Keep only in-scope RSUs as
+    # supporting RSUs and allowed_rsu_ids so sibling submodules cannot leak into
+    # generation or fail as undefined.
     supporting_rsus = [
         model.rsu_by_id[support_id]
         for support_id in support_ids
@@ -1435,8 +1691,34 @@ def run_preanalysis_validation(
     return output
 
 
-def default_output_dir(layout: ModuleLayout, requested: Path | None) -> Path:
-    return requested.resolve() if requested else layout.default_output_dir
+def default_output_dir(
+    layout: ModuleLayout,
+    requested: Path | None,
+    selected_submodules: tuple[str, ...] = (),
+) -> Path:
+    if requested is not None:
+        return requested.resolve()
+    if selected_submodules:
+        return (layout.default_output_dir / safe_submodule_dirname(selected_submodules)).resolve()
+    return layout.default_output_dir
+
+
+def scoped_nonfixed_resources_and_questions(model: ModuleModel) -> tuple[set[str], set[str]]:
+    """Return non-fixed resources and questions in scope for the current module/submodule run."""
+
+    fixed_context = set(model.fixed_resource_ids)
+    selected = tuple(getattr(model, "selected_submodules", ()) or ())
+    if not selected:
+        return set(model.resources) - fixed_context, set(model.questions)
+    resource_ids: set[str] = set()
+    question_ids: set[str] = set()
+    for rsu in model.rsus:
+        bundle = build_bundle(model, rsu)
+        resource_ids.update(bundle.allowed_context_ids)
+        resource_ids.update(item.resource_id for item in bundle.evidence_materials)
+        question_ids.update(bundle.allowed_q_ids)
+    resource_ids -= fixed_context
+    return resource_ids, question_ids
 
 
 @contextmanager
@@ -1486,7 +1768,11 @@ def ensure_adaptive_state(state: dict) -> dict:
     return state
 
 
-def load_state(output_dir: Path, layout: ModuleLayout) -> dict | None:
+def load_state(
+    output_dir: Path,
+    layout: ModuleLayout,
+    selected_submodules: tuple[str, ...] = (),
+) -> dict | None:
     path = state_path(output_dir)
     if not path.is_file():
         return None
@@ -1501,6 +1787,13 @@ def load_state(output_dir: Path, layout: ModuleLayout) -> dict | None:
         raise WorkflowError("generation state belongs to a different module directory")
     if Path(state.get("output_dir", "")).resolve() != output_dir.resolve():
         raise WorkflowError("generation state belongs to a different output directory")
+    stored_submodules = tuple(state.get("selected_submodules") or ())
+    requested_submodules = tuple(selected_submodules or ())
+    if stored_submodules != requested_submodules:
+        raise WorkflowError(
+            "generation state belongs to a different submodule scope: "
+            f"state={list(stored_submodules)}, requested={list(requested_submodules)}"
+        )
     if schema_version == 1:
         state["preanalysis_dir"] = layout.preanalysis_dir.as_posix()
     elif Path(state.get("preanalysis_dir", "")).resolve() != layout.preanalysis_dir:
@@ -1590,6 +1883,7 @@ def load_state(output_dir: Path, layout: ModuleLayout) -> dict | None:
         },
     )
     state.setdefault("reopen_history", [])
+    state.setdefault("selected_submodules", list(requested_submodules))
     return state
 
 
@@ -1611,6 +1905,7 @@ def create_state(model: ModuleModel, output_dir: Path) -> dict:
         },
     )
     state = json.loads(text)
+    state["selected_submodules"] = list(getattr(model, "selected_submodules", ()) or ())
     ensure_adaptive_state(state)
     return state
 
@@ -1674,6 +1969,7 @@ def reconcile_state(model: ModuleModel, output_dir: Path, state: dict | None) ->
             }
         )
     state["rsus"] = records
+    state["selected_submodules"] = list(getattr(model, "selected_submodules", ()) or ())
     source_fingerprints = {
         bundle.session_source_fingerprint_sha256 for bundle in bundles.values()
     }

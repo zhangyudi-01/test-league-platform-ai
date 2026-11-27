@@ -1110,6 +1110,214 @@ def extract_section(text: str, heading: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+CHILD_SUBMODULE_DIR_RE = re.compile(r"^(MOD-\d+(?:-\d+)*)-(.+)$")
+
+
+def discover_child_submodules(module_root: Path) -> list[Path]:
+    """Return direct child MOD-* submodule directories that hold a requirement pack."""
+
+    if not module_root.is_dir():
+        return []
+    children: list[Path] = []
+    for child in sorted(module_root.iterdir(), key=lambda item: item.name):
+        if (
+            child.is_dir()
+            and CHILD_SUBMODULE_DIR_RE.fullmatch(child.name) is not None
+            and (child / "00-module-requirement-pack.md").is_file()
+        ):
+            children.append(child)
+    return children
+
+
+def _all_headings_with_levels(text: str) -> list[tuple[int, int, str]]:
+    result: list[tuple[int, int, str]] = []
+    fence_char: str | None = None
+    for number, line in enumerate(text.splitlines(), start=1):
+        fence = re.match(r"^\s*([\x60~]{3,})", line)
+        if fence:
+            current_char = fence.group(1)[0]
+            if fence_char is None:
+                fence_char = current_char
+            elif current_char == fence_char:
+                fence_char = None
+            continue
+        if fence_char is not None:
+            continue
+        match = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if match:
+            result.append((number, len(match.group(1)), match.group(2).strip()))
+    return result
+
+
+def validate_submodule_grouping(
+    issues: list[Issue],
+    map_path: Path,
+    map_text: str,
+    rsu_tables: list[Table],
+    module_root: Path,
+    *,
+    require_canonical_layout: bool,
+) -> int:
+    """Validate optional #### submodule RSU partitioning under ### RSU 映射."""
+
+    all_headings = _all_headings_with_levels(map_text)
+
+    def context_at(line_number: int) -> tuple[str | None, str | None, str | None]:
+        h2 = h3 = h4 = None
+        for heading_line, level, title in all_headings:
+            if heading_line > line_number:
+                break
+            if level == 1:
+                h2 = h3 = h4 = None
+            elif level == 2:
+                h2, h3, h4 = title, None, None
+            elif level == 3:
+                h3, h4 = title, None
+            elif level == 4:
+                h4 = title
+        return h2, h3, h4
+
+    h4_sections: list[tuple[int, str]] = []
+    seen_h4: set[str] = set()
+    h2_cur = h3_cur = None
+    for heading_line, level, title in all_headings:
+        if level == 1:
+            h2_cur = h3_cur = None
+        elif level == 2:
+            h2_cur, h3_cur = title, None
+        elif level == 3:
+            h3_cur = title
+        elif level == 4 and h2_cur == "当前模块原文单元" and h3_cur in {"RSU 映射", None}:
+            if title in seen_h4:
+                issues.append(
+                    Issue(
+                        "ERROR",
+                        f"duplicate submodule heading under ### RSU 映射: #### {title}",
+                        map_path,
+                        heading_line,
+                    )
+                )
+            else:
+                seen_h4.add(title)
+            h4_sections.append((heading_line, title))
+
+    tables_in_current_rsu_section: list[tuple[str | None, Table]] = []
+    tables_by_h4: dict[str, list[Table]] = {title: [] for _, title in h4_sections}
+    for table in rsu_tables:
+        h2, h3, h4 = context_at(table.line)
+        if h2 == "当前模块原文单元" and h3 in {"RSU 映射", None}:
+            tables_in_current_rsu_section.append((h4, table))
+            if h4 is not None and h4 in tables_by_h4:
+                tables_by_h4[h4].append(table)
+
+    unheaded_tables = [table for h4, table in tables_in_current_rsu_section if h4 is None]
+    if h4_sections and unheaded_tables:
+        issues.append(
+            Issue(
+                "ERROR",
+                "cannot mix unheaded and #### submodule RSU tables under ### RSU 映射",
+                map_path,
+                unheaded_tables[0].line,
+            )
+        )
+    elif len(tables_in_current_rsu_section) > 1 and unheaded_tables:
+        issues.append(
+            Issue(
+                "ERROR",
+                "multiple RSU tables under ### RSU 映射 must each be grouped under a unique #### <子模块> heading",
+                map_path,
+                unheaded_tables[0].line,
+            )
+        )
+
+    for heading_line, title in h4_sections:
+        section_tables = tables_by_h4.get(title, [])
+        if not section_tables:
+            issues.append(
+                Issue(
+                    "ERROR",
+                    f"submodule section #### {title} has no RSU table; omit empty submodules and record them in 原文结构与拆分决策 / 原文来源覆盖检查",
+                    map_path,
+                    heading_line,
+                )
+            )
+        elif len(section_tables) > 1:
+            issues.append(
+                Issue(
+                    "ERROR",
+                    f"submodule section #### {title} contains multiple RSU tables; keep one RSU table per submodule",
+                    map_path,
+                    section_tables[1].line,
+                )
+            )
+        elif not section_tables[0].rows:
+            issues.append(
+                Issue(
+                    "ERROR",
+                    f"submodule section #### {title} RSU table has no rows",
+                    map_path,
+                    section_tables[0].line,
+                )
+            )
+
+    child_submodules = discover_child_submodules(module_root)
+    if len(child_submodules) >= 2:
+        child_names = [child.name for child in child_submodules]
+        if not h4_sections:
+            level = "ERROR" if require_canonical_layout else "WARN"
+            issues.append(
+                Issue(
+                    level,
+                    f"parent module has {len(child_submodules)} child submodule directories "
+                    f"({', '.join(child_names)}) but ### RSU 映射 is not partitioned by #### <子模块> headings; "
+                    "group RSU tables by submodule so downstream rsu-test-point-generation can target a single submodule",
+                    map_path,
+                )
+            )
+        else:
+            child_by_id: dict[str, str] = {}
+            child_by_title: dict[str, str] = {}
+            for name in child_names:
+                match = CHILD_SUBMODULE_DIR_RE.fullmatch(name)
+                if match:
+                    child_by_id[match.group(1)] = name
+                    child_by_title[match.group(2)] = name
+            matched_children: set[str] = set()
+            for heading_line, title in h4_sections:
+                if title in child_names:
+                    matched_children.add(title)
+                    continue
+                mod_match = re.match(r"^(MOD-\d+(?:-\d+)*)(?:[\s\-]+(.+))?$", title)
+                if mod_match:
+                    mod_id = mod_match.group(1)
+                    if mod_id in child_by_id:
+                        matched_children.add(child_by_id[mod_id])
+                    else:
+                        issues.append(
+                            Issue(
+                                "ERROR",
+                                f"submodule heading #### {title} does not match any child module directory under {module_root.name}",
+                                map_path,
+                                heading_line,
+                            )
+                        )
+                elif title in child_by_title:
+                    matched_children.add(child_by_title[title])
+            missing_children = [name for name in child_names if name not in matched_children]
+            if missing_children:
+                issues.append(
+                    Issue(
+                        "WARN",
+                        "child submodule(s) without a #### section under ### RSU 映射: "
+                        + ", ".join(missing_children)
+                        + "; confirm whether they are intentionally not-rsu or scope-excluded",
+                        map_path,
+                    )
+                )
+
+    return len(seen_h4)
+
+
 def validate_data_closures(
     issues: list[Issue],
     preanalysis_dir: Path,
@@ -1767,6 +1975,15 @@ def main() -> int:
 
     validate_sequence(issues, paths["02-sentence-test-point-map.md"], rsu_ids, "RSU")
 
+    submodule_count = validate_submodule_grouping(
+        issues,
+        paths["02-sentence-test-point-map.md"],
+        texts["02-sentence-test-point-map.md"],
+        rsu_tables,
+        layout.module_root,
+        require_canonical_layout=args.require_canonical_layout,
+    )
+
     partition_rows = validate_partition_decisions(
         issues,
         paths["02-sentence-test-point-map.md"],
@@ -2067,7 +2284,7 @@ def main() -> int:
         f"errors={len(errors)}, warnings={len(warnings)}, "
         f"manifest={'preanalysis/v1' if layout.manifest_path else 'legacy'}, "
         f"markdown_links={checked_links}, broken_links={broken_links}, "
-        f"rsu={len(rsu_ids)}, q={len(q_ids)}, fc={len(fc_ids)}, dc={dc_count}, "
+        f"rsu={len(rsu_ids)}, submodules={submodule_count}, q={len(q_ids)}, fc={len(fc_ids)}, dc={dc_count}, "
         f"source_matches_checked={source_checked}, source_matches_skipped={source_skipped}"
     )
     return 1 if errors else 0

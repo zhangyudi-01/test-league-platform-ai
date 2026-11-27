@@ -6,6 +6,15 @@
 
 manifest、RSU map、问题清单、Context/Data Closure Card 与其引用来源是需求事实。Runner 的简单/复杂判断只是本次调度计划，不写回前置分析产物。
 
+## 子模块定向范围（`--submodule`）
+
+当父模块统一前置分析在 `02-sentence-test-point-map.md` 的 `### RSU 映射` 下按 `#### <子模块>` 分段时，所有脚本与 `run_generation.py` 均支持可重复参数 `--submodule <子模块标识>`（依次按完整标题如 `MOD-07-02-02-告警核实`、子模块 ID 如 `MOD-07-02-02`、或子模块标题如 `告警核实` 精确匹配，歧义或未知则立即报错）：
+
+1. **仅消费目标子模块 RSU**：`model.rsus`、`baseline-input.md`、`generation-plan.json`、逐 RSU 输入、候选、最终测试点和覆盖矩阵严格只包含目标子模块分段内的 RSU。
+2. **依赖与问题隔离**：共享 `FC-*`/`DC-*` 卡片中提及的兄弟子模块 RSU 不作为未定义阻塞，也不进入 `supporting_rsus` 或 `allowed_rsu_ids`；其他子模块独有的 `pending` 问题或 `blocked` DC 不会阻塞目标子模块。
+3. **账本与指纹收敛**：Baseline 的 `context_dispositions` 覆盖账本与 `baseline-input.md` 来源索引只覆盖目标子模块 RSU 实际引用的非固定上下文、证据与问题。
+4. **共享背景只作引用参考**：`SRC-MOD` 与 `CTX` 仍作为固定背景保留以支持跨子模块引用（如“规则同 XX 章节”），但 Worker 严禁为范围外子模块生成测试点或引用范围外 RSU，父 Runner 会硬拦截任何越界 RSU。
+
 ## 逐 RSU 完整权威输入
 
 `inputs/<RSU-ID>-input.md` 必须形成可独立复现的完整语义输入，并绑定业务 SHA-256。它至少包含：

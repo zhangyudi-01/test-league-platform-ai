@@ -29,9 +29,13 @@ TOP_SQL_CONST_RE = re.compile(r'(?:^|_)(?:SQL|QUERY)(?:$|_)')
 RESPONSE_VAR_DEFAULTS = {'actual', 'actual_result', 'res', 'resp', 'response'}
 BUILTIN_NAMES = frozenset(dir(builtins))
 EXPECT_VAR_PREFIXES = ('expected', 'expect')
+CLIENT_ARG_NAMES = {'data_bff', 'data_collection', 'data_computation', 'openapi', 'manage'}
+CLIENT_TYPE_NAMES = {'DataBff', 'DataCollection', 'DataComputation', 'OpenApi', 'Manage'}
+CONCURRENCY_NAMES = {'ThreadPoolExecutor', 'threading', 'multiprocessing', 'asyncio'}
 API_THRESHOLDS = {
     'query': {'max_functions': 5, 'max_lines': 160, 'max_handlers': 4},
-    'write': {'max_functions': 16, 'max_lines': 260, 'max_handlers': 12},
+    'write': {'max_functions': 4, 'max_lines': 115, 'max_handlers': 3},
+    'write_insert': {'max_functions': 14, 'max_lines': 230, 'max_handlers': 11},
 }
 
 
@@ -161,8 +165,168 @@ def _is_response_code_or_msg_access(node: ast.AST, resp_vars: set[str]) -> bool:
     return False
 
 
+def _is_expect_message_target(target: ast.AST) -> bool:
+    """判断赋值目标是否为 expect['message'] 或 case_dict['预期']['message']。"""
+    if not isinstance(target, ast.Subscript):
+        return False
+    if not (isinstance(target.slice, ast.Constant) and target.slice.value == 'message'):
+        return False
+    owner = target.value
+    if isinstance(owner, ast.Name) and owner.id.startswith(EXPECT_VAR_PREFIXES):
+        return True
+    if (
+        isinstance(owner, ast.Subscript)
+        and isinstance(owner.slice, ast.Constant)
+        and owner.slice.value == '预期'
+    ):
+        return True
+    if (
+        isinstance(owner, ast.Call)
+        and isinstance(owner.func, ast.Attribute)
+        and owner.func.attr == 'get'
+        and owner.args
+        and isinstance(owner.args[0], ast.Constant)
+        and owner.args[0].value == '预期'
+    ):
+        return True
+    return False
+
+
+def _audit_no_concurrency_or_raw_client(tree: ast.AST, test_name: str, errors: list[str]) -> None:
+    """检查脚本是否违规导入或使用并发原语与独立 httpx.Client。"""
+    imported_httpx_client = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split('.')[0]
+                if alias.name in CONCURRENCY_NAMES or root in CONCURRENCY_NAMES:
+                    errors.append(
+                        f'[禁止在Excel驱动脚本中引入多线程并发或独立httpx.Client] {test_name} 导入了并发模块 {alias.name}'
+                    )
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ''
+            mod_root = mod.split('.')[0]
+            if mod in CONCURRENCY_NAMES or mod_root in CONCURRENCY_NAMES or mod == 'concurrent.futures':
+                errors.append(
+                    f'[禁止在Excel驱动脚本中引入多线程并发或独立httpx.Client] {test_name} 从 {mod} 导入了并发能力'
+                )
+            for alias in node.names:
+                if alias.name in CONCURRENCY_NAMES:
+                    errors.append(
+                        f'[禁止在Excel驱动脚本中引入多线程并发或独立httpx.Client] {test_name} 导入了 {alias.name}'
+                    )
+                if mod == 'httpx' and alias.name == 'Client':
+                    imported_httpx_client = True
+        elif isinstance(node, ast.Attribute):
+            if (
+                node.attr == 'Client'
+                and isinstance(node.value, ast.Name)
+                and node.value.id == 'httpx'
+            ):
+                errors.append(
+                    f'[禁止在Excel驱动脚本中引入多线程并发或独立httpx.Client] {test_name} 使用了 httpx.Client'
+                )
+        elif imported_httpx_client and isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id == 'Client':
+                errors.append(
+                    f'[禁止在Excel驱动脚本中引入多线程并发或独立httpx.Client] {test_name} 调用了独立 httpx Client()'
+                )
+
+
+def _audit_handler_signature(
+    func: ast.FunctionDef, resolved_type: str, errors: list[str]
+) -> None:
+    """检查业务处理函数签名规范（首参 case_dict: CaseDict、无 restore、仅二次请求可传客户端）。"""
+    all_args = list(func.args.posonlyargs) + list(func.args.args) + list(func.args.kwonlyargs)
+    for arg in all_args:
+        if arg.arg == 'restore':
+            errors.append(
+                f'[禁止处理函数声明restore开关参数] {func.name} 不允许定义 restore 参数，基线还原请在 generator 的 finally 内完成'
+            )
+
+    if resolved_type in ('query', 'write'):
+        pos_args = list(func.args.posonlyargs) + list(func.args.args)
+        first_ann = ast.unparse(pos_args[0].annotation) if pos_args and pos_args[0].annotation else None
+        if not pos_args or pos_args[0].arg != 'case_dict' or first_ann != 'CaseDict':
+            errors.append(
+                f'[处理函数首参必须为case_dict: CaseDict] {func.name} 的第一个参数必须标注为 case_dict: CaseDict'
+            )
+
+    for arg in all_args:
+        ann_name = ast.unparse(arg.annotation) if arg.annotation else None
+        if arg.arg in CLIENT_ARG_NAMES or ann_name in CLIENT_TYPE_NAMES:
+            uses_session = any(
+                isinstance(n, ast.Attribute)
+                and n.attr == 'session'
+                and isinstance(n.value, ast.Name)
+                and n.value.id == arg.arg
+                for n in ast.walk(func)
+            )
+            if not uses_session:
+                errors.append(
+                    f'[禁止向不发二次请求的处理函数传{arg.arg}] {func.name} 声明了 {arg.arg} 参数，但函数体内未调用 {arg.arg}.session 发起二次请求'
+                )
+
+
+def _audit_test_entrypoint(
+    func: ast.FunctionDef, has_init_fixture: bool, errors: list[str]
+) -> None:
+    """审计 test_* 参数化入口，防止把清洗、login、set_options 和 try/finally 恢复塞入入口函数。"""
+    all_args = list(func.args.posonlyargs) + list(func.args.args)
+    for arg in all_args:
+        if arg.arg == 'case_dict':
+            ann = ast.unparse(arg.annotation) if arg.annotation else None
+            if ann != 'CaseDict':
+                errors.append(
+                    f'[test_入口缺少类型标注] {func.name} 的 case_dict 参数必须标注为 case_dict: CaseDict'
+                )
+        elif arg.arg in CLIENT_ARG_NAMES and arg.annotation is None:
+            errors.append(
+                f'[test_入口缺少类型标注] {func.name} 的客户端参数 {arg.arg} 必须写明类型标注（如 {arg.arg}: DataBff）'
+            )
+
+    for node in ast.walk(func):
+        if isinstance(node, ast.Try):
+            errors.append(
+                f'[禁止在test_入口写try/finally或恢复逻辑] {func.name} 内不允许出现 try/finally/except，基线恢复应留在 generator 内'
+            )
+            break
+
+    for node in ast.walk(func):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            if node.func.attr in ('login', 'logout', 'set_options'):
+                errors.append(
+                    f'[禁止在test_入口调用login/set_options或数据库写操作] {func.name} 调用了 .{node.func.attr}()，登录与请求组装必须交由 client.test() 框架完成'
+                )
+            elif (
+                isinstance(node.func.value, ast.Name)
+                and node.func.value.id == 'DB_CONN'
+                and node.func.attr in ('update', 'insert', 'backup_to_table', 'recovery_from_table')
+            ):
+                errors.append(
+                    f'[禁止在test_入口调用login/set_options或数据库写操作] {func.name} 调用了 DB_CONN.{node.func.attr}()，数据造数与还原请放回 fixture 或 generator'
+                )
+
+    if has_init_fixture:
+        stmts = [
+            s for s in func.body
+            if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))
+        ]
+        is_single_test_call = (
+            len(stmts) == 1
+            and isinstance(stmts[0], ast.Expr)
+            and isinstance(stmts[0].value, ast.Call)
+            and isinstance(stmts[0].value.func, ast.Attribute)
+            and stmts[0].value.func.attr == 'test'
+        )
+        if not is_single_test_call:
+            errors.append(
+                f'[test_入口必须保持1行client.test调用] {func.name} 包含 {len(stmts)} 条语句；基于 data/init 基线的接口入口必须保持 1 行 client.test(case_dict, eval(...))'
+            )
+
+
 def _audit_function_body(func: ast.FunctionDef, errors: list[str]) -> None:
-    """检查单个业务处理函数体的排序、大字典、skip、重复响应断言与自我断言。"""
+    """检查单个业务处理函数体的排序、大字典、skip、动态预期message与重复响应断言。"""
     resp_vars = set(RESPONSE_VAR_DEFAULTS)
     for sub in ast.walk(func):
         if isinstance(sub, ast.Assign) and isinstance(sub.value, (ast.Yield, ast.YieldFrom)):
@@ -171,7 +335,12 @@ def _audit_function_body(func: ast.FunctionDef, errors: list[str]) -> None:
                     resp_vars.add(tgt.id)
 
     for sub in ast.walk(func):
-        if isinstance(sub, ast.Call):
+        if isinstance(sub, ast.Assign):
+            if any(_is_expect_message_target(tgt) for tgt in sub.targets):
+                errors.append(
+                    f'[禁止从实际响应动态回填预期message] {func.name} 中动态修改了预期 message，静态错误文案必须直接写在 Excel 预期|json 中'
+                )
+        elif isinstance(sub, ast.Call):
             func_id = getattr(sub.func, 'id', None) or getattr(sub.func, 'attr', None)
             if func_id in ('sorted', 'sort') and any(kw.arg == 'key' for kw in sub.keywords):
                 errors.append(
@@ -259,11 +428,11 @@ def _mentions_init_path(node: ast.AST) -> bool:
     return False
 
 
-def _audit_conftest(test_file: Path, errors: list[str]) -> None:
-    """用 AST 检查同目录 conftest.py 的 init fixture 数量与是否存在逐行 DB 循环。"""
+def _audit_conftest(test_file: Path, errors: list[str]) -> bool:
+    """用 AST 检查同目录 conftest.py 的 init fixture 数量与是否存在逐行 DB 循环，并返回是否存在 init fixture。"""
     conftest_path = test_file.parent / 'conftest.py'
     if not conftest_path.exists():
-        return
+        return False
     cf_source = conftest_path.read_text(encoding='utf-8')
     cf_tree = ast.parse(cf_source, filename=str(conftest_path))
     init_fixtures: list[str] = []
@@ -305,12 +474,15 @@ def _audit_conftest(test_file: Path, errors: list[str]) -> None:
             f'[禁止同模块重复初始化Fixture/Workbook] {conftest_path} 中定义了 {len(init_fixtures)} 个 data/init fixture '
             f'{init_fixtures}，同模块各接口应共用 1 个模块级基础数据 Workbook 与 1 个 fixture'
         )
+    return bool(init_fixtures)
 
 
 def audit_python_file(
     test_file: Path,
     max_functions: int = 5,
     max_lines: int = 160,
+    resolved_type: str = 'query',
+    has_init_fixture: bool = False,
 ) -> tuple[list[str], set[str]]:
     """审计测试 Python 文件，返回 (错误列表, 顶层函数名集合)。"""
     errors: list[str] = []
@@ -322,6 +494,10 @@ def audit_python_file(
         )
 
     tree = ast.parse(source, filename=str(test_file))
+    _audit_no_concurrency_or_raw_client(tree, test_file.name, errors)
+    conftest_has_init = _audit_conftest(test_file, errors)
+    effective_has_init = has_init_fixture or conftest_has_init
+
     funcs = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
     defined_func_names = {f.name for f in funcs}
     if len(funcs) > max_functions:
@@ -336,12 +512,14 @@ def audit_python_file(
         )
 
     for func in funcs:
-        if not func.name.startswith('test_'):
+        if func.name.startswith('test_'):
+            _audit_test_entrypoint(func, effective_has_init, errors)
+        else:
             _audit_function_body(func, errors)
+            _audit_handler_signature(func, resolved_type, errors)
 
     _walk_sql_roots(tree, test_file.name, errors)
     _audit_top_sql_constants(tree, test_file.name, errors)
-    _audit_conftest(test_file, errors)
     return errors, defined_func_names
 
 
@@ -357,12 +535,33 @@ def _has_chinese(text: str) -> bool:
     return bool(re.search(r'[\u4e00-\u9fff]', text))
 
 
-def _resolve_api_type(cases: list[dict], requested: str) -> str:
+def _has_conftest_init_fixture(test_file: Path) -> bool:
+    """静态检测同目录 conftest.py 是否包含 data/init fixture。"""
+    conftest_path = test_file.parent / 'conftest.py'
+    if not conftest_path.exists():
+        return False
+    cf_tree = ast.parse(conftest_path.read_text(encoding='utf-8'), filename=str(conftest_path))
+    return any(
+        isinstance(node, ast.FunctionDef)
+        and _mentions_init_path(node)
+        and any(
+            isinstance(sub, ast.Call)
+            and isinstance(sub.func, ast.Name)
+            and sub.func.id == 'Excel'
+            for sub in ast.walk(node)
+        )
+        for node in cf_tree.body
+    )
+
+
+def _resolve_api_type(cases: list[dict], requested: str, has_init_fixture: bool = False) -> str:
     if requested != 'auto':
         return requested
     methods = {(c.get('请求方式') or '').strip().upper() for c in cases}
     write_methods = {'POST', 'PUT', 'DELETE', 'PATCH', 'UPLOAD'}
-    return 'write' if methods.intersection(write_methods) else 'query'
+    if methods.intersection(write_methods):
+        return 'write' if has_init_fixture else 'write_insert'
+    return 'query'
 
 
 def audit_workbooks(
@@ -496,7 +695,7 @@ def main() -> None:
     parser.add_argument('--test-file', required=True)
     parser.add_argument('--case-xlsx', required=True)
     parser.add_argument('--init-xlsx', default='')
-    parser.add_argument('--api-type', choices=['auto', 'query', 'write'], default='auto')
+    parser.add_argument('--api-type', choices=['auto', 'query', 'write', 'write_insert'], default='auto')
     parser.add_argument('--max-functions', type=int, default=None)
     parser.add_argument('--max-lines', type=int, default=None)
     parser.add_argument('--max-handlers', type=int, default=None)
@@ -511,15 +710,22 @@ def main() -> None:
         sys.path.insert(0, str(repo_root))
     from common.data import api_test_data  # noqa: E402
 
+    has_init_fixture = bool((init_xlsx and init_xlsx.exists()) or _has_conftest_init_fixture(test_file))
     cases_preview = api_test_data(case_xlsx)
-    resolved_type = _resolve_api_type(cases_preview, args.api_type)
+    resolved_type = _resolve_api_type(cases_preview, args.api_type, has_init_fixture)
     defaults = API_THRESHOLDS[resolved_type]
 
     max_functions = args.max_functions if args.max_functions is not None else defaults['max_functions']
     max_lines = args.max_lines if args.max_lines is not None else defaults['max_lines']
 
     all_errors: list[str] = []
-    py_errors, defined_func_names = audit_python_file(test_file, max_functions, max_lines)
+    py_errors, defined_func_names = audit_python_file(
+        test_file,
+        max_functions,
+        max_lines,
+        resolved_type=resolved_type,
+        has_init_fixture=has_init_fixture,
+    )
     all_errors.extend(py_errors)
     all_errors.extend(
         audit_workbooks(

@@ -1,0 +1,205 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-11-25T03:31:56.411584+00:00",
+  "source": {
+    "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-13轮冲刺.md",
+    "kind": "markdown",
+    "raw_sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "canonical_sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "line_count": 6328,
+    "stats": {
+      "source_kind": "markdown",
+      "line_count": 6328,
+      "heading_count": 159
+    },
+    "warnings": [],
+    "docx_options": {}
+  },
+  "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理",
+  "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-mod-07-02",
+  "plan_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-mod-07-02\\split-plan.json",
+  "write_scope": "leaf",
+  "output_name": "00-module-requirement-pack.md",
+  "outputs": [
+    {
+      "module_id": "MOD-07-02-01",
+      "title": "告警列表",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-01-告警列表",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-01-告警列表\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3507,
+        "end_line_index_exclusive": 3567,
+        "start_line": 3508,
+        "end_line": 3567
+      },
+      "source_slice_sha256": "c1027a150ff5b246e9286a1811d92f808802f6b7bacff6b42d991afe156770dd",
+      "output_sha256": "c1027a150ff5b246e9286a1811d92f808802f6b7bacff6b42d991afe156770dd",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/a1b5bbee-9a36-4d99-baaa-b0fe4a1e03f5.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/a1b5bbee-9a36-4d99-baaa-b0fe4a1e03f5.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-07-02-02",
+      "title": "告警核实",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-02-告警核实",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-02-告警核实\\00-module-requirement-pack.md",
+      "write_status": "created",
+      "source_range": {
+        "start_line_index": 3567,
+        "end_line_index_exclusive": 3613,
+        "start_line": 3568,
+        "end_line": 3613
+      },
+      "source_slice_sha256": "9264f63b8a2d000ad280d1a46735080a4a3b8fb922b0c4ade5c4aa346e6a60a7",
+      "output_sha256": "9264f63b8a2d000ad280d1a46735080a4a3b8fb922b0c4ade5c4aa346e6a60a7",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9e96d9f6-42ef-491f-a7c2-246b1098d0ee.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9e96d9f6-42ef-491f-a7c2-246b1098d0ee.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-07-02-03",
+      "title": "异常确认",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-03-异常确认",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-03-异常确认\\00-module-requirement-pack.md",
+      "write_status": "created",
+      "source_range": {
+        "start_line_index": 3613,
+        "end_line_index_exclusive": 3667,
+        "start_line": 3614,
+        "end_line": 3667
+      },
+      "source_slice_sha256": "8707b28e1bd65665a0a3c8e30585510327c2be607e0e78cab1ea98cc7b0ff5f7",
+      "output_sha256": "8707b28e1bd65665a0a3c8e30585510327c2be607e0e78cab1ea98cc7b0ff5f7",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3769c715-2ee0-4e6a-9d5e-6df0160c562b.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3769c715-2ee0-4e6a-9d5e-6df0160c562b.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia"
+        ],
+        "links": [
+          "[《竞猜赛事运营系统需求PRD文档》](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia)"
+        ]
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-07-02-04",
+      "title": "告警详情",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-04-告警详情",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-04-告警详情\\00-module-requirement-pack.md",
+      "write_status": "created",
+      "source_range": {
+        "start_line_index": 3667,
+        "end_line_index_exclusive": 3687,
+        "start_line": 3668,
+        "end_line": 3687
+      },
+      "source_slice_sha256": "9f034628e29102bff8e7491a17477f74bf38973b921ccdf3041aee193e685934",
+      "output_sha256": "9f034628e29102bff8e7491a17477f74bf38973b921ccdf3041aee193e685934",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b8071d98-8fc5-4e6c-b638-2360335870a4.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b8071d98-8fc5-4e6c-b638-2360335870a4.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-07-02-05",
+      "title": "备注",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-05-备注",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-05-备注\\00-module-requirement-pack.md",
+      "write_status": "created",
+      "source_range": {
+        "start_line_index": 3687,
+        "end_line_index_exclusive": 3705,
+        "start_line": 3688,
+        "end_line": 3705
+      },
+      "source_slice_sha256": "89b3bc06d14b9d1505f22ec817de7679ce1a952d86b5a18ef08063d156b32ae6",
+      "output_sha256": "89b3bc06d14b9d1505f22ec817de7679ce1a952d86b5a18ef08063d156b32ae6",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6f84278f-3af9-4d5d-95b1-dd6eb0713bba.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6f84278f-3af9-4d5d-95b1-dd6eb0713bba.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-07-02-06",
+      "title": "修改详情",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-06-修改详情",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-07-异常管理\\MOD-07-02-告警管理\\MOD-07-02-06-修改详情\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3705,
+        "end_line_index_exclusive": 3723,
+        "start_line": 3706,
+        "end_line": 3723
+      },
+      "source_slice_sha256": "2841c83b8ae89973e50896383bf6c1217e6e64f42a409f619b5c8e85dcef3cd4",
+      "output_sha256": "2841c83b8ae89973e50896383bf6c1217e6e64f42a409f619b5c8e85dcef3cd4",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    }
+  ],
+  "summary": {
+    "planned_modules": 6,
+    "written_outputs": 6,
+    "unmapped_leaf_modules": []
+  }
+}

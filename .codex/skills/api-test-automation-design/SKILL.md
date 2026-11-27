@@ -1,6 +1,6 @@
 ---
 name: api-test-automation-design
-description: 为已审核的 API 测试方案设计独立 SQL oracle 与极简自动化实施方案。严格遵循“数据区分场景、函数定义执行生命周期、动态预期交由框架比对、静态闭包收敛至初始化 Workbook”原则。只产出设计，不写业务代码或造数。
+description: 为已审核的 API 测试方案设计独立 SQL oracle 与极简自动化实施方案。严格遵循“数据区分场景、函数定义执行生命周期、默认仅传 case_dict、动态预期交由框架比对、静态闭包收敛至初始化 Workbook”原则。只产出设计，不写业务代码或造数。
 ---
 
 # 接口自动化设计（`liuyi` 极简预期驱动架构）
@@ -9,117 +9,88 @@ description: 为已审核的 API 测试方案设计独立 SQL oracle 与极简�
 
 ## 1. 核心设计铁律（最高优先级）
 
-在设计任何接口的自动化方案前，必须无条件执行以下五条铁律：
+在设计任何接口的自动化方案前，必须透彻理解框架核心执行链 `Excel -> api_test_data() -> test_<api>(data_bff: DataBff, <base_data>, case_dict: CaseDict) -> data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))`，并无条件执行以下六条铁律：
 
-1. **数据区分场景，按接口类型与执行生命周期收敛函数（严禁按测试点拆函数）**
-   - 不同测试点（如当前用户 vs 其他用户、字段映射、置顶与时间排序、同时间 ID 升序、跨项目/同项目隔离、类型过滤、空结果、特殊字符、未关联标准比赛、非法参数 `code=2`、未登录 `code=1002`）必须通过 **`data/init` 基础数据行 + Excel 请求参数 / 登录账号 / 静态预期** 来区分，**绝不允许为每个测试点或每个业务规则面（Facet）单独设计一个 Python 处理函数**。
-   - **查询接口（GET / 只读查询）** 的处理函数默认收敛为 **1～3 个**（纯静态非法参数用例 `处理数据` 允许留空 `''`）：
-     1. `assert_<api>_get(case_dict)`（覆盖 90% 以上用例）：`yield` 前将参数中的自然键（如比赛编号 `match_no`、球队名称）解析为真实 ID；当 `case_dict['预期'].get('code') == 0` 时，按 **“四条核心准则”**（见铁律 4）从数据库查询并拼装 `case_dict['预期']['data']`（及分页 `meta`）；当 `code != 0`（参数错误、未登录等）时保持 Excel 静态错误预期不变；最后执行 `return (yield)` 将控制权交给 `client.test()` 完成请求与全量 JSON 比对。
-     2. `assert_<api>_repeat(case_dict, data_bff)`（仅当测试方案包含“重复查询结果一致”时设计）：通过 `actual = yield from assert_<api>_get(case_dict)` 复用首次请求与校验，随后用 `data_bff.session` 发起第二次请求并断言 `response.json() == actual`。
-     3. `assert_<api>_read_only(case_dict)`（仅当测试方案包含“查询不修改数据库”时设计）：在 `yield from assert_<api>_get(case_dict)` 前后对目标表拍快照并断言前后一致。
-     *(仅当个别测试点必须临时修改数据库状态且放入共享基线会污染其他用例时，才允许增加一个 `try ... yield from assert_<api>_get(case_dict) ... finally` 的写库恢复函数。)*
-   - **写接口（POST / PUT / DELETE / UPLOAD）** 遵循 `liuyi` 在 `test_m_season_post.py` 建立的 **“基干流（成功/失败分离） + 参数化前置变体 + `yield from` 组合树”** 架构（禁止把成功全字段核验与失败零变更检查硬揉进带大段 `if/else` 且无差别全表快照的单个巨型函数，也禁止按字段边界复制粘贴完整函数）：
-     1. **成功基干流 `assert_<api>_success(case_dict)`**（或 `<action>_success`）：`yield` 后基于 `copy.deepcopy(case_dict['参数'])` 叠加服务端默认/派生字段构造期望落库对象，从 DB 查出实际持久化/变更行并用 `compare_result([(expected, actual, '<场景>')])` 校验落库及关联副作用（若响应体返回动态 ID/时间则按需回填 `case_dict['预期']['data']`）；新增自增/动态行须在 `finally` 或测试入口幂等清理。
-     2. **失败基干流 `assert_<api>_fail(case_dict)`**（或 `<action>_fail`）：用于需验证“写失败时数据库零新增/零改动”的用例——`yield` 前记录 `DB_CONN.count(table, ...)` 或目标行快照，`yield` 后断言记录数/快照不变；仅验证静态响应报错的用例，`处理数据` 可直接留空 `''` 或采用不带 `yield` 的纯前置修改函数（利用 `API.test()` 传参前 `eval()` 即刻求值特性）。
-     3. **轻量前置变体（参数化复用 + `yield from`）**：允许通过 `eval(case_dict['处理数据'])` 传入**纯字面量配置参数**（如字段名、超长长度、关联类型）并由 `yield from` 复用基干流，例如：`set_none(case_dict, key)`、`set_random(case_dict, key, length)`、`repeat_<unique_key>(case_dict)`、`set_<branch>(case_dict)`。
-     4. **`assert_<api>_repeat(case_dict, data_bff)`**（按需）：通过 `yield from` 复用主函数后验证幂等性或重复提交行为。
+1. **透彻复用 `API.test()` 框架核心，严守 `test_<api>` 1 行入口、`case_dict: CaseDict` 单参契约与单接口边界裁剪铁律**
+   - **框架已封装职责（严禁在处理函数或入口重复实现）**：`data_bff.test(case_dict, generator)` 内部按固定时序自动完成：① `next(generator)` 执行 `yield` 前置处理；② 按 Excel `是否登录`（`是`/`否`）、`用户名`、`密码` 自动执行 `login()`/`check_login()` 或 `logout()`；③ 将 `case_dict['参数']` 自动封装为 Query（`GET`）或 JSON Body（`POST`/`PUT`/`PATCH`/`DELETE`）发送 HTTP 请求；④ `generator.send(actual_result)` 执行 `yield` 后置核验与 `finally` 还原；⑤ 校验 `HTTP_STATUS_CODE`（默认 `200`）并通过 `verify_response(case_dict['预期'])`（`json_tools.diff`）完成全量 JSON 比对。
+   - **`test_<api>` 入口必须严格保持 1 行**：基于 `data/init` 基线的接口，`test_<api>(data_bff: DataBff, <base_data_fixture>, case_dict: CaseDict)` **只允许有 1 行可执行语句** `data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))`！**严禁**把 `try...finally` 恢复、`.login()` / `.logout()` / `.set_options()`、`DB_CONN.update/insert/backup_to_table/recovery_from_table` 或字段转换逻辑塞进 `test_<api>` 入口！
+   - **单接口自动化边界裁剪铁律（对标 `liuyi` 与 `sporttery_match_monitoring`）**：
+     - **严禁跨接口调用**：不在写接口脚本中调用另一查询接口验证回显；
+     - **严禁在 Excel 驱动脚本中设计多线程并发**：不在单接口脚本中设计 `ThreadPoolExecutor`、`threading`、`multiprocessing`、`asyncio` 或独立 `httpx.Client` Cookie 克隆，底层并发测试点必须在方案 1.3 提请用户确认裁剪；
+     - **严禁在常规业务接口脚本中混入横切审计表**：不把 `toto_operation_record`、`audit_*` 维护进常规写接口主函数或单拆日志处理函数（除非该接口专测审计且方案明确要求）；
+     - **严禁为发送 `{}` 规划 `set_options(content=b'{}')` 或手写 `.login()`**：双必填字段同时置空直接在参数表填 `'null'`（发出 `{"a": null, "b": null}`），缺失请求体（空 body）直接双列留空 `''` 触发框架空参数语义。
+   - **函数签名与入参硬门禁**：
+     1. **Pytest 入口函数**必须带完整类型标注：`def test_<api>(data_bff: DataBff, <base_data_fixture>, case_dict: CaseDict):`（按对应服务客户端替换类型）。
+     2. **业务处理函数首参必须且只能是 `case_dict: CaseDict`**，严禁声明 `restore: bool = True` 等恢复控制开关参数（基线原值恢复必须留在各自 generator 的 `try...finally` 内完成）。
+     3. **传入 `data_bff: DataBff` 的唯一准入条件**：**仅当**该生命周期必须在首次 `yield` 完成后，调用 `data_bff.session` 发起**第二次 HTTP 请求**（如重复提交 `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`）时才允许声明 `data_bff: DataBff`；其余函数**严禁**声明 `data_bff`。
+     4. **严禁**在 Excel `处理数据` 硬编码业务 ID、预期文案或开关参数；仅在强类型列无法表达缺键、类型错配或额外字段时，允许规划纯配置前置变体 `set_param(case_dict: CaseDict, key: str, value=None)`（对标 `liuyi` `set_none(case_dict, key)`）。
 
-2. **多账号切换、跨运动项目对比一律拆分为标准 Excel 用例行**
-   - 账号 A 与账号 B 切换查询同一比赛，必须在主 Sheet 拆成两条独立用例行（如 `004A`、`004B`），分别在 `用户名`、`密码` 列填写对应账号，共用 `assert_<api>_get(case_dict)`。
-   - 同一官方 ID 在足球与篮球下的隔离查询，必须在参数表拆成两条独立用例行（如 `010A` 传 `sportId=1`、`010B` 传 `sportId=2`），共用 `assert_<api>_get(case_dict)`。
-   - **严禁**在一个处理函数内部新建第二客户端、二次登录或对不同项目连续发两次请求。
+2. **数据区分场景，按接口类型与数据拓扑收敛处理函数（严禁按测试点或成功/失败机械拆函数）**
+   - 不同测试点必须通过 **`data/init` 正交基线行 + Excel `-参数` Sheet / 登录账号 / 静态预期** 区分，**严禁为每个测试点或业务规则面（Facet）单拆处理函数**。
+   - **查询接口（GET / 只读查询）** 处理函数收敛为 **`<= 4` 个独立函数**（总函数数 **<= 5 个**、总行数 **<= 160 行**）：
+     1. `assert_<api>_get(case_dict: CaseDict)`：处理动态预期（`code == 0` 时按铁律 5 组装 `case_dict['预期']['data']`）与静态异常预期（`code != 0`）；
+     2. `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`（按需）：`yield from assert_<api>_get(case_dict)` 后用 `data_bff.session` 发第二次请求并断言一致；
+     3. `assert_<api>_read_only(case_dict: CaseDict)`（按需）：前后快照核验只读无副作用。
+   - **写接口（POST / PUT / DELETE / UPLOAD）** 分为两种标准模式：
+     1. **模式 W1：基于 `data/init` 基线行的更新 / Upsert / 删除接口（默认首选，对标 `test_save_sporttery_match_remark.py`，硬上限：顶层函数 `<= 4` 个、总行数 `<= 115` 行、独立 `处理数据` 函数名 `<= 3` 个）**：
+        - `assert_<api>_<action>(case_dict: CaseDict)`：**唯一主处理函数**（覆盖 85%～95% 用例）。`yield` 前按基线主键区间拍快照 `before`；`try: actual = yield ... finally:` 中按 `code == 0` 用 `compare_result` 核验目标持久化、非目标列不变性与相邻行隔离，按 `code != 0` 用 `compare_result([(before, after, ...)])` 核验零变更，并在 `finally` 中直接 `DB_CONN.update` / `insert`（或 `recovery_from_table`）恢复目标基线行。
+        - `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`（按需）：`yield from` 复用主函数后记录原行并调用 `data_bff.session.post` 发第二次请求，`compare_result` 核验二次响应与落库，`finally` 恢复原行（不需 `restore` 参数）。
+        - `set_param(case_dict: CaseDict, key: str, value=None)`（按需）：`value is None` 时从 `case_dict['参数']` 弹出 `key`，否则设为 `value`，随后 `yield from assert_<api>_<action>(case_dict)`。
+        - `test_<api>(data_bff: DataBff, <base_data_fixture>, case_dict: CaseDict)`：严格 **1 行** `data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))`。
+     2. **模式 W2：无预置目标行的纯自增宽表新建接口（对标 `liuyi` `test_m_season_post.py`，上限 `<= 14` 函数、`<= 230` 行、`<= 11` 处理函数）**：
+        - 仅在无 `data/init` 基线目标行且含多组运行时唯一键冲突时采用 `add_success(case_dict: CaseDict)` + `add_fail(case_dict: CaseDict)` + `yield from` 唯一键冲突前置变体（均只收 `case_dict: CaseDict`）。
 
-3. **数据隔离与双轨清理设计（共享基线批量进退 + 已有数据备份还原 + 前置幂等先删）**
-   - **Track A：静态隔离基线按【业务模块（子目录）】共建共用，严禁“一接口一 Excel、一接口一重复 Fixture”**：
-     1. 若同目录（如 `m-season`、`sporttery_match_monitoring`）已存在采用四段式清理的模块级初始化 Workbook 及 fixture，**必须直接复用并增量扩展该 Workbook**（按依赖顺序追加行或 Sheet，采用【主键子号段 + 自然键前缀】同表分区共存），**严禁**另建 `data/init/<接口名>基础数据.xlsx` 或复制粘贴多个四段式 fixture。
-     2. 仅当同目录尚无四段式初始化 Workbook 时，才新建 **模块级** `data/init/<模块名>基础数据.xlsx` 与 1 个模块共享 fixture（`<module>_base_data`）。
-     3. 只读查询共享公共父表基线，子表/关联表数据同样采用正交组合直接设计在 `data/init` Workbook 中，**严禁**在 `data/init` 只放空主表而在 Python 用例函数里动态 `INSERT/DELETE` 子表。
-   - **Track B：必须改动/删除已有行或无法用负数号段彻底隔离时，显式启用 `backup_to_table` / `recovery_from_table`**：
-     - 当测试点需**更新/删除现有正数基线、制造全局唯一索引冲突、篡改最新 `updated_at` 排序窗口或破坏跨表已有集成依赖**时，严禁直接 `DB_CONN.delete` 毁坏已有基线，必须在方案中规划通过 `DB_CONN.backup_to_table(table, query_dict)` 备份，并在 `finally` 中 `DB_CONN.recovery_from_table(table, query_dict)` 原样恢复（或 `recovery_from_data`）。
-   - **写接口前置幂等清理与排他锁**：
-     - 写接口方案必须在 `test_<api>` 入口（或前置函数）规划按唯一键/子号段的**前置幂等删除**与 `finally` 清理，确保上次运行中断遗留脏数据不导致次轮执行碰撞；涉及全局共享开关/Redis 游标等不可并存资源时，规划 `set_occupation` / `clear_occupation`。
+3. **多账号切换、跨运动项目对比一律拆分为标准 Excel 用例行**
+   - 账号切换或无权限账号直调必须在主 Sheet 拆为独立用例行并填 `用户名`、`密码` 列；未登录用例填 `是否登录=否`，全交由 `DataBff.test()` 处理。
 
-4. **Excel `预期|json` 只存外层骨架，动态预期与落库比对严格遵循 `liuyi` 四条核心准则**
-   - 主 Sheet 的 `预期|json` **只填写外层响应骨架**（**严禁**在 Excel 单元格手填冗长业务记录列表）：
-     - 成功用例：`{"code": 0, "message": "OK", "data": []}`（对象返回则为 `{}`，带分页则含 `meta` 骨架）
-     - 参数/业务错误：`{"code": 2, "message": "<已确认错误文案>", "data": null}`
-     - 未登录用例（`是否登录=否`）：`{"code": 1002, "message": "检测到长时间未进行操作，登录失效，请重新登录", "data": null}`
-     - 非 200 HTTP 协议校验用例（如 `HTTP_STATUS_CODE|int=400` 且无标准 `{code, message}` 业务 JSON 体）：允许 `预期|json` 留空 `{}`（框架仅校验状态码），其余常规 200 用例**严禁**留 `{}`。
-   - **动态填充与数据库核验的四条核心准则（参考 `liuyi` 编写的 `common/data.py`、`test_m_season_get.py`、`test_m_season_post.py`、`test_football_match_update.py`、`test_football_competition_computation.py`）**：
-     1. **准则 ①：主干 SQL 保持“平铺直叙”（0 标量子查询、0 复杂 SQL 函数）**
-        - 主 SQL 只查主表及 `1:1` 关联表（`JOIN` / `LEFT JOIN`）的平铺字段，直接用 `AS` 命名为接口驼峰字段名（如 `m.match_id AS matchId`）；简单二选一与拼接仅使用直观的 `IF(cond, a, b)` 与 `CONCAT(a, ':', b)`。
-        - **严禁在主 SQL 的 `SELECT` 列表中内嵌 `(SELECT COUNT(*) ...)` / `(SELECT ... LIMIT 1)` 标量子查询、`JSON_OBJECT(...)`、`COALESCE(NULLIF(...))`、`REGEXP`，或在外层套 `SELECT * FROM (...) t` 嵌套包裹查询**；**严禁在 Python 中新建 10+ 键大字典搬运字段名**。
-     2. **准则 ②：基础 SQL、动态条件 `where_sql` 与排序 `sql_order` 分开写出并通过 `DB._sql_where` / `match-case` 拼接**
-        - **单表动态查询**：优先使用 `DB_CONN.sql_args_query(select_sql, table, query_dict, orderby=..., size=..., page=...)`，充分利用 `DB._sql_where` 字典 DSL（支持 `__contains`/`__startswith`/`__endswith`/`__lt`/`__lte`/`__gt`/`__gte`/`__between`/`__isnull`/`__not`、`None -> is NULL`、`list -> IN %s`、空 `[] -> key!=key` 防崩溃，以及 `Select(table, col, query_dict)` 子查询）。
-        - **多表 `JOIN` / 同构多表合并**：先定义不含 `WHERE`/`ORDER BY`/`LIMIT` 尾巴的纯净基础 SQL，在函数中用 `for k, v in list(params.items()): match k:` 归一化参数并拼接 `where_sql` 与 `sql_args`，同构多表用 `' UNION ALL '.join(sub_sqls) + sql_order` 拼合（注意多子句复用占位符时同步复制匹配数量的 `sql_args`）。
-     3. **准则 ③：结果集排序与分页 100% 交给 MySQL `ORDER BY` / `LIMIT`，严禁在 Python 中写 `sorted(..., key=lambda ...)`**
-        - 无论单表、`JOIN` 还是 `UNION ALL`，排序必须在主干 SQL 末尾通过 `ORDER BY` 完成（如 `ORDER BY businessDate, matchNo, matchId`、`CONVERT(col USING gbk)`、`COLLATE utf8mb4_bin DESC`），**严禁**在 Python 中写 `sorted(rows, key=lambda r: ...)`。
-     4. **准则 ④：子表回填用 `for r in rows:` + `DB_CONN` 快捷方法，写库多字段核验统一用 `compare_result()`**
-        - 查子表计数：`DB_CONN.count(table, query_dict)`；
-        - 查单值 / 单行多列 / 最大值 / 单列列表：`DB_CONN.get_one(...)`、`DB_CONN.get_first(...)`、`DB_CONN.get_max(...)`、`DB_CONN.get_in_list(...)`；
-        - 查嵌套子对象：单独调用平铺短 SQL `DB_CONN.get_asdict(...)`，或从主表辅助列用 `r.pop(...)` + `json.loads(...)` 原地组装；
-        - **写接口持久化与副作用比对**：统一在方案中规划使用 `compare_result(equal_list, not_equal_list)`（如 `compare_result([(expected_row, actual_row, '描述')])`），基于 `copy.deepcopy(case_dict['参数'])` + 默认字段构造预期，严禁手写冗长逐字段布尔比对。
-   - **防偏离三向对照表（设计自检必核）**：
-     | 维度 | 左偏错误（过度 Python） | 右偏错误（过度复杂 SQL） | 标准 `liuyi` 写法（唯一允许） |
-     | :--- | :--- | :--- | :--- |
-     | 顶层字段映射 | Python 新建 15+ 键字典逐个搬运字段 | 主 SQL 套多层子查询 + 外层 `SELECT *` | 平铺主 SQL `SELECT col AS camelCol` + 辅助列 `r.pop()` |
-     | 条件与多表合并 | Python 分别查多个列表相加过滤 | 单条巨型 CTE 强塞所有逻辑 | `sql_args_query`（单表）或 `match k:` 拼接 `where_sql` + `UNION ALL` |
-     | 结果集排序 | Python `sorted(rows, key=lambda ...)` | 在 `ORDER BY` 写复杂子查询 | 主 SQL 末尾拼接 `ORDER BY col1, col2` |
-     | 子表/写库校验 | 查全表循环聚合或手写数十个 `assert a==b` | 主 SQL 内嵌 `(SELECT COUNT(*))`、`JSON_OBJECT` | `for r in rows:` 调 `count`/`get_one`/`get_asdict`；写库用 `compare_result` |
-   - **严禁**在 `yield` 后手写 `assert actual['code'] == 0`、`assert actual['message'] == 'OK'`；**严禁**在 `yield` 前对 `expected_data` 写自我验证断言。
+4. **数据隔离与双轨清理设计（模块级共享基线批量进退 + generator 内单行精准还原）**
+   - **Track A**：同目录已有四段式初始化 Workbook 及 fixture 时必须直接复用并按主键子号段扩展；尚无时新建模块级 `data/init/<模块名>基础数据.xlsx` 与 1 个 `package` 级四段式批量 fixture（`<module>_base_data`）。
+   - **Track B**：单用例对基线行的修改/删除，在对应 generator 的 `finally` 内用 `target_before` 执行 `DB_CONN.update` / `DB_CONN.insert` 精确还原（或 `DB_CONN.backup_to_table` / `recovery_from_table`）。
 
-5. **参数组织规范（`-参数` Sheet vs `参数|json`）、标量自然键与空值契约**
-   - **参数表形式选择**：接口包含 `>= 3` 个平铺标量入参时，必须拆分独立的 `接口名-参数` Sheet（且第 1 行表头**只允许出现真实请求参数列名**，严禁混入 `参数说明`/`描述`/`场景Key` 等额外具名表头列，且行数必须与主 Sheet 严格一致）；若接口仅有 `1～2` 个简单参数或参数含多层嵌套 JSON 数组/对象，允许直接写在主 Sheet 的 `参数|json` 列。
-   - **标量自然键定位**：需要指向 `data/init` 基础记录的 ID 参数直接填**标量自然键字符串**（如专用 `match_no` `'RMA004_F01'` 或专用名称），非法/边界用例直接填数字（如 `0`、`-1`），严禁包装成冗余 JSON 映射对象。
-   - **`Excel.__convert` 空值规则**：规划参数值时，明确需发送 JSON `null` 必须写字符串 `'null'`（`|int`/`|float` 空白单元格会保留为空串 `''`；`|json` 空白单元格会被框架转为 `{}` 而非 `None`/`[]`；`|list*` 空白单元格转为 `[]`）。
+5. **Excel `预期|json` 静态预期必须真实完整，严禁动态篡改预期 `message`**
+   - 主 Sheet `预期|json` **必须写明真实静态预期 JSON**：成功写 `{"code": 0, "message": "OK", "data": ...}`，业务失败 `code=2`、认证/权限 `1002`/`1005` 及反序列化 `code=400` 均直接在 Excel `预期|json` 写明完整预期（动态查询列表则放骨架 `{"code": 0, "message": "OK", "data": []}` 由 `assert_<api>_get` 填 `data`）。
+   - **严禁在生成器中写 `expect['message'] = actual['message']` 或从实际响应回填预期文案**（`audit_test_module.py` AST 直接拦截）。
+   - **动态填充与数据库核验四条核心准则**：
+     1. **主干 SQL 平铺直叙**（顶层 `*_SQL` 可按单表或安全区间定义，禁止在多表动态查询常量内嵌复杂子查询、`JSON_OBJECT`、`COALESCE`、`NULLIF`、`REGEXP` 或 Python 10+ 键大字典搬运）；
+     2. 动态条件通过 `DB_CONN.sql_args_query` 或 `match-case` 拼装；
+     3. 排序 100% 交给 MySQL `ORDER BY`，严禁 Python `sorted(..., key=...)`；
+     4. 回填用 `for r in rows:` + `DB_CONN` 快捷方法，写库持久化与快照对比统一用 `compare_result()`。
+   - **严禁**在 `yield` 后手写 `assert actual['code'] == 0`、`assert actual['message'] == 'OK'`；**严禁**在 `yield` 前对 `expected_data` 写自我断言。
+
+6. **默认拆分 `{接口名}-参数` Sheet，固定整数主键直接用 `<idField>|int`**
+   - **默认拆分 `{接口名}-参数` Sheet**：凡接口含平铺字段入参（无论 1～2 个还是多个字段），默认拆出 `{接口名}-参数` Sheet，第 1 行只允许写真实请求参数名（严禁混入 `参数说明`/`描述`/`场景Key` 等说明列），且数据行数必须与主 Sheet 严格一致。
+   - **固定整数主键直接使用 `<idField>|int`（严禁绕弯转换）**：当 `data/init` 基线表的主键本身就是固定整数（如 `task_id=97020101`、`remark_id=90004503`）时，参数 Sheet 必须直接使用 `taskId|int` 等带 `|int` 类型后缀的列名直接填固定主键、`0`、`-1`、`'null'` 或留空 `''`，让框架 `Excel.__convert` 自动转换为 `int` / `None`，**严禁**绕弯填另一张表的字符串再去 Python 里查库转换！
+   - **规避 `Excel.__get_data` L948 & L960 空行截断**：若参数表存在全参数留空行，必须在最右侧追加 1 列首行表头留空 `''`、第 2～N 行为用例编号的无表头对齐列（L948 遇空表头停收字段绝不污染参数，L960 因第 3 列非空不会提前 `break`）。
 
 ---
 
 ## 2. 输入发现与前置核查
 
-1. **定位上游权威依据与闭环承接**：
-   - 读取目标 operation 的 `interface-analysis.md`、`clarification-questions.md`（核对已回答 `Q-ID` 的确认结论是否已完整承接）、已审核的 `api-test-plan.md` 及关联的 `DC-*` / `FC-*` / `ADC-*`。
-   - **以需求与用户已确认口径为唯一预期基准**：独立 SQL Oracle（`api-query-oracle.sql`）与 `data/init` 基础数据必须严格依据需求、接口契约及 `clarification-questions.md` 已确认结论编写，**严禁照抄开发 Mapper SQL，或为迎合开发代码的冗余限制/错误实现去篡改 SQL Oracle 或弱化测试数据闭包**。
-2. **核对源码与数据库表结构（区分“开发缺陷”与“未确认猜测”）**：
-   - 读取被测接口的 Controller / Service / Mapper SQL 及相关表 DDL。
-   - 若发现后端代码实现与 `api-test-plan.md` 测试点预期不一致，对照 `interface-analysis.md` 与 `clarification-questions.md` 判定：
-     1. **属于需求明文或用户已确认结论（`Q-ID` 已答复）**：判定为**后端实现缺陷（Bug）**，保留正确 Oracle 与触发数据，方案中明确标注“已知后端实现差异，执行时预期 FAIL 以暴露接口缺陷”；
-     2. **属于未经确认的猜测分支**：在方案中指出源码实际行为并提请用户确认后决定保留、调预期或删除，**严禁规划 `pytest.skip` 桩代码**。
-3. **读取测试工程规范、`liuyi` 标杆实现与同目录已有初始化资产**：
-   - 按目标路径逐级读取 `AGENTS.md` 及 `docs/测试工程/代码编写规则.md`。
-   - 对照仓库中 `liuyi`（提交 `f647789`）原始标杆实现：`common/data.py`（`_sql_where` / `sql_args_query` / `compare_result` / `backup_to_table`）、`common/api.py`、`testsuites/data-bff/m-season/test_m_season_get.py`、`testsuites/data-bff/m-season/test_m_season_post.py`、`testsuites/data-collection/nami/test_football_match_update.py`、`testsuites/data-computation/test_football_competition_computation.py`。
-   - 检查目标测试目录的 `conftest.py` 与 `data/init/`，确认可复用的模块级初始化 Workbook 与四段式 fixture。
+1. **定位上游依据**：读取 `interface-analysis.md`、`clarification-questions.md`、已审核 `api-test-plan.md` 及关联 `DC-*` / `ADC-*`。
+2. **核对源码、实库结构与裁剪边界**：
+   - 属于需求明文或已确认口径下的代码偏差：保留正确 Oracle 与预期，在方案明确标注；
+   - 属于跨接口回显、底层多线程竞态、横切操作日志或未确认猜测分支：在方案 1.3 提请用户确认裁剪，严禁规划 `pytest.skip` 桩代码或多线程并发/独立 `httpx.Client`。
+3. **读取测试工程规范与标杆模块**：对照 `AGENTS.md`、`docs/测试工程/代码编写规则.md`、纯 `liuyi` 源码（`common/api.py`、`common/data.py`、`m-season`）及 `sporttery_match_monitoring/`（`test_save_sporttery_match_remark.py`、`test_get_sporttery_match_remarks.py`）。
 
 ---
 
 ## 3. 交付物规范
 
-### 3.1 `api-query-oracle.sql`（仅在需要数据库动态预期或副作用核验时创建）
-- 只读、参数化短 SQL（保持平铺直叙；单条 SQL 至多不超过 2 个 CTE、不超过 35 行），明确写出：
-  - **Q1（自然键转真实 ID 查询）**：如按 `match_no` 或名称查询主键 ID。
-  - **Q2（动态预期查询）**：
-    - 主干查询 SQL（Q2a）：通过 `SELECT ... AS camelCase`、动态 `where_sql` / `UNION ALL` 与 `ORDER BY` 产出与接口 `data` 顺序及顶层字段一致的记录列表；
-    - 子表/回填短查询（Q2b，按需）：说明如何通过 `DB_CONN.count` / `get_one` / 短 `get_asdict` 及 `row.pop()` 原地组装嵌套对象。
-  - **Q3（写库持久化核验 / 数据库快照查询）**：用于写接口入库全字段对比（`compare_result`）或只读/副作用隔离前后快照对比。
+### 3.1 `api-query-oracle.sql`
+- 只读、参数化、平铺直叙的短 SQL（最多 2 个 CTE、不超过 35 行），只包含本单接口需要的查询/写后快照对照 SQL。
 
-### 3.2 `api-test-automation-plan.md`（紧凑、无废话的蓝图）
-实施方案必须控制在精简篇幅内，包含以下 5 个标准章节：
+### 3.2 `api-test-automation-plan.md`（6 个标准章节，不默写全量 Excel 预览表）
 
-1. **范围与文件清单**：
-   - 明确 4 类目标文件的复用/增量修改/新建关系：`data/init/<模块名>基础数据.xlsx`、`conftest.py` 中的模块级四段式 fixture、`data/data-bff/接口测试用例_<接口名>.xlsx`、`testsuites/.../test_<api>.py`。
-   - 明确需要向用户确认剔除或调整预期的无真实场景测试点（如有）。
-2. **`data/init` 共享基础数据与还原设计（模块共表与正交分区）**：
-   - 说明本接口在模块级 Workbook 中复用的已有公共行、本次增量追加的主键子号段与自然键前缀；若涉及破坏/更新既有数据，写明 `backup_to_table`/`recovery_from_table` 边界与写接口前置幂等清理键。
-   - 按 Sheet 顺序列出涉及表名、表头（首行字段与类型、次行中文说明、首列清理主键）及数据行设计与测试点复用关系。
-   - 明确 `conftest.py` 复用或新增标准 16 行“四段式批量” fixture（按表 `DB_CONN.insert(sheet, rows)` 与逆序 `DB_CONN.delete(sheet, created[sheet])`），严禁逐行循环。
-3. **处理函数设计（按接口类型收敛与复用）**：
-   - **查询接口**：目标定义 `<= 4` 个函数（含 `test_<api>`，审计上限 `5` 函数 / `160` 行；简单单表目标 `60～110` 行）。
-   - **写接口**：按“成功/失败基干流 + `yield from` 参数化微生成器 + 入口共性清洗与先删”组织（禁止复制整套读写函数，审计支持放宽至写接口模式 `--api-type write`）。
-   - 列出每个函数的职责、参数解析/清洗方式、预期或落库核验方式（`sql_args_query`/`where_sql` + 回填 / `compare_result`）及 `yield from` 复用关系。
-4. **Excel 用例全量映射表**：
-   - 列出全部用例行：`用例编号/测试内容 | 对应测试点序号 | 是否登录/用户名 | 参数列或参数|json | 处理数据表达式 | 预期|json 骨架`。
-   - 核对确保：`处理数据` 仅调用第 3 节定义的业务函数（可传 `(case_dict)`、`(case_dict, <client>)`、`(case_dict, <字面量配置参数...>)`，静态用例可留空 `''`）。
-5. **验证门禁清单**：
-   - `py_compile` 语法检查 -> `xlsxwriter` 生成并经 Excel COM / `pylightxl` / `api_test_data()` 读回 -> `audit_test_module.py` 结构审计 -> `pytest --collect-only` -> 连续两轮串行 `pytest -v` -> 数据库零残留核查。
+1. **`一、范围和依据`**：上游依据、单接口范围边界、目标文件清单表（W1 模块基线 + 单接口脚本与用例表）、用户确认裁剪项及环境前置。
+2. **`二、独立预期与核验口径`**：`api-query-oracle.sql` 分工、`DataBff.test()` 全量 JSON 比对与处理函数 `compare_result` 落库/隔离核验分工，明确不动态回填 `message`。
+3. **`三、数据准备与清理`**：§2.1 造数决策、基线主键号段、`data/init/<模块名>基础数据.xlsx` 表清单、`conftest.py` 18 行四段式 fixture 与单用例 generator `finally` 精确恢复边界。
+4. **`四、测试点到实施映射`**：按场景组（`A`、`B`、`C`...）紧凑汇总映射全部保留测试点，列出展开总条数与 `处理数据` 表达式（不展开全量 Excel 单元格预览）。
+5. **`五、Excel、脚本与执行`**：标准 3-Sheet 结构（明确 `<idField>|int` 直填固定主键与最右侧空表头列）、全部顶层函数完整类型标注签名（W1 严格 `<= 4` 函数 / `<= 115` 行 / 入口 **1 行**）、分布统计及串行单条可执行策略。
+6. **`六、实施前门禁和验证`**：预检 -> `py_compile` -> Excel 三重读回 -> 升级版 `audit_test_module.py` -> `pytest --collect-only` -> 连续两轮串行 `pytest -v` -> 代表性 `-k` 单测 -> 零残留与 `git diff` 核查。
+
+### 3.3 设计交付前自检门禁（必查）
+1. **极简结构自检**：W1 写接口是否收敛在 `<= 4` 顶层函数、`<= 115` 行、`<= 3` 处理函数；`test_<api>` 是否严格 **1 行** `client.test(...)`（无 `try`、无 `.login`/`.set_options`、无 DB 写）；是否已彻底剔除跨接口调用、并发线程、`httpx.Client`、动态改 `message`、无用 `data_bff` 与 `restore` 参数。
+2. **固定主键列自检**：若基线主键为固定整数，`{接口名}-参数` 是否直接使用 `<idField>|int` 填整数而非绕弯填字符串自然键。
+3. **Markdown 表格转义自检**：表格单元内带竖线列名/类型后缀均转义为 `\|`（如 `` `task_id\|int` ``、`` `预期\|json` ``）。
 
 完成设计后将方案状态标为 `awaiting-review` 并交用户审核，不自动启动实施。

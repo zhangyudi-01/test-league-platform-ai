@@ -29,6 +29,7 @@ description: 在模块需求前置分析通过校验后，由父 Runner 编译�
 ## 核心不变量
 
 - `<module-dir>` 是模块工作区根目录。优先使用显式 `--manifest`；否则只接受唯一可解析的 `preanalysis-manifest.json`，不得按目录名猜测。
+- 当上游父模块前置分析的 `02-sentence-test-point-map.md` 在 `### RSU 映射` 下按 `#### <子模块>` 分段时，可使用 `--submodule <名称或ID>`（可重复）限定本次只读取和生成目标子模块的 RSU，也可用 `--list-submodules` 列出可用子模块。未显式传入 `--output-dir` 时，子模块运行默认输出到 `<test-points-dir>/<子模块目录>/` 隔离目录，并在 `generation-state.json` 记录 `selected_submodules` 防止跨子模块混用状态；共享 FC/DC 中引用的其他子模块 RSU、其他子模块的 pending Q 或 blocked DC 不得泄漏或阻塞目标子模块。
 - `module-requirement-preanalysis` 的 manifest、RSU map、问题清单、Context/Data Closure Card 和来源文件是需求事实。RSU 的简单/复杂分类是本次生成的运行计划，不得写回前置分析产物。
 - `inputs/<RSU-ID>-input.md` 始终保留为该 RSU 的完整权威输入并绑定 SHA-256。Foundation 或 fork 记忆只能减少重复阅读，不能替代文件事实、当前动态依赖或哈希校验。
 - 完整生成来源支持的测试点，不设目标数量；不为凑数机械拆分，也不为减少数量强制合并。每个 RSU 可以合法生成 `0～N` 个候选，零候选必须给出可审计理由，不能用来跳过未知、阻塞或难以理解的规则。

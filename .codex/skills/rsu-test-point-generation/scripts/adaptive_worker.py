@@ -21,6 +21,7 @@ from common import (
     escape_markdown_table_cell,
     final_headers,
     markdown_table,
+    scoped_nonfixed_resources_and_questions,
     sha256_file,
     sha256_text,
 )
@@ -296,8 +297,14 @@ def current_source_fingerprints(model: Any) -> dict[str, str]:
             result[f"artifact:{label}"] = sha256_file(path)
     if model.manifest_path is not None and model.manifest_path.is_file():
         result["manifest"] = sha256_file(model.manifest_path)
+    selected = tuple(getattr(model, "selected_submodules", ()) or ())
+    if selected:
+        nonfixed_resources, _ = scoped_nonfixed_resources_and_questions(model)
+        allowed_resource_ids = set(model.fixed_resource_ids) | nonfixed_resources
+    else:
+        allowed_resource_ids = set(model.resources)
     for resource_id, resource in sorted(model.resources.items()):
-        if resource.path.is_file():
+        if resource_id in allowed_resource_ids and resource.path.is_file():
             result[f"resource:{resource_id}"] = sha256_file(resource.path)
     return result
 
@@ -311,18 +318,18 @@ def required_context_dispositions(model: Any) -> list[dict[str, str]]:
     of asking the model to reconstruct it from several indexes.
     """
 
-    fixed_context = set(model.fixed_resource_ids)
     data_closures = set(model.data_closure_ids)
+    scoped_resources, scoped_questions = scoped_nonfixed_resources_and_questions(model)
     rows = [
         {
             "resource_type": "data-closure" if resource_id in data_closures else "context",
             "resource_id": resource_id,
         }
-        for resource_id in sorted(set(model.resources) - fixed_context)
+        for resource_id in sorted(scoped_resources)
     ]
     rows.extend(
         {"resource_type": "question", "resource_id": question_id}
-        for question_id in sorted(model.questions)
+        for question_id in sorted(scoped_questions)
     )
     return rows
 
@@ -344,9 +351,19 @@ def compile_baseline_worker_packet(
     policy = GENERATION_POLICY + "\n" + (
         BASELINE_ONLY_POLICY if baseline_only else DEFAULT_ROUTING_POLICY
     )
+    selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
+    if selected_submodules:
+        scope_label = "、".join(selected_submodules)
+        policy += (
+            f"\nExplicit submodule scope: this run is strictly scoped to submodule(s) [{scope_label}]. "
+            "Generate test points ONLY for the RSUs listed in this packet. Any sibling-submodule text appearing "
+            "inside shared fixed inputs (such as SRC-MOD or CTX) is background reference only for resolving "
+            "cross-references (for example, '规则同 XX 章节'); NEVER generate candidates for sibling submodules "
+            "and NEVER reference out-of-scope RSUs.\n"
+        )
     policy_hash = sha256_text(policy)
     risk_hash = sha256_text(risk_json)
-    header = {
+    header: dict[str, Any] = {
         "packet_version": WORKER_PACKET_VERSION,
         "business_input_sha256": business_input_sha256,
         "generation_policy_sha256": policy_hash,
@@ -354,6 +371,8 @@ def compile_baseline_worker_packet(
         "risk_facts_sha256": risk_hash,
         "source_fingerprints_sha256": sha256_text(source_json),
     }
+    if selected_submodules:
+        header["selected_submodules"] = list(selected_submodules)
     packet = (
         "# Self-contained RSU baseline worker packet\n\n"
         "## Contract fingerprints\n\n```json\n"
@@ -742,9 +761,9 @@ def validate_semantic_baseline_result(
     if not isinstance(context_dispositions, list):
         raise WorkflowError("semantic baseline context_dispositions must be a list")
     expected_resources = {
-        ("data-closure" if resource_id in valid_dc else "context", resource_id)
-        for resource_id in valid_context - fixed_context
-    } | {("question", question_id) for question_id in valid_questions}
+        (row["resource_type"], row["resource_id"])
+        for row in required_context_dispositions(model)
+    }
     seen_resources: set[tuple[str, str]] = set()
     for disposition in context_dispositions:
         if not isinstance(disposition, dict):
@@ -1044,9 +1063,17 @@ def render_final_artifacts(
         for key in source_keys:
             candidate_to_tps[key].append(tp_ids[intent["key"]])
     result_name = "test-points" if final_rows else "zero-test-points"
+    selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
+    scope_meta_row = (
+        f"| 子模块范围 | `{'、'.join(selected_submodules)}` |\n"
+        if selected_submodules
+        else ""
+    )
     final_text = (
         "# 模块最终测试点\n\n## 生成元数据\n\n| 字段 | 值 |\n|---|---|\n"
-        f"| 最终输入 SHA-256 | `{finalization_sha256}` |\n| 生成结果 | `{result_name}` |\n\n"
+        f"| 最终输入 SHA-256 | `{finalization_sha256}` |\n| 生成结果 | `{result_name}` |\n"
+        + scope_meta_row
+        + "\n"
         + context_resource_index_template(model, output_dir)
         + "\n\n## 最终测试点\n\n"
         + "测试项为功能/规则分类；测试点直接写明验证条件、操作或事件及预期行为；备注仅作可选补充。\n\n"

@@ -73,6 +73,21 @@ python -B .codex/skills/rsu-test-point-generation/scripts/run_generation.py `
   --manifest "modules/<模块目录>/preanalysis/preanalysis-manifest.json"
 ```
 
+父模块统一前置分析下，如果只想为单个子模块生成测试点（例如告警管理下只测 `MOD-07-02-02-告警核实`）：
+
+```powershell
+# 查看 map 中已划分的子模块分段
+python -B .codex/skills/rsu-test-point-generation/scripts/run_generation.py `
+  "modules/MOD-07-异常管理/MOD-07-02-告警管理" --list-submodules
+
+# 仅生成“告警核实”子模块测试点（默认输出到 test-points/MOD-07-02-02-告警核实/）
+python -B .codex/skills/rsu-test-point-generation/scripts/run_generation.py `
+  "modules/MOD-07-异常管理/MOD-07-02-告警管理" `
+  --submodule "MOD-07-02-02-告警核实"
+```
+
+`--submodule` 支持传完整四级标题（`MOD-07-02-02-告警核实`）、子模块 ID（`MOD-07-02-02`）或子模块名（`告警核实`），也可重复传入多个子模块。
+
 不要在已经作为本 Skill Worker 执行的 AI turn 内递归启动 Runner。
 
 `module-baseline` 现为 CLI 默认架构；`foundation-fork` 是兼容路径。旧的 `legacy-resume` 仍不可选。
@@ -117,6 +132,8 @@ python -B .codex/skills/rsu-test-point-generation/scripts/run_generation.py `
 | `--max-validation-repairs` | 2 | 确定性校验错误修复回合。 |
 | `--session-reset-after` | 2 | 连续瞬时会话失败后的恢复阈值。 |
 | `--session-recovery` | fresh-session | 可选 fresh-session / isolated / stop。 |
+| `--submodule` | 空（全模块） | 可重复；仅读取并生成 map 中指定 `####` 子模块分段的 RSU，默认输出隔离到 `<test-points-dir>/<子模块>/`。 |
+| `--list-submodules` | false | 只读列出 map 中可用的 `####` 子模块分段及 RSU 范围后退出。 |
 
 另有 `--manifest`、`--preanalysis-dir`、`--output-dir`、`--workdir`、`--logs-dir`、`--codex-bin`、`--model`、`--profile`、`--global-lock-dir` 等路径和执行配置。以 `run_generation.py --help` 为准。
 

@@ -19,7 +19,7 @@
 | CTX | [模块 Context Pack](./01-context-pack.md) | 模块背景、能力、详细逻辑和边界 |
 | Q-INDEX | [问题确认清单](./03-clarification-questions.md) | 问题、答案和状态 |
 | FC-INDEX | [Context Cards](./context-cards/README.md) | 可复用局部上下文索引 |
-{{DATA_CLOSURE_MAP_RESOURCES}}
+{{EXTRA_MAP_RESOURCES}}
 
 ## 当前模块原文单元
 
@@ -29,13 +29,11 @@
 
 | 来源范围 | 语义角色 | 拆分处理 | 对应 RSU | 判定理由 |
 |---|---|---|---|---|
-| SRC-MOD > {{SOURCE_SCOPE}} | independent-contract | one-rsu | RSU-001 | {{PARTITION_DECISION_REASON}} |
+{{PARTITION_DECISION_ROWS}}
 
 ### RSU 映射
 
-| RSU-ID | 父级条件（原文） | 原文内容 | 来源 | 来源定位 | 相关上下文 | 相关问题 | 状态 |
-|---|---|---|---|---|---|---|---|
-| RSU-001 | 无 | {{SOURCE_TEXT}} | SRC-MOD | {{SOURCE_LOCATION}} | {{RSU_RELATED_CONTEXT}} | 无 | {{RSU_STATUS}} |
+{{RSU_MAPPING_BODY}}
 
 ## 原文来源覆盖检查
 
@@ -45,7 +43,7 @@
 
 | 原文来源范围 | 处理结果 | 对应 RSU/问题 | 说明 |
 |---|---|---|---|
-| SRC-MOD > {{SOURCE_SCOPE}} | mapped | RSU-001 | {{COVERAGE_NOTE}} |
+{{COVERAGE_ROWS}}
 
 ## 后续使用规则
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -45,6 +46,23 @@ FLAT_LAYOUT_MARKERS = (
     "context-cards",
     "data-closures",
 )
+
+
+CHILD_SUBMODULE_DIR_RE = re.compile(r"^(MOD-\d+(?:-\d+)*)-(.+)$")
+
+
+def discover_child_submodules(module_root: Path) -> list[Path]:
+    """Return sorted direct child MOD-* directories that contain a requirement pack."""
+
+    children: list[Path] = []
+    for child in sorted(module_root.iterdir(), key=lambda item: item.name):
+        if (
+            child.is_dir()
+            and CHILD_SUBMODULE_DIR_RE.fullmatch(child.name) is not None
+            and (child / "00-module-requirement-pack.md").is_file()
+        ):
+            children.append(child)
+    return children
 
 
 def find_global_context(module_dir: Path) -> Path | None:
@@ -121,6 +139,24 @@ def main() -> int:
         "--data-source",
         type=Path,
         help="Schema, SQL, code, or design source used by the initial DC-001 skeleton.",
+    )
+    parser.add_argument(
+        "--submodule",
+        action="append",
+        dest="submodules",
+        default=[],
+        help=(
+            "Explicit submodule section heading under ### RSU 映射 (may be repeated). "
+            "When omitted, >=2 direct child MOD-* directories with 00-module-requirement-pack.md are auto-detected."
+        ),
+    )
+    parser.add_argument(
+        "--aggregate-submodules",
+        action="store_true",
+        help=(
+            "When 00-module-requirement-pack.md is missing and child MOD-* requirement packs exist, "
+            "losslessly concatenate child packs in sorted order into preanalysis/00-module-requirement-pack.md."
+        ),
     )
     args = parser.parse_args()
 
@@ -212,20 +248,45 @@ def main() -> int:
     else:
         requirement_pack = packaged_requirement_pack
         requirement_pack_relpath = "00-module-requirement-pack.md"
+    discovered_children = discover_child_submodules(module_root)
+    submodule_names: list[str] = []
+    for raw_name in args.submodules:
+        cleaned = raw_name.strip()
+        if cleaned and cleaned not in submodule_names:
+            submodule_names.append(cleaned)
+    if not submodule_names and len(discovered_children) >= 2:
+        submodule_names = [child.name for child in discovered_children]
+
     if not requirement_pack.exists():
-        if args.requirement_source is None:
+        if args.requirement_source is not None:
+            source = args.requirement_source.resolve()
+            if not source.is_file():
+                print(f"ERROR: requirement source does not exist: {source}", file=sys.stderr)
+                return 2
+            shutil.copyfile(source, requirement_pack)
+            print(f"created {requirement_pack} from {source}")
+        elif args.aggregate_submodules and discovered_children:
+            chunks = [
+                (child / "00-module-requirement-pack.md").read_text(encoding="utf-8")
+                for child in discovered_children
+            ]
+            aggregated = "\n".join(chunk.rstrip("\n") + "\n" for chunk in chunks)
+            requirement_pack.write_text(aggregated, encoding="utf-8", newline="\n")
+            print(
+                f"created {requirement_pack} by aggregating {len(discovered_children)} child submodule packs"
+            )
+        else:
+            hint = (
+                " Or pass --aggregate-submodules to concatenate discovered child MOD-* packs."
+                if discovered_children
+                else ""
+            )
             print(
                 "ERROR: 00-module-requirement-pack.md is missing. Provide --requirement-source; "
-                "the scaffold will not invent requirement text.",
+                f"the scaffold will not invent requirement text.{hint}",
                 file=sys.stderr,
             )
             return 2
-        source = args.requirement_source.resolve()
-        if not source.is_file():
-            print(f"ERROR: requirement source does not exist: {source}", file=sys.stderr)
-            return 2
-        shutil.copyfile(source, requirement_pack)
-        print(f"created {requirement_pack} from {source}")
 
     global_context = (
         args.global_context.resolve() if args.global_context else find_global_context(module_root)
@@ -275,6 +336,75 @@ def main() -> int:
         data_source_link = (
             relative_markdown_path(output, data_source) if data_source is not None else ""
         )
+        rsu_related_context = "CTX、DC-001" if args.with_data_closures else "CTX"
+        rsu_status = "pending-context" if args.with_data_closures else "captured"
+        partition_reason = "待基于真实需求原文完成语义闭合审查；此行仅为结构占位，不代表已确认的 RSU 判定。"
+
+        submodule_resource_rows: list[str] = []
+        if len(discovered_children) >= 2:
+            for idx, child in enumerate(discovered_children, start=1):
+                child_pack = child / "00-module-requirement-pack.md"
+                child_link = relative_markdown_path(output, child_pack)
+                submodule_resource_rows.append(
+                    f"| SRC-SUB-{idx:02d} | [{child.name} 需求包]({child_link}) | 子模块 {child.name} 原始拆分输入 |"
+                )
+
+        dc_context_rows = (
+            [
+                "| DC-INDEX | [Data Closures](./data-closures/README.md) | 数据闭包索引和状态 |",
+                "| DC-001 | [核心数据闭包](./data-closures/DC-001-数据闭包.md) | 初始业务数据路径 |",
+            ]
+            if args.with_data_closures
+            else []
+        )
+        dc_map_rows = (
+            [
+                "| DC-INDEX | [Data Closures](./data-closures/README.md) | 数据闭包索引和状态 |",
+                "| DC-001 | [核心数据闭包](./data-closures/DC-001-数据闭包.md) | 初始业务数据路径 |",
+                f"| {args.data_source_id} | [数据库或实现依据]({data_source_link}) | 表结构、查询或实现证据 |",
+            ]
+            if args.with_data_closures
+            else []
+        )
+        extra_context_resources = "\n".join([*submodule_resource_rows, *dc_context_rows])
+        extra_map_resources = "\n".join([*submodule_resource_rows, *dc_map_rows])
+
+        if submodule_names:
+            partition_lines: list[str] = []
+            rsu_blocks: list[str] = []
+            coverage_lines: list[str] = []
+            for idx, sub_name in enumerate(submodule_names, start=1):
+                rsu_id = f"RSU-{idx:03d}"
+                scope_placeholder = f"{{{{SOURCE_SCOPE_{idx:03d}}}}}"
+                text_placeholder = f"{{{{SOURCE_TEXT_{idx:03d}}}}}"
+                loc_placeholder = f"{{{{SOURCE_LOCATION_{idx:03d}}}}}"
+                note_placeholder = f"{{{{COVERAGE_NOTE_{idx:03d}}}}}"
+                partition_lines.append(
+                    f"| SRC-MOD > {sub_name} > {scope_placeholder} | independent-contract | one-rsu | {rsu_id} | {partition_reason} |"
+                )
+                rsu_blocks.append(
+                    f"#### {sub_name}\n\n"
+                    "| RSU-ID | 父级条件（原文） | 原文内容 | 来源 | 来源定位 | 相关上下文 | 相关问题 | 状态 |\n"
+                    "|---|---|---|---|---|---|---|---|\n"
+                    f"| {rsu_id} | 无 | {text_placeholder} | SRC-MOD | {sub_name} > {loc_placeholder} | {rsu_related_context} | 无 | {rsu_status} |"
+                )
+                coverage_lines.append(
+                    f"| SRC-MOD > {sub_name} > {scope_placeholder} | mapped | {rsu_id} | {note_placeholder} |"
+                )
+            partition_decision_rows = "\n".join(partition_lines)
+            rsu_mapping_body = "\n\n".join(rsu_blocks)
+            coverage_rows = "\n".join(coverage_lines)
+        else:
+            partition_decision_rows = (
+                f"| SRC-MOD > {{{{SOURCE_SCOPE}}}} | independent-contract | one-rsu | RSU-001 | {partition_reason} |"
+            )
+            rsu_mapping_body = (
+                "| RSU-ID | 父级条件（原文） | 原文内容 | 来源 | 来源定位 | 相关上下文 | 相关问题 | 状态 |\n"
+                "|---|---|---|---|---|---|---|---|\n"
+                f"| RSU-001 | 无 | {{{{SOURCE_TEXT}}}} | SRC-MOD | {{{{SOURCE_LOCATION}}}} | {rsu_related_context} | 无 | {rsu_status} |"
+            )
+            coverage_rows = "| SRC-MOD > {{SOURCE_SCOPE}} | mapped | RSU-001 | {{COVERAGE_NOTE}} |"
+
         replacements = {
             "{{DATA_CLOSURE_FILE_ROLE}}": (
                 "| `data-closures/` | 可复用的最小业务数据路径、表角色、连接/过滤、准备、查询和清理契约 |"
@@ -286,22 +416,11 @@ def main() -> int:
                 if args.with_data_closures
                 else ""
             ),
-            "{{DATA_CLOSURE_CONTEXT_RESOURCES}}": (
-                "| DC-INDEX | [Data Closures](./data-closures/README.md) | 数据闭包索引和状态 |\n"
-                "| DC-001 | [核心数据闭包](./data-closures/DC-001-数据闭包.md) | 初始业务数据路径 |"
-                if args.with_data_closures
-                else ""
-            ),
-            "{{DATA_CLOSURE_MAP_RESOURCES}}": (
-                "| DC-INDEX | [Data Closures](./data-closures/README.md) | 数据闭包索引和状态 |\n"
-                "| DC-001 | [核心数据闭包](./data-closures/DC-001-数据闭包.md) | 初始业务数据路径 |\n"
-                f"| {args.data_source_id} | [数据库或实现依据]({data_source_link}) | 表结构、查询或实现证据 |"
-                if args.with_data_closures
-                else ""
-            ),
-            "{{RSU_RELATED_CONTEXT}}": "CTX、DC-001" if args.with_data_closures else "CTX",
-            "{{RSU_STATUS}}": "pending-context" if args.with_data_closures else "captured",
-            "{{PARTITION_DECISION_REASON}}": "待基于真实需求原文完成语义闭合审查；此行仅为结构占位，不代表已确认的 RSU 判定。",
+            "{{EXTRA_CONTEXT_RESOURCES}}": extra_context_resources,
+            "{{EXTRA_MAP_RESOURCES}}": extra_map_resources,
+            "{{PARTITION_DECISION_ROWS}}": partition_decision_rows,
+            "{{RSU_MAPPING_BODY}}": rsu_mapping_body,
+            "{{COVERAGE_ROWS}}": coverage_rows,
             "{{DATA_CLOSURE_TITLE}}": args.data_closure_title,
             "{{DATA_SOURCE_ID}}": args.data_source_id,
             "{{DATA_SOURCE_IDS}}": args.data_source_id,

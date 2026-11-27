@@ -127,11 +127,20 @@ def main() -> int:
     try:
         layout = resolve_module_layout(args.module_dir, args.preanalysis_dir, args.manifest)
         module_dir = layout.module_dir
-        output_dir = default_output_dir(layout, args.output_dir)
-        run_preanalysis_validation(layout, output_dir)
+        run_preanalysis_validation(layout, args.output_dir)
+        model = parse_module(layout, args.submodules) if args.submodules else parse_module(layout)
+        selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
+        output_dir = (
+            default_output_dir(layout, args.output_dir, selected_submodules)
+            if selected_submodules
+            else default_output_dir(layout, args.output_dir)
+        )
         with state_lock(output_dir):
-            model = parse_module(layout)
-            state = load_state(output_dir, layout)
+            state = (
+                load_state(output_dir, layout, selected_submodules)
+                if selected_submodules
+                else load_state(output_dir, layout)
+            )
             if state is None:
                 raise WorkflowError("generation state does not exist; run init_generation.py first")
             state, _ = reconcile_state(model, output_dir, state)
@@ -202,6 +211,8 @@ def main() -> int:
                 "finalization_rules_sha256": sha256_text(finalization_rules),
                 "output_contract_sha256": sha256_text(output_contract),
             }
+            if model.selected_submodules:
+                manifest["selected_submodules"] = list(model.selected_submodules)
             final_hash = sha256_text(
                 json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             )

@@ -28,7 +28,7 @@
 
 `batch-results/<BATCH-ID>/result.json` 是 Worker 的私有交接文件，不是共享进度源。其聚合状态可为 `draft`、`partial`、`complete`、`replan-required`，逐 RSU 状态可为 `draft`、`complete`、`failed`、`replan-required`。父 Runner 可从合法完整或部分文件中按稳定 RSU 顺序提交 `complete` 成员；`draft` / `failed` 成员重新准备，`replan-required` 成员进入局部重规划。只有父 Runner 完成验证后，正式 `by-rsu/` 与 `generation-state.json` 才能变化。
 
-`generation-state.json` 必须记录并校验 `module_dir`、`preanalysis_dir`、`manifest_path`、manifest 哈希和 `output_dir`，避免同一状态被错误复用于另一套输入或输出。
+`generation-state.json` 必须记录并校验 `module_dir`、`preanalysis_dir`、`manifest_path`、manifest 哈希、`output_dir` 和 `selected_submodules`，避免同一状态被错误复用于另一套输入、输出或不同子模块范围。使用 `--submodule` 且未显式指定 `--output-dir` 时，默认输出目录自动隔离到 `<manifest-test-points-dir>/<子模块目录>/`（多子模块组合使用 `scope-<子模块1>__<子模块2>`）。子模块定向运行的 `module-test-points.md` 元数据表会额外记录 `子模块范围`。
 
 ## 单 RSU 候选
 

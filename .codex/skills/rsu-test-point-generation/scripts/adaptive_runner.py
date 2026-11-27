@@ -71,6 +71,8 @@ def _layout_args(config: Any) -> list[str]:
         result += ["--preanalysis-dir", str(config.preanalysis_dir)]
     if config.output_dir is not None:
         result += ["--output-dir", str(config.output_dir)]
+    for submodule in getattr(config, "submodules", ()) or ():
+        result += ["--submodule", str(submodule)]
     return result
 
 
@@ -155,22 +157,41 @@ def _render_baseline_input(
         if purpose and purpose not in group["purposes"]:
             group["purposes"].append(purpose)
 
+    selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
+    in_scope_resource_ids: set[str] | None = None
+    if selected_submodules:
+        in_scope_resource_ids = set(model.fixed_resource_ids)
+        for bundle in bundles.values():
+            in_scope_resource_ids.update(bundle.allowed_context_ids)
+            in_scope_resource_ids.update(ev.resource_id for ev in bundle.evidence_materials)
+
     for label, path in sorted(model.artifact_paths.items()):
         register_source(path, artifact_label=label)
     if model.manifest_path is not None:
         register_source(model.manifest_path, artifact_label="preanalysis-manifest")
     for resource_id, resource in sorted(model.resources.items()):
+        if in_scope_resource_ids is not None and resource_id not in in_scope_resource_ids:
+            continue
         register_source(
             resource.path,
             resource_id=resource_id,
             purpose=resource.purpose,
         )
 
+    scope_lines = (
+        [
+            f"- 子模块范围：`{'、'.join(selected_submodules)}`",
+            "- 本次运行严格限定在上述子模块范围内的 RSU；固定输入中其他子模块内容仅用于理解跨子模块引用，不得为其他子模块生成测试点或引用范围外 RSU。",
+        ]
+        if selected_submodules
+        else []
+    )
     sections: list[str] = [
         "# 模块级测试点基线输入",
         "",
         f"- 模块：`{model.module_name}`",
         f"- 模块目录：`{model.module_dir}`",
+        *scope_lines,
         f"- RSU 数量：{len(model.rsus)}",
         "- 本输入是唯一事实源；不得读取 runner-logs、其他模块或旧会话历史。",
         "- 测试点数量不是目标；一个测试点可以覆盖多个 RSU，一个 RSU 也可以零候选。",
@@ -259,9 +280,9 @@ def _render_baseline_input(
 def prepare_baseline_input(config: Any, output_dir: Path) -> tuple[Path, dict, Any, str]:
     layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
     run_preanalysis_validation(layout, output_dir)
-    model = parse_module(layout)
+    model = parse_module(layout, requested_submodules=getattr(config, "submodules", ()))
     with state_lock(output_dir):
-        state = load_state(output_dir, layout)
+        state = load_state(output_dir, layout, model.selected_submodules)
         if state is None:
             raise WorkflowError("generation state does not exist; run init_generation.py first")
         state, bundles = reconcile_state(model, output_dir, state)
@@ -389,8 +410,9 @@ def _mark_validated(
     complex_scope_authorizations: dict[str, dict[str, set[str]]] | None = None,
 ) -> dict:
     layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
+    selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
     with state_lock(output_dir):
-        state = load_state(output_dir, layout)
+        state = load_state(output_dir, layout, selected_submodules)
         if state is None:
             raise WorkflowError("generation state disappeared during baseline run")
         state, bundles = reconcile_state(model, output_dir, state)
@@ -475,7 +497,12 @@ def _run_optional_readiness(config: Any, output_dir: Path, run_dir: Path, invoke
         raise WorkflowError("optional readiness turn failed")
     _run_script(config, "validate_case_readiness.py")
     layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
-    state = load_state(output_dir, layout) or {}
+    selected_submodules = (
+        parse_module(layout, requested_submodules=getattr(config, "submodules", ())).selected_submodules
+        if getattr(config, "submodules", ())
+        else ()
+    )
+    state = load_state(output_dir, layout, selected_submodules) or {}
     readiness = state.get("case_readiness", {})
     return readiness.get("result"), 1
 
@@ -533,8 +560,9 @@ def _prepare_worker_contract(
         )
     except WorkflowError as exc:
         layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
+        selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
         with state_lock(output_dir):
-            state = load_state(output_dir, layout) or {}
+            state = load_state(output_dir, layout, selected_submodules) or {}
             baseline = state.setdefault("baseline", {})
             baseline.update({
                 "status": "context-pressure",
@@ -547,8 +575,9 @@ def _prepare_worker_contract(
     packet_path = output_dir / "baseline-worker-packet.md"
     atomic_write_text(packet_path, packet)
     layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
+    selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
     with state_lock(output_dir):
-        state = load_state(output_dir, layout) or {}
+        state = load_state(output_dir, layout, selected_submodules) or {}
         baseline = state.setdefault("baseline", {})
         previous_contract = {
             key: baseline.get(key) for key in fingerprints
@@ -754,7 +783,8 @@ def _run_complex_generations(
         packet_path.parent.mkdir(parents=True, exist_ok=True)
         result_path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_text(packet_path, packet)
-        state = load_state(output_dir, layout) or {}
+        selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
+        state = load_state(output_dir, layout, selected_submodules) or {}
         existing = next((
             row for row in state.get("adaptive", {}).get("forks", [])
             if row.get("scope_id") == scope["scope_id"]
@@ -799,7 +829,7 @@ def _run_complex_generations(
             rsu_authorizations=merged_authorizations,
         )
         with state_lock(output_dir):
-            state = load_state(output_dir, layout) or {}
+            state = load_state(output_dir, layout, selected_submodules) or {}
             adaptive = ensure_adaptive_state(state).setdefault("adaptive", {})
             forks = adaptive.setdefault("forks", [])
             forks[:] = [row for row in forks if row.get("scope_id") != scope["scope_id"]]
@@ -831,7 +861,8 @@ def _prepare_and_render_finalization(
 
     _run_script(config, "prepare_finalization.py")
     layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
-    state = load_state(output_dir, layout) or {}
+    selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
+    state = load_state(output_dir, layout, selected_submodules) or {}
     final_hash = state.get("finalization", {}).get("input_sha256")
     if not isinstance(final_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", final_hash):
         raise WorkflowError("parent finalization preparation did not produce a stable input hash")
@@ -857,10 +888,11 @@ def run_adaptive(config: Any, initialize_fn: Callable[[Any], Path], invoke_fn: C
             fingerprints,
             risks,
         ) = _prepare_worker_contract(config, output_dir, model, input_path, input_hash)
+        selected_submodules = tuple(getattr(model, "selected_submodules", ()) or ())
         if getattr(config, "dry_run", False):
             layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
             with state_lock(output_dir):
-                state = load_state(output_dir, layout) or {}
+                state = load_state(output_dir, layout, selected_submodules) or {}
                 adaptive = ensure_adaptive_state(state).setdefault("adaptive", {})
                 adaptive["metrics"] = {
                     "duration_seconds": round(time.monotonic() - started, 3),
@@ -874,7 +906,7 @@ def run_adaptive(config: Any, initialize_fn: Callable[[Any], Path], invoke_fn: C
             return PipelineResult(state_path(output_dir), run_dir, 0, 0, None)
 
         layout = resolve_module_layout(config.module_dir, config.preanalysis_dir, config.manifest)
-        state = load_state(output_dir, layout) or {}
+        state = load_state(output_dir, layout, selected_submodules) or {}
         baseline_state = state.get("baseline", {})
         semantic_path = output_dir / "worker-results" / "baseline.json"
         semantic_path.parent.mkdir(parents=True, exist_ok=True)
@@ -995,7 +1027,7 @@ def run_adaptive(config: Any, initialize_fn: Callable[[Any], Path], invoke_fn: C
         state_file_path = state_path(output_dir)
         previous_state = state_file_path.read_bytes()
         try:
-            current_state = load_state(output_dir, layout) or {}
+            current_state = load_state(output_dir, layout, selected_submodules) or {}
             assigned = render_candidate_artifacts(
                 semantic, model, current_state, output_dir
             )
@@ -1024,7 +1056,7 @@ def run_adaptive(config: Any, initialize_fn: Callable[[Any], Path], invoke_fn: C
             raise
 
         with state_lock(output_dir):
-            state = load_state(output_dir, layout) or {}
+            state = load_state(output_dir, layout, selected_submodules) or {}
             adaptive = ensure_adaptive_state(state).setdefault("adaptive", {})
             state["baseline"].update({
                 **fingerprints,
