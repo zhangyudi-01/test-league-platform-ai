@@ -11,8 +11,10 @@
 import argparse
 import ast
 import builtins
+import io
 import re
 import sys
+import tokenize
 from collections import Counter
 from pathlib import Path
 
@@ -97,6 +99,14 @@ def _check_sql_text(test_name: str, raw_sql: str, errors: list[str]) -> None:
         errors.append(
             f'[禁止SQL复杂函数] {test_name} 的 SQL 中使用了复杂函数 {sorted(set(banned_funcs))}；'
             '请遵循 liuyi 简洁 SQL 风格，仅用直观的 IF()/CONCAT()，嵌套结构在 for r in rows 中用短 SQL 或 r.pop() 处理'
+        )
+    has_join = bool(re.search(r'\bJOIN\b', cleaned, re.IGNORECASE))
+    is_crammed_single = len(sql_lines) == 1 and (len(cleaned) > 240 or (has_join and len(cleaned) > 160))
+    is_crammed_multi = len(sql_lines) > 1 and any(len(ln.strip()) > 160 for ln in sql_lines)
+    if is_crammed_single or is_crammed_multi:
+        errors.append(
+            f'[SQL排版未格式化] {test_name} 存在未按子句换行美化的长 SQL（总长 {len(cleaned)} 字符，单行超限或无换行拼接）；'
+            '请使用三引号 """...""" 按 SELECT / FROM / JOIN / WHERE / ORDER BY 分行缩进排版（单表短 SQL 可保持单行）'
         )
 
 
@@ -255,16 +265,21 @@ def _audit_handler_signature(
     for arg in all_args:
         ann_name = ast.unparse(arg.annotation) if arg.annotation else None
         if arg.arg in CLIENT_ARG_NAMES or ann_name in CLIENT_TYPE_NAMES:
-            uses_session = any(
+            uses_client = any(
                 isinstance(n, ast.Attribute)
-                and n.attr == 'session'
+                and n.attr in ('session', 'username')
                 and isinstance(n.value, ast.Name)
                 and n.value.id == arg.arg
                 for n in ast.walk(func)
             )
-            if not uses_session:
+            forwarded_to_call = any(
+                isinstance(n, ast.Call)
+                and any(isinstance(a, ast.Name) and a.id == arg.arg for a in n.args)
+                for n in ast.walk(func)
+            )
+            if not uses_client and not forwarded_to_call:
                 errors.append(
-                    f'[禁止向不发二次请求的处理函数传{arg.arg}] {func.name} 声明了 {arg.arg} 参数，但函数体内未调用 {arg.arg}.session 发起二次请求'
+                    f'[禁止向不发二次请求或不读取登录账号的处理函数传{arg.arg}] {func.name} 声明了 {arg.arg} 参数，但函数体内未调用 {arg.arg}.session、读取 {arg.arg}.username 或透传给下层处理函数'
                 )
 
 
@@ -477,6 +492,35 @@ def _audit_conftest(test_file: Path, errors: list[str]) -> bool:
     return bool(init_fixtures)
 
 
+def _count_logic_lines(tree: ast.Module, source: str) -> int:
+    """计算 Python 逻辑行数（排除多行 SQL 字符串内部展开行，避免惩罚格式化 SQL）。"""
+    total_lines = len(source.splitlines())
+    sql_interior: set[int] = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.end_lineno is not None
+            and node.end_lineno > node.lineno
+            and _is_sql_select(node.value)
+        ):
+            sql_interior.update(range(node.lineno + 1, node.end_lineno + 1))
+    return total_lines - len(sql_interior)
+
+
+def _audit_no_semicolon_cramming(source: str, test_name: str, errors: list[str]) -> None:
+    """检查是否使用分号将多条 Python 语句强行压缩在同一行。"""
+    semi_lines = sorted({
+        tok.start[0]
+        for tok in tokenize.generate_tokens(io.StringIO(source).readline)
+        if tok.type == tokenize.OP and tok.string == ';'
+    })
+    if semi_lines:
+        errors.append(
+            f'[禁止分号同行压缩语句] {test_name} 第 {semi_lines} 行使用分号拼接多条语句，请恢复正常分行以提高可读性'
+        )
+
+
 def audit_python_file(
     test_file: Path,
     max_functions: int = 5,
@@ -487,13 +531,13 @@ def audit_python_file(
     """审计测试 Python 文件，返回 (错误列表, 顶层函数名集合)。"""
     errors: list[str] = []
     source = test_file.read_text(encoding='utf-8')
-    lines = source.splitlines()
-    if len(lines) > max_lines:
-        errors.append(
-            f'[Python行数超限] {test_file.name} 共 {len(lines)} 行（上限 {max_lines} 行），请检查是否按测试点拆碎了函数或内联了冗余逻辑'
-        )
-
     tree = ast.parse(source, filename=str(test_file))
+    logic_lines = _count_logic_lines(tree, source)
+    if logic_lines > max_lines:
+        errors.append(
+            f'[Python行数超限] {test_file.name} 逻辑代码共 {logic_lines} 行（上限 {max_lines} 行，已排除多行 SQL 展开行），请检查是否按测试点拆碎了函数或内联了冗余逻辑'
+        )
+    _audit_no_semicolon_cramming(source, test_file.name, errors)
     _audit_no_concurrency_or_raw_client(tree, test_file.name, errors)
     conftest_has_init = _audit_conftest(test_file, errors)
     effective_has_init = has_init_fixture or conftest_has_init

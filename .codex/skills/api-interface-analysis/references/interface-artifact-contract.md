@@ -22,6 +22,14 @@ Keep the current module-level `preanalysis/` intact. Do not copy its requirement
 
 The interface analysis links directly to its question file and any relevant module/API FC/DC cards. No new module manifest is required, but update an existing module index or manifest when paths change. When an analyzed operation has authoritative files under the legacy `interface-analysis/endpoints/` or `interface-analysis/artifacts/` layout, or an interface question file named `03-clarification-questions.md`, migrate or rename only that operation's files, preserving content, answers and status. Update links and retain a single authoritative copy; do not migrate unrelated operations or rename the module-level `preanalysis/03-clarification-questions.md`.
 
+### Directory Naming (`<API-ID>-<slug>`)
+
+Use lowercase English kebab-case in the form `<verb>-<concise-business-object>` (typically 2-4 words) so the directory name immediately communicates the operation's business intent within the module:
+
+- **Standard verbs**: use `get-` consistently for read/list/detail queries (avoid mixing `list-`, `find-`, or `query-`); use clear business action verbs such as `save-`, `create-`, `update-`, `delete-`, or `confirm-` for writes.
+- **Concise business object**: prefer domain terms recognizable from the module requirements (e.g., `API-001-update-alert-detail`, `API-002-get-alert-list`, `API-001-get-match-monitor`, `API-005-save-match-remark`).
+- **Avoid**: copying opaque/internal OpenAPI `operationId` names (e.g., `listEventTask`, `getSMatchLive`), raw database column names (e.g., `attribution-desc`), or generic/ambiguous route prefixes that obscure business meaning.
+
 ## Reuse Before Creation
 
 Before creating an API Data Closure, compare the operation's data path with the module `preanalysis/data-closures/` cards. Reuse a module card when its tables, fields, join predicates, filters, cardinality, result semantics, and preparation/cleanup boundaries are sufficient for this operation. Create an API card only for a distinct path or material operation-specific details missing from the module card; link the reused module card and state the gap this API card fills.

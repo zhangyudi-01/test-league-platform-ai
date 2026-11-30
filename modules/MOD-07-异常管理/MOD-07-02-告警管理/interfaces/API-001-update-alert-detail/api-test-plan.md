@@ -8,7 +8,7 @@
 
 ## 一、测试类型
 
-单接口测试，覆盖请求参数、认证与权限门禁、确认状态门禁、响应结果以及 `task` / `audit_task` / `toto_operation_record` 写入与不变性副作用；不生成独立 SQL、Excel、测试代码或自动化实施方案。
+单接口测试，覆盖请求参数、确认状态门禁、响应结果以及 `task` / `audit_task` / `toto_operation_record` 写入与不变性副作用；网关级未登录拦截（`code=1002`）与菜单角色权限拦截（`toto_permission.urls` -> `code=1005`）统一收敛至鉴权/权限专项测试与前端功能测试，不作为本单接口业务测试点展开；不生成独立 SQL、Excel、测试代码或自动化实施方案。
 
 ## 二、依据与范围
 
@@ -21,7 +21,7 @@
 
 ### 公共前提与判定
 
-1. 除明确说明的认证/权限及特殊请求体场景外，均使用**已登录且具备 `#147 ycgl:gjgl:update` 权限的账号**，通过管理端 BFF `POST /data-backend/monitor/attribution-desc` 发送 `Content-Type: application/json` 的 JSON 对象请求。
+1. 均复用已登录且具备全量有效权限（含 `ycgl:gjgl:update`）的默认测试账号（由根级 `conftest.py` 的 `prepare_account` 动态全权限初始化），通过管理端 BFF `POST /data-backend/monitor/attribution-desc` 发送 `Content-Type: application/json` 的 JSON 对象请求。
 2. 所有写入型用例均串行执行，且依赖本次测试独立准备并可精确清理的 `task` / `s_event`（及需要列表回显时的 `bd_batch_matchup`）数据，不依赖测试环境碰巧残留的业务告警。
 3. 成功共同预期：HTTP `200`、`code=0`、`message="OK"`、`data=null`；数据库核对 `task.attribution_desc` 及审计列变更，同时核对非目标业务列（`event_id`、`task_name`、`task_type`、`task_role`、`confirm_result`、`confirm_time`、`confirm_account`、`task_status`、`attribution_title`、`task_remark`、`task_detail`、`create_account`、`create_time`）与关联 `s_event.identity_data` 均未发生变化。
 4. 业务失败共同预期：HTTP `200`、`code=2`、`data=null`，且 `message` 匹配对应业务校验提示；数据库目标 `task` 全列（含 `attribution_desc`、`update_time`、`update_account`）、相邻任务及 `audit_task` 在请求前后完全一致（无写入）。单条失败用例仅构造单一错误条件（除明确测试空对象 `{}` 多字段缺失外），不依赖未定义的校验优先级。
@@ -31,7 +31,7 @@
 
 ### 预期目标
 
-验证已确认（含全部 `task_status` 生命周期子状态）与已解除（含原异常详情非空/空串/`NULL`）告警的异常详情修改、非目标字段与 `s_event` 不变性、列表/下游回显一致性、字符集与 300 字符长度边界、非空/纯空白拦截、任务存在性与确认状态门禁（覆盖 `0`/`NULL`/非法枚举）、框架参数类型错误、并发写一致性，以及登录态、权限 `#147` 与操作日志落库契约。
+验证已确认（含全部 `task_status` 生命周期子状态）与已解除（含原异常详情非空/空串/`NULL`）告警的异常详情修改、非目标字段与 `s_event` 不变性、列表/下游回显一致性、字符集与 300 字符长度边界、非空/纯空白拦截、任务存在性与确认状态门禁（覆盖 `0`/`NULL`/非法枚举）、框架参数类型错误、并发写一致性及操作日志落库契约（网关级 `1002` 未登录与 `1005` 角色权限拦截收敛至统一鉴权/权限专项模块）。
 
 | 序号 | 测试项 | 测试点 | 备注 |
 | --- | --- | --- | --- |
@@ -68,20 +68,18 @@
 | 31 | 参数类型与格式 | 【`taskId` 类型错误或 `int32` 溢出】准备已确认告警环境；分别提交 `taskId="abc"`（非整数字符串）与 `taskId=2147483648`（超出 `int32` 上限）配合法 `attributionDesc` → 触发参数反序列化拒绝，返回 `code=400`、`data=null`（经 BFF 观察为 HTTP `200` 封装 `code=400`，直连后端 HTTP `400`）；数据库无变更。 | PRD L54、OpenAPI、API-001 第 3.3 节 |
 | 32 | 参数类型与格式 | 【空 JSON 对象 `{}`（双必填字段同时缺失）】向接口提交空 JSON 对象 `{}` → 返回 HTTP `200`、`code=2`、`data=null`，`message` 为 `"任务ID不能为空"` 或 `"异常详情不能为空"` 之一（不预设 `failFast` 校验先后顺序）；数据库无变更。 | PRD L53、OpenAPI、API-001 第 3.3 节；适配说明见第四节 |
 | 33 | 参数类型与格式 | 【缺失请求体（空 body）】向接口发送无请求体的 `POST` 请求 → 触发请求体反序列化拒绝，返回 `code=400`、`data=null`；数据库无变更。 | PRD L54、OpenAPI、API-001 第 3.3 节；适配说明见第四节 |
-| 34 | 并发写入 | 【并发修改同一已确认告警】准备 1 条已确认告警；使用两个已登录且具 `#147` 权限的独立会话并发向同一 `taskId` 提交不同合法文本 `text_A` 与 `text_B` → 行锁串行化后两次请求均返回 `code=0`、`message="OK"`、`data=null`（若受控发生锁等待超时则返回 `code=31`）；数据库最终 `task.attribution_desc` 完整等于 `text_A` 或 `text_B` 之一（无拼接或截断损坏），其余非目标列不变。 | FC-004、DC-004、ADC-001；并发构造见第四节 |
-| 35 | 认证拦截 | 【未登录或失效会话访问】使用未登录或已失效的独立会话，向有效已确认告警提交合法请求 → BFF 认证拦截返回 HTTP `200`、`code=1002`、`message="检测到长时间未进行操作，登录失效，请重新登录"`、`data=null`；数据库 `task` 无变更且 `toto_operation_record` 不新增日志。 | Vegas2.0 错误码、API-001、ADC-001；独立会话见第四节 |
-| 36 | 权限控制 | 【无 `#147` 权限账号直调接口】使用已登录但角色未分配 `#147 ycgl:gjgl:update` 权限的账号，向有效已确认告警提交合法请求 → BFF 鉴权拒绝返回 HTTP `200`、`code=1005`、`message="无访问权限"`、`data=null`；数据库 `task` 无变更且 `toto_operation_record` 不新增日志。 | PRD L6277、PBL-639、MOD-15、模块 Q-009、ADC-001；多角色账号见第四节 |
-| 37 | 操作日志落库 | 【修改详情成功写入操作日志】已登录且具 `#147` 权限账号经 BFF 执行一次合法修改（`code=0`），按当前账号与时间窗查询 `toto_operation_record` → 新增 1 条记录，`account` 为当前操作账号，`result="成功"`；需求预期 `operation_module="异常管理"`、`operation_type="修改详情"`。 | PRD L5983、PBL-639、MOD-13、模块 Q-009、ADC-001；枚举缺失风险见第四节 |
-| 38 | 操作日志落库 | 【修改详情业务校验失败写入操作日志】已登录且具 `#147` 权限账号经 BFF 执行一次业务校验失败请求（如 301 字符返回 `code=2`），按当前账号与时间窗查询 `toto_operation_record` → 新增 1 条记录，`account` 为当前操作账号，`result="失败"`、`error_detail` 包含 `"异常详情不可超过 300 个字符数"`；需求预期 `operation_module="异常管理"`、`operation_type="修改详情"`。 | PRD L5983、PBL-639、MOD-13、模块 Q-009、ADC-001；枚举缺失风险见第四节 |
+| 34 | 并发写入 | 【并发修改同一已确认告警】准备 1 条已确认告警；使用两个已登录且具 `ycgl:gjgl:update` 权限的独立会话并发向同一 `taskId` 提交不同合法文本 `text_A` 与 `text_B` → 行锁串行化后两次请求均返回 `code=0`、`message="OK"`、`data=null`（若受控发生锁等待超时则返回 `code=31`）；数据库最终 `task.attribution_desc` 完整等于 `text_A` 或 `text_B` 之一（无拼接或截断损坏），其余非目标列不变。 | FC-004、DC-004、ADC-001；并发构造见第四节 |
+| 35 | 操作日志落库 | 【修改详情成功写入操作日志】已登录默认全权限账号经 BFF 执行一次合法修改（`code=0`），按当前账号与时间窗查询 `toto_operation_record` → 新增 1 条记录，`account` 为当前操作账号，`result="成功"`；需求预期 `operation_module="异常管理"`、`operation_type="修改详情"`。 | PRD L5983、PBL-639、MOD-13、模块 Q-009、ADC-001；枚举缺失风险见第四节 |
+| 36 | 操作日志落库 | 【修改详情业务校验失败写入操作日志】已登录默认全权限账号经 BFF 执行一次业务校验失败请求（如 301 字符返回 `code=2`），按当前账号与时间窗查询 `toto_operation_record` → 新增 1 条记录，`account` 为当前操作账号，`result="失败"`、`error_detail` 包含 `"异常详情不可超过 300 个字符数"`；需求预期 `operation_module="异常管理"`、`operation_type="修改详情"`。 | PRD L5983、PBL-639、MOD-13、模块 Q-009、ADC-001；枚举缺失风险见第四节 |
 
 ### 需求覆盖与职责边界
 
 | 需求来源 | 覆盖去向 | 说明 |
 | --- | --- | --- |
-| `RSU-008`（告警列表规则 5：已确认/已解除时【修改】按钮可用） | 接口状态门禁：序号 1～8、28～30；UI 按钮显隐/置灰与弹窗触发：功能测试 | 列表按钮是否按确认状态与 `#147` 权限显示/隐藏属于页面交互层，不由本接口响应替代。 |
+| `RSU-008`（告警列表规则 5：已确认/已解除时【修改】按钮可用） | 接口状态门禁：序号 1～8、28～30；UI 按钮显隐/置灰与弹窗触发：功能测试 | 列表按钮是否按确认状态与 `ycgl:gjgl:update` 权限显示/隐藏属于页面交互层，不由本接口响应替代。 |
 | `RSU-026`（修改详情规则 1：弹出修改详情框，信息同告警详情） | 回显一致性：序号 12；弹窗静态布局与上下半区展示：功能测试 | 弹窗基础数据由 `GET /data-backend/monitor` 提供，页面渲染归功能层。 |
 | `RSU-027`（修改详情规则 2～4：异常详情编辑 ≤300 字符、保存更新并关窗刷新、取消不更新） | 字符集/长度/空白校验与持久化：序号 1～26；输入框限制、3s 防抖（PRD L63）、关窗刷新、取消不请求：功能测试 | 点击【取消】不发起 HTTP 请求，接口层仅覆盖服务端提交行为。 |
-| `PBL-639` / PRD L5983 & L6277（操作日志、系统权限 `#147`） | 接口鉴权拦截与日志落库：序号 35～38；角色权限树配置/重登生效与日志页检索展示：`MOD-15` / `MOD-13` | 本方案验证本接口触发的后端鉴权和数据库日志写入，不重复测试角色管理与日志查询页面。 |
+| `PBL-639` / PRD L5983 & L6277（操作日志、系统权限 `ycgl:gjgl:update`） | 网关级未登录（`1002`）与角色权限拦截（`1005`）：统一鉴权/权限专项模块；操作日志落库：序号 35～36；按钮权限显隐与角色权限配置/日志页展示：功能测试 / `MOD-15` / `MOD-13` | 网关 `CustomAuthorizationManager` 统一鉴权与权限拦截按工程规范收敛至专项模块，不在常规业务单接口重复覆盖。 |
 | 变更管理消费（PRD L3921、L4020） | 共享字段数据库一致性：序号 12；变更单导出文件渲染与变更页换行展示：变更管理测试 | 变更管理直接读取 `task.attribution_desc`，本方案核验库值与列表回显即可。 |
 
 ## 四、差异与工程适配
@@ -92,12 +90,11 @@
 2. **Unicode 补充平面字符计数差异（未确认观察）**：
    - 序号 14 控制在 299 码点 / 300 UTF-16 代码单元，在 UTF-16 与用户感知字符两种口径下均合法，用于验证 `utf8mb4` 存储。
    - 提交 299 BMP 字符 + 1 个 4 字节 Emoji（300 码点 / 301 UTF-16 代码单元）时，后端 `String.length()` 会按 301 拒绝，而“用户感知字符”口径为 300；因本接口 PRD 未明确计数单位，该边界暂不作为确定断言写入正式表，可在实测后如需产品拍板再回填接口问题清单。
-3. **权限 `#147` 与操作日志枚举缺口（关联模块 `Q-009`、`Q-010`）**：
-   - **序号 36（权限控制）**：API 可观察；因 BFF `CustomAuthorizationManager` 采用默认拒绝且 `PermissionMetadataService` 仅首次请求加载一次缓存，测试执行前须确认目标环境已执行 `#147` 入库 SQL、已重启 `data-bff` 并具备有/无 `#147` 权限的两个隔离测试账号（按 `MOD-15` 结论不自行向共享库插入权限或篡改正式角色）。若环境尚未发版入库 `#147`，所有经 BFF 调用将统一返回 `code=1005`，届时应按环境/发版阻塞报告，不改写预期。
-   - **序号 37、38（操作日志落库）**：API 可观察，可直接查 `toto_operation_record`；因当前源码 `OperationTypeEnum` 尚未补录 `/data-backend/monitor/attribution-desc`，实测预期可能出现降级写入（`operation_module="POST"`、`operation_type="/data-backend/monitor/attribution-desc"`、`operation_code=NULL`），自动化须坚持按 PRD L5983 预期断言并将偏差作为缺陷报告，不得迁就现状降级预期。
+3. **网关权限前置与操作日志枚举缺口（关联模块 `Q-009`、`Q-010`）**：
+   - **网关权限环境前置**：因 BFF `CustomAuthorizationManager` 采用默认拒绝且 `PermissionMetadataService` 仅首次请求加载一次缓存，测试执行前须确认目标环境已入库 `ycgl:gjgl:update` 权限并重启 `data-bff`（测试账号全权限由根级 `conftest.py` 的 `prepare_account` 动态赋权）。网关级 `1002`/`1005` 拦截用例已收敛至统一鉴权/权限专项模块，不在本单接口测试点表展开。
+   - **序号 35、36（操作日志落库）**：API 可观察，可直接查 `toto_operation_record`；因当前源码 `OperationTypeEnum` 尚未补录 `/data-backend/monitor/attribution-desc`，实测预期可能出现降级写入（`operation_module="POST"`、`operation_type="/data-backend/monitor/attribution-desc"`、`operation_code=NULL`），自动化须坚持按 PRD L5983 预期断言并将偏差作为缺陷报告，不得迁就现状降级预期。
 4. **现有测试框架适配评估**：
-   - **数据准备与清理（序号 1～38）**：API 可观察；测试工程已具备 `DataBff`（`API.request`/`API.test`）、`DB_CONN`、Generator 前后置机制，以及 [common/monitoring_data.py](../../../../../../test-league-platform/common/monitoring_data.py) 中的 `add_match_anomaly`、`audit_warning`、`confirm_match_anomaly`、`delete_match_anomaly`、`delete_audit_warning` 和 [common/task.py](../../../../../../test-league-platform/common/task.py) 的 `create_bd_batch_matchup_multi_sport`。其中 `task_status=1/2/3/4`、`confirm_result IS NULL`/`3`、`attribution_desc=""`/`NULL` 等扩展状态剖面可在自动化设计阶段通过复用基础造数 + `DB_CONN` 精确调整并在 `try...finally` 清理实现。
-   - **序号 32、33（`{}` 与空 body）**：API 可观察；但 [common/api.py](../../../../../../test-league-platform/common/api.py) L163 存在 `if request_param:` 判断，导致 `request_param={}` 时不会向 `httpx` 传入 `json={}`（实际退化为空 body）。自动化设计须显式区分发送 `{}`（如使用 `content=b'{}'` 或原始会话请求）与空 body，避免两条用例发出相同请求。
-   - **序号 34（并发写入）**：API 可观察；现有 Excel 驱动单次 `api.test()` 为串行调用，需在自动化设计阶段使用独立双会话并发请求（如线程池 + Barrier 对齐）构造受控并发并校验落库与恢复。
-   - **序号 35、36（未登录与无权限账号）**：API 可观察；需使用独立无登录态 `httpx` 会话或独立账号会话，避免污染共享 `data_bff` fixture 的登录状态。
+   - **数据准备与清理（序号 1～36）**：API 可观察；测试工程已具备 `DataBff`（`API.request`/`API.test`）、`DB_CONN`、Generator 前后置机制，以及专用模块级初始化 Workbook（`data/init/告警管理基础数据.xlsx`）与四段式批量 fixture。其中 `task_status=1/2/3/4`、`confirm_result IS NULL`/`3`、`attribution_desc=""`/`NULL` 等扩展状态剖面通过静态正交基线 + generator `try...finally` 精确还原实现。
+   - **序号 32、33（`{}` 与空 body）**：API 可观察；[common/api.py](../../../../../../test-league-platform/common/api.py) L163 存在 `if request_param:` 判断，自动化设计中序号 32 通过双字段显式置 `'null'` 验证双必填缺失校验，序号 33 通过双列留空触发框架空 body 请求。
+   - **序号 34（并发写入）**：API 可观察；现有 Excel 驱动单次 `api.test()` 为串行调用，不在单接口 Excel 驱动脚本中引入多线程并发，在自动化设计阶段明确裁剪并交由功能/并发专项评估。
 5. **方案状态与下一步边界**：本方案基于已确认业务口径编制完成，尚未生成 SQL、Excel 用例或测试脚本，也不将方案完成视为接口测试已执行。请审核确认后决定是否进入 `api-test-automation-design`。

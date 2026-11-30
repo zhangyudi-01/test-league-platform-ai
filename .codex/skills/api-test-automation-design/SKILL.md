@@ -18,16 +18,17 @@ description: 为已审核的 API 测试方案设计独立 SQL oracle 与极简�
      - **严禁跨接口调用**：不在写接口脚本中调用另一查询接口验证回显；
      - **严禁在 Excel 驱动脚本中设计多线程并发**：不在单接口脚本中设计 `ThreadPoolExecutor`、`threading`、`multiprocessing`、`asyncio` 或独立 `httpx.Client` Cookie 克隆，底层并发测试点必须在方案 1.3 提请用户确认裁剪；
      - **严禁在常规业务接口脚本中混入横切审计表**：不把 `toto_operation_record`、`audit_*` 维护进常规写接口主函数或单拆日志处理函数（除非该接口专测审计且方案明确要求）；
+     - **严禁在常规业务接口脚本中混入网关级鉴权/权限（`1002`/`1005`）测试及临时改权逻辑**：未登录（`1002`）与角色菜单权限拦截（`1005`）统一收敛至鉴权/权限专项模块；常规业务接口用例的 Excel `是否登录`、`用户名`、`密码` 列默认**留空**，直接复用 `DataBff.login()` 的默认全权限账号，并依赖根级 `conftest.py` 的 `prepare_account` 动态全权限初始化，严禁在业务模块 `conftest.py` 中自行造账号或增删角色权限；
      - **严禁为发送 `{}` 规划 `set_options(content=b'{}')` 或手写 `.login()`**：双必填字段同时置空直接在参数表填 `'null'`（发出 `{"a": null, "b": null}`），缺失请求体（空 body）直接双列留空 `''` 触发框架空参数语义。
    - **函数签名与入参硬门禁**：
      1. **Pytest 入口函数**必须带完整类型标注：`def test_<api>(data_bff: DataBff, <base_data_fixture>, case_dict: CaseDict):`（按对应服务客户端替换类型）。
      2. **业务处理函数首参必须且只能是 `case_dict: CaseDict`**，严禁声明 `restore: bool = True` 等恢复控制开关参数（基线原值恢复必须留在各自 generator 的 `try...finally` 内完成）。
-     3. **传入 `data_bff: DataBff` 的唯一准入条件**：**仅当**该生命周期必须在首次 `yield` 完成后，调用 `data_bff.session` 发起**第二次 HTTP 请求**（如重复提交 `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`）时才允许声明 `data_bff: DataBff`；其余函数**严禁**声明 `data_bff`。
+     3. **传入 `data_bff: DataBff` 的唯一准入条件**：**仅当**该生命周期必须在首次 `yield` 完成后调用 `data_bff.session` 发起**第二次 HTTP 请求**（如重复提交 `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`），或需要在写库核验中读取当前默认登录账号 `data_bff.username`（当 Excel `用户名` 留空时）时才允许声明 `data_bff: DataBff`；其余函数**严禁**声明 `data_bff`。
      4. **严禁**在 Excel `处理数据` 硬编码业务 ID、预期文案或开关参数；仅在强类型列无法表达缺键、类型错配或额外字段时，允许规划纯配置前置变体 `set_param(case_dict: CaseDict, key: str, value=None)`（对标 `liuyi` `set_none(case_dict, key)`）。
 
 2. **数据区分场景，按接口类型与数据拓扑收敛处理函数（严禁按测试点或成功/失败机械拆函数）**
    - 不同测试点必须通过 **`data/init` 正交基线行 + Excel `-参数` Sheet / 登录账号 / 静态预期** 区分，**严禁为每个测试点或业务规则面（Facet）单拆处理函数**。
-   - **查询接口（GET / 只读查询）** 处理函数收敛为 **`<= 4` 个独立函数**（总函数数 **<= 5 个**、总行数 **<= 160 行**）：
+   - **查询接口（GET / 只读查询）** 处理函数收敛为 **`<= 4` 个独立函数**（总函数数 **<= 5 个**、Python 逻辑行数 **<= 160 行**，不含多行 SQL 字符串内部展开行）：
      1. `assert_<api>_get(case_dict: CaseDict)`：处理动态预期（`code == 0` 时按铁律 5 组装 `case_dict['预期']['data']`）与静态异常预期（`code != 0`）；
      2. `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`（按需）：`yield from assert_<api>_get(case_dict)` 后用 `data_bff.session` 发第二次请求并断言一致；
      3. `assert_<api>_read_only(case_dict: CaseDict)`（按需）：前后快照核验只读无副作用。
@@ -40,21 +41,22 @@ description: 为已审核的 API 测试方案设计独立 SQL oracle 与极简�
      2. **模式 W2：无预置目标行的纯自增宽表新建接口（对标 `liuyi` `test_m_season_post.py`，上限 `<= 14` 函数、`<= 230` 行、`<= 11` 处理函数）**：
         - 仅在无 `data/init` 基线目标行且含多组运行时唯一键冲突时采用 `add_success(case_dict: CaseDict)` + `add_fail(case_dict: CaseDict)` + `yield from` 唯一键冲突前置变体（均只收 `case_dict: CaseDict`）。
 
-3. **多账号切换、跨运动项目对比一律拆分为标准 Excel 用例行**
-   - 账号切换或无权限账号直调必须在主 Sheet 拆为独立用例行并填 `用户名`、`密码` 列；未登录用例填 `是否登录=否`，全交由 `DataBff.test()` 处理。
+3. **账号默认留空与多账号/跨运动项目拆分规则**
+   - 常规业务接口主 Sheet 的 `是否登录`、`用户名`、`密码` 列默认**留空**，由 `DataBff.test()` 自动复用默认全权限账号登录；仅当存在**业务内多账号数据隔离**（如不同 `rdc_id` 或不同创建人）或权限/鉴权专项模块时，才在主 Sheet 拆为独立用例行显式填写 `用户名`、`密码` 或 `是否登录=否`。
 
 4. **数据隔离与双轨清理设计（模块级共享基线批量进退 + generator 内单行精准还原）**
    - **Track A**：同目录已有四段式初始化 Workbook 及 fixture 时必须直接复用并按主键子号段扩展；尚无时新建模块级 `data/init/<模块名>基础数据.xlsx` 与 1 个 `package` 级四段式批量 fixture（`<module>_base_data`）。
    - **Track B**：单用例对基线行的修改/删除，在对应 generator 的 `finally` 内用 `target_before` 执行 `DB_CONN.update` / `DB_CONN.insert` 精确还原（或 `DB_CONN.backup_to_table` / `recovery_from_table`）。
 
 5. **Excel `预期|json` 静态预期必须真实完整，严禁动态篡改预期 `message`**
-   - 主 Sheet `预期|json` **必须写明真实静态预期 JSON**：成功写 `{"code": 0, "message": "OK", "data": ...}`，业务失败 `code=2`、认证/权限 `1002`/`1005` 及反序列化 `code=400` 均直接在 Excel `预期|json` 写明完整预期（动态查询列表则放骨架 `{"code": 0, "message": "OK", "data": []}` 由 `assert_<api>_get` 填 `data`）。
+   - 主 Sheet `预期|json` **必须写明真实静态预期 JSON**：成功写 `{"code": 0, "message": "OK", "data": ...}`，业务失败 `code=2`、反序列化 `code=400`（以及权限/鉴权专项模块中的 `1002`/`1005`）均直接在 Excel `预期|json` 写明完整预期（动态查询列表则放骨架 `{"code": 0, "message": "OK", "data": []}` 由 `assert_<api>_get` 填 `data`）。
    - **严禁在生成器中写 `expect['message'] = actual['message']` 或从实际响应回填预期文案**（`audit_test_module.py` AST 直接拦截）。
-   - **动态填充与数据库核验四条核心准则**：
-     1. **主干 SQL 平铺直叙**（顶层 `*_SQL` 可按单表或安全区间定义，禁止在多表动态查询常量内嵌复杂子查询、`JSON_OBJECT`、`COALESCE`、`NULLIF`、`REGEXP` 或 Python 10+ 键大字典搬运）；
-     2. 动态条件通过 `DB_CONN.sql_args_query` 或 `match-case` 拼装；
-     3. 排序 100% 交给 MySQL `ORDER BY`，严禁 Python `sorted(..., key=...)`；
-     4. 回填用 `for r in rows:` + `DB_CONN` 快捷方法，写库持久化与快照对比统一用 `compare_result()`。
+   - **动态填充与数据库核验核心准则**：
+     1. **主干 SQL 平铺直叙与美化排版**（顶层 `*_SQL` 可按单表或安全区间定义，禁止在多表动态查询常量内嵌复杂子查询、`JSON_OBJECT`、`COALESCE`、`NULLIF`、`REGEXP` 或 Python 10+ 键大字典搬运；短 SQL 单行展示，多字段/多 `JOIN` 长 SQL 必须用三引号 `"""..."""` 按 `SELECT`/`FROM`/`JOIN`/`WHERE`/`ORDER BY` 分行缩进排版，禁止塞满整行无换行拼接或分号压缩代码）；
+     2. **字典表 `toto_dict` 优先复用**：状态/类型/项目中文描述（如 `statusDesc`、`sportName`）先排查 `toto_dict` 是否有对应 `dict_key`，可直接 `LEFT JOIN toto_dict` 产出的不在 Python 重复定义常量字典；
+     3. 动态条件通过 `DB_CONN.sql_args_query` 或 `match-case` 拼装；
+     4. 排序 100% 交给 MySQL `ORDER BY`，严禁 Python `sorted(..., key=...)`；
+     5. 回填用 `for r in rows:` + `DB_CONN` 快捷方法，写库持久化与快照对比统一用 `compare_result()`。
    - **严禁**在 `yield` 后手写 `assert actual['code'] == 0`、`assert actual['message'] == 'OK'`；**严禁**在 `yield` 前对 `expected_data` 写自我断言。
 
 6. **默认拆分 `{接口名}-参数` Sheet，固定整数主键直接用 `<idField>|int`**

@@ -27,6 +27,8 @@
 | SRC-API-BFF | [data-bff OpenAPI](../../../../global/source-materials/api-docs/league-api-definition/league-core-api/data-bff-openapi.json) | BFF `/data-backend/*` 代理接口契约 |
 | SRC-DB-SCHEMA | [最新实库 DDL](../../../../global/source-materials/database-docs/北单运营系统-test2_newgoal-202610261418.sql) | `task`、`s_event`、`event_match_check`、`s_match`、`bd_batch_matchup`、`bd_batch_matchup_draw_review` 等表结构与索引 |
 | SRC-DB13 | [第十三轮数据库设计与权限变更](../../../../global/source-materials/database-docs/第十三轮冲刺竞彩抓取数据库设计和变更.md) | 权限 `#147 ycgl:gjgl:update` 定义与 `task` 变更说明 |
+| SRC-ENV-DB | [测试库连接配置](../../../../global/source-materials/database-docs/database.toml) | 测试数据库连接配置入口（不拷贝敏感凭证） |
+| SRC-ENV-SETTINGS | [测试环境配置](../../../../../test-league-platform/settings.py) | 测试环境与服务地址配置入口（不拷贝敏感凭证） |
 | SRC-TRACE-MATRIX | [表模块接口追溯矩阵](../../../../global/source-materials/analysis-docs/竞猜赛事运营系统-表模块接口追溯矩阵.md) | 异常管理与变更管理表/接口/权限追溯关系 |
 | SRC-CODE-MON-CTRL | [MonitorController](../../../../../../apps/league-platform/data-backend/src/main/java/com/league/backend/controller/monitor/MonitorController.java) | `/monitor`、`/monitor/remark`、`/monitor/attribution-desc` 接口入口 |
 | SRC-CODE-CHK-CTRL | [EventMatchCheckController](../../../../../../apps/league-platform/data-backend/src/main/java/com/league/backend/controller/monitor/EventMatchCheckController.java) | `/event-match-check`、`/event-match-check/check-source-id`、`/event-match-check/event/confirm` 接口入口 |
@@ -155,21 +157,21 @@
    - 核实结果选项：确有变动（`checkResult=1`）、无变动（`checkResult=2`），默认未选中；前端复核渠道单选下拉固定限制 4 项：联赛官网、当地媒体、俱乐部官网、官方社交媒体（默认请选择）。
    - 提交后按 `(check_source_id=event_id, create_account=当前用户, check_type=1)` 幂等创建或覆盖更新 `event_match_check`（`check_status=1`、`check_time=now`），不影响其他用户的核实记录；告警已确认或已解除时统一拦截提示“当前事件已确认，不可再核实”。
    - 已核实再次进入核实弹窗时回显当前用户历史核实结果与复核渠道，未确认前允许反复修改；返回则关闭弹窗不写库。
-5. **异常确认与联动规则（已结合 `Q-006` 确认）**：
+5. **异常确认与联动规则（已结合 `Q-006`、`Q-007` 确认）**：
    - 进入/提交确认前校验该 `event_id` 至少存在 1 条 `event_match_check(check_type=1)` 记录，否则拦截并提示“请先进行告警核实，再进行异常确认”。
    - 展示所有用户的核实记录，按 `check_time DESC, check_id DESC` 排序；多条记录的核实结果不一致时，核实结果列突出显示。
    - 异常详情可编辑，≤300 字符；处理方法默认不选中，可选“确认为比赛异常（`confirmResult=1`）”或“解除告警（`confirmResult=2`）”。
-   - 选择“确认为比赛异常”时必填级联异常原因，完整 11 个一级原因及 22 个二级原因与排序已从 `SRC-PRD13` L93～L118（并与 `ExceptionCauseEnum` / `ExceptionCauseDetailEnum` 一致）确认：`天气`（天气原因/恶劣天气）、`球员`（球员健康原因/球员罢赛）、`球迷`（球迷骚乱/球迷健康原因/球迷看台医疗原因）、`裁判`（裁判原因/裁判健康原因）、`伤病`（主队健康原因/客队健康原因/紧急医疗原因）、`交通`（交通原因）、`战争`（战争原因）、`其它`（故/安全原因）、`赛程`（赛程调整）、`比赛设施`（球场积水/球场积雪/球场设施原因/球场损坏）、`政治`（政治原因），入库与展示以 `一级原因-二级原因` 拼接。
-   - 确认为比赛异常后：① `task.confirm_result=1` 并记录 `confirm_time`/`confirm_account`/`attribution_title`/`attribution_desc`，因异常变更模块共享 `task` 表，已开售比赛自动出现在变更管理-异常变更列表（状态为待执行 `task_status=0`）；② 根据异常类型回写 `s_match`（比赛提前→更新 `match_time`；比赛推迟→开赛时间变更更新 `match_time`，比赛状态变更更新状态为推迟；比赛延期→开赛时间变更同时更新 `match_time` 并更新状态为推迟，比赛状态变更更新状态为推迟；比赛中断/取消→分别更新状态为中断/取消；赛果争议→不更新 `s_match`）；③ 调用 `batchMatchupDrawReviewService.resetBatchReviewStatusByMatchId` 将包含该比赛的所有赛果批次审核状态（`bd_batch_matchup_draw_review.review_status`）重置为 `0`（未审核）。
+   - 选择“确认为比赛异常”时必填级联异常原因，完整 11 个一级原因及 22 个二级原因与排序已从 `SRC-PRD13` L93～L118（并与 `ExceptionCauseEnum` / `ExceptionCauseDetailEnum` 一致）确认：`天气`（天气原因/恶劣天气）、`球员`（球员健康原因/球员罢赛）、`球迷`（球迷骚乱/球迷健康原因/球迷看台医疗原因）、`裁判`（裁判原因/裁判健康原因）、`伤病`（主队健康原因/客队健康原因/紧急医疗原因）、`交通`（交通原因）、`战争`（战争原因）、`其它`（故/安全原因）、`赛程`（赛程调整）、`比赛设施`（球场积水/球场积雪/球场设施原因/球场损坏）、`政治`（政治原因），入库与展示以 `一级原因-二级原因` 拼接；前端级联下拉保障父子合法配对，后端分别校验一二级枚举并兼容历史单一级原因（`Q-007` 已确认）。
+   - 确认为比赛异常后：① `task.confirm_result=1` 并记录 `confirm_time`/`confirm_account`/`attribution_title`/`attribution_desc`，因异常变更模块共享 `task` 表，已开售比赛自动出现在变更管理-异常变更列表（状态为待执行 `task_status=0`）；② 根据异常类型回写 `s_match`（比赛提前→更新 `match_time`；比赛推迟→开赛时间变更更新 `match_time`，比赛状态变更更新状态为推迟；比赛延期→开赛时间变更同时更新 `match_time` 并更新状态为推迟，比赛状态变更更新状态为推迟；比赛中断/取消→分别更新状态为中断/取消；赛果争议→不更新 `s_match`；且上游事件规则已将状态变更型 `afterChangeStatus` 拼装为复合状态描述，故各类状态更新均保留赛程复合阶段码，如 `1303`/`1403`/`1603`，`Q-007` 已确认）；③ 调用 `batchMatchupDrawReviewService.resetBatchReviewStatusByMatchId` 将包含该比赛的所有赛果批次审核状态（`bd_batch_matchup_draw_review.review_status`）重置为 `0`（未审核）。
    - 解除告警后：允许请求传 `attributionDesc: ""` 且不传 `attributionTitle`，更新 `task.confirm_result=2`、`task.task_status=3`（已取消），不更新 `s_match`，不进入变更管理，不重置赛果批次审核状态。
-6. **告警详情、备注与第 13 轮修改详情（PBL-638，已结合 `Q-002` 原图核验确认）**：
+6. **告警详情、备注与第 13 轮修改详情（PBL-638，已结合 `Q-002`、`Q-008` 确认）**：
    - 告警详情：上半区（分隔线以上）展示告警基础信息（告警类型、异常类型、告警渠道、告警时间、异常详情）、比赛详情表（变动前/变动后 9 列，同告警核实）及核实情况表（核实结果、复核渠道、核实人员、核实时间，不含已废弃截图）；下半区（分隔线以下）在 `confirm_result=0`（未确认）时为空，在已确认/已解除时展示异常原因（`一级原因-二级原因`）、确认状态、确认人员、确认时间、备注；已解除状态下空异常原因前端显空，空或空字符串异常详情前端显 `"-"`。
-   - 备注：在已确认/已解除告警上弹出，信息同告警详情，可编辑备注 ≤300 字符，点击【保存】调用 `POST /data-backend/monitor/remark` 更新 `task.task_remark` 并关闭弹窗刷新页面；点击【取消】关闭弹窗不更新。
+   - 备注：在已确认/已解除告警上弹出，信息同告警详情，可编辑备注 ≤300 字符，点击【保存】调用 `POST /data-backend/monitor/remark` 更新 `task.task_remark` 并关闭弹窗刷新页面；点击【取消】关闭弹窗不更新；因该接口同时复用于预警管理备注，后端仅校验 `taskId` 存在与长度 ≤300 字符、允许传空清空且不校验 `confirm_result`（前端按钮控制终态入口，`Q-008` 已确认）。
    - 修改详情（PBL-638）：在已确认/已解除告警上点击【修改】弹出，信息同告警详情，可编辑异常详情 ≤300 字符；点击【保存】调用 `POST /data-backend/monitor/attribution-desc`，后端通过 `SELECT ... FOR UPDATE` 锁定 `task` 记录，校验 `taskId` 非空、`attributionDesc` 非纯空白（含 ASCII 与 Unicode 全角空白）且长度 ≤300、`confirm_result IN (1, 2)`，仅更新 `task.attribution_desc`（不修改 `s_event.identity_data`、确认时间、异常原因或备注），关闭弹窗并刷新页面；变更管理侧读取 `task.attribution_desc` 也将同步体现最新文本。
-7. **权限与操作日志（`SRC-PRD13` L5980～L5983、L6194、L6211、L6277；PBL-639）**：
+7. **权限与操作日志（`SRC-PRD13` L5980～L5983、L6194、L6211、L6277；PBL-639，已结合 `Q-009`、`Q-010` 确认）**：
    - 系统权限功能点：`异常管理 > 告警管理` 包含 `查询；核实；确认；备注；✅修改✅`；未开启模块任何权限时整个菜单隐藏。
-   - 预设角色：监控组长默认拥有查询/告警核实/异常确认/备注；监控组员默认拥有查询/告警核实/备注（无异常确认）；赛程组无告警管理权限；第 13 轮新增 `修改` 权限（`#147 ycgl:gjgl:update`，绑定 `POST /data-backend/monitor/attribution-desc`）默认角色分配与实库入库状态待确认（见 `Q-009`）。
-   - 操作日志：监控备注（`/data-backend/monitor/remark`）、告警核实（`/data-backend/event-match-check`）、异常确认（`/data-backend/event-match-check/event/confirm`）已在 `OperationTypeEnum` 定义；修改详情（`异常管理 - 修改详情`）在 `ProxyController` 已加 `@OperationLog`，但 `OperationTypeEnum` 尚未补录对应枚举项（见 `Q-009`）。
+   - 权限验证分工：功能测试中以文字清晰描述前置用户权限（如“具备/不具备告警管理-修改权限的用户”、“具备告警核实权限的用户 A/B”、“具备异常确认权限的用户”）验证按钮展示与交互控制；API 类接口自动化技能不重复覆盖权限校验。
+   - 操作日志：监控备注（`/data-backend/monitor/remark`）、告警核实（`/data-backend/event-match-check`）、异常确认（`/data-backend/event-match-check/event/confirm`）已在 `OperationTypeEnum` 定义；修改详情按 PRD L5983 预期校验 `异常管理 - 修改详情`（备注：现行 `OperationTypeEnum` 尚未补录 `/data-backend/monitor/attribution-desc`，实测若退化写入 `POST`+URI 直接按缺陷反馈）。
 
 ## 已确认的理解边界
 
@@ -215,5 +217,4 @@
 
 ## 当前缺口
 
-- 经人工确认已关闭 `Q-001`～`Q-006`（6 项），当前仅剩余 3 项业务/实码差异待确认问题（`Q-007`、`Q-008`、`Q-009`）与 1 项执行环境/账号准备项（`Q-010`），详见 [问题确认清单](./03-clarification-questions.md)。
-- 关键剩余风险提示：① 异常确认更新 `s_match.status_id` 在“推迟(状态变更)/中断/取消”分支未保留复合状态阶段码、异常原因未校验一二级父子归属（`Q-007`）；② 备注接口是否允许空值清空及是否拦截未确认态直调（`Q-008`）；③ 第 13 轮 PBL-638/PBL-639 的权限 `#147 ycgl:gjgl:update` 在历史实库快照中尚未入库且 `OperationTypeEnum` 尚未配置 `/data-backend/monitor/attribution-desc` 操作日志枚举（`Q-009`）。上述问题在人工确认前均按需求原文与现行实码分别如实标注。
+- 无（`Q-001`～`Q-010` 已全部人工确认并回填关闭，全部 6 个子模块的业务口径、原图明细、现行实码契约及环境配置入口均已就绪，`DC-001`～`DC-004` 均已升级为 `ready`；第 13 轮新增修改详情的 `OperationTypeEnum` 操作日志实码缺口已明确按 PRD L5983 预期作为实测必验断言，若未补齐直接提单）。

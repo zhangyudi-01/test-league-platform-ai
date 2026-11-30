@@ -4,10 +4,10 @@
 
 | DC-ID | 业务数据闭包 | 可点击文件 | 状态 | 关联 RSU | 来源资源 |
 |---|---|---|---|---|---|
-| DC-001 | 告警列表与详情聚合数据闭包 | [DC-001 告警列表与详情聚合](./DC-001-告警列表与详情聚合数据闭包.md) | test-point-ready | RSU-001～RSU-006、RSU-010～RSU-012、RSU-017、RSU-023、RSU-024、RSU-026 | SRC-API-BACKEND、SRC-CODE-TASK-REPO、SRC-CODE-MON-QRY、SRC-CODE-EVT-SVC、SRC-DB-SCHEMA |
-| DC-002 | 告警核实读写数据闭包 | [DC-002 告警核实读写](./DC-002-告警核实读写数据闭包.md) | test-point-ready | RSU-007、RSU-010、RSU-013～RSU-016、RSU-018 | SRC-API-BACKEND、SRC-CODE-CHK-CTRL、SRC-CODE-CHK-SVC、SRC-DB-SCHEMA |
-| DC-003 | 异常确认与标准化比赛变更联动数据闭包 | [DC-003 异常确认与变更联动](./DC-003-异常确认与标准化比赛变更联动数据闭包.md) | test-point-ready | RSU-007、RSU-017～RSU-021 | SRC-API-BACKEND、SRC-CODE-CHK-CTRL、SRC-CODE-CFM-SVC、SRC-DB-SCHEMA |
-| DC-004 | 备注与异常详情修改数据闭包 | [DC-004 备注与异常详情修改](./DC-004-备注与异常详情修改数据闭包.md) | test-point-ready | RSU-008、RSU-024～RSU-027 | SRC-API-BACKEND、SRC-CODE-MON-CTRL、SRC-CODE-MON-SVC、SRC-CODE-OPLOG、SRC-DB13、SRC-DB-SCHEMA |
+| DC-001 | 告警列表与详情聚合数据闭包 | [DC-001 告警列表与详情聚合](./DC-001-告警列表与详情聚合数据闭包.md) | ready | RSU-001～RSU-006、RSU-010～RSU-012、RSU-017、RSU-023、RSU-024、RSU-026 | SRC-API-BACKEND、SRC-CODE-TASK-REPO、SRC-CODE-MON-QRY、SRC-CODE-EVT-SVC、SRC-DB-SCHEMA |
+| DC-002 | 告警核实读写数据闭包 | [DC-002 告警核实读写](./DC-002-告警核实读写数据闭包.md) | ready | RSU-007、RSU-010、RSU-013～RSU-016、RSU-018 | SRC-API-BACKEND、SRC-CODE-CHK-CTRL、SRC-CODE-CHK-SVC、SRC-DB-SCHEMA |
+| DC-003 | 异常确认与标准化比赛变更联动数据闭包 | [DC-003 异常确认与变更联动](./DC-003-异常确认与标准化比赛变更联动数据闭包.md) | ready | RSU-007、RSU-017～RSU-021 | SRC-API-BACKEND、SRC-CODE-CHK-CTRL、SRC-CODE-CFM-SVC、SRC-DB-SCHEMA |
+| DC-004 | 备注与异常详情修改数据闭包 | [DC-004 备注与异常详情修改](./DC-004-备注与异常详情修改数据闭包.md) | ready | RSU-008、RSU-024～RSU-027 | SRC-API-BACKEND、SRC-CODE-MON-CTRL、SRC-CODE-MON-SVC、SRC-CODE-OPLOG、SRC-DB13、SRC-DB-SCHEMA |
 
 ## 状态定义
 
