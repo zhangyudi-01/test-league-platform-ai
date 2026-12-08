@@ -244,9 +244,9 @@ def _audit_no_concurrency_or_raw_client(tree: ast.AST, test_name: str, errors: l
 
 
 def _audit_handler_signature(
-    func: ast.FunctionDef, resolved_type: str, errors: list[str]
+    func: ast.FunctionDef, resolved_type: str, errors: list[str], notes: list[str] | None = None
 ) -> None:
-    """检查业务处理函数签名规范（首参 case_dict: CaseDict、无 restore、仅二次请求可传客户端）。"""
+    """检查业务处理函数签名规范（首参 case_dict: CaseDict、无 restore、仅满足准入条件的二次请求可传客户端）。"""
     all_args = list(func.args.posonlyargs) + list(func.args.args) + list(func.args.kwonlyargs)
     for arg in all_args:
         if arg.arg == 'restore':
@@ -265,22 +265,67 @@ def _audit_handler_signature(
     for arg in all_args:
         ann_name = ast.unparse(arg.annotation) if arg.annotation else None
         if arg.arg in CLIENT_ARG_NAMES or ann_name in CLIENT_TYPE_NAMES:
-            uses_client = any(
+            uses_session = any(
                 isinstance(n, ast.Attribute)
-                and n.attr in ('session', 'username')
+                and n.attr == 'session'
                 and isinstance(n.value, ast.Name)
                 and n.value.id == arg.arg
                 for n in ast.walk(func)
             )
-            forwarded_to_call = any(
-                isinstance(n, ast.Call)
-                and any(isinstance(a, ast.Name) and a.id == arg.arg for a in n.args)
+            uses_username = any(
+                isinstance(n, ast.Attribute)
+                and n.attr == 'username'
+                and isinstance(n.value, ast.Name)
+                and n.value.id == arg.arg
                 for n in ast.walk(func)
             )
-            if not uses_client and not forwarded_to_call:
+            if not uses_session and not uses_username:
                 errors.append(
-                    f'[禁止向不发二次请求或不读取登录账号的处理函数传{arg.arg}] {func.name} 声明了 {arg.arg} 参数，但函数体内未调用 {arg.arg}.session、读取 {arg.arg}.username 或透传给下层处理函数'
+                    f'[禁止向未使用{arg.arg}.username或{arg.arg}.session的处理函数传{arg.arg}] {func.name} 声明了 {arg.arg} 参数，'
+                    f'但函数体内既未读取 {arg.arg}.username 也未调用 {arg.arg}.session，请移除多余参数'
                 )
+            elif uses_session and notes is not None:
+                notes.append(
+                    f'[二次HTTP请求人工复核提示] {func.name} 使用了 {arg.arg}.session；请确认其满足“写接口缓存更新/失效、'
+                    '异步队列/状态机流转或特殊GET缓存失效实时读回/懒初始化/有状态游标”准入条件之一，而非常规无状态GET或同步单库写接口样板'
+                )
+
+    if resolved_type == 'write' and func.end_lineno and func.lineno:
+        phys_lines = func.end_lineno - func.lineno + 1
+        if phys_lines > 75:
+            errors.append(
+                f'[单处理函数过度膨胀] {func.name} 物理行数达 {phys_lines} 行（写接口单函数上限 75 行），'
+                '请按 liuyi 风格拆出轻量单参失败校验函数，避免所有失败用例陪跑重型多表快照'
+            )
+
+    for node in ast.walk(func):
+        if isinstance(node, ast.Attribute) and node.attr in ('__defaults__', '__kwdefaults__'):
+            errors.append(
+                f'[禁止使用__defaults__反射默认参数] {func.name} 访问了 .{node.attr}；'
+                '读取运行时登录账号请在 yield 后使用 case_dict.get("用户名") or data_bff.username'
+            )
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if re.search(r'\bDELETE\s+FROM\s+(?:revinfo|toto_operation_record|audit_\w+)\b', node.value, re.IGNORECASE):
+                errors.append(
+                    f'[禁止删除共享审计表] {func.name} 包含删除共享审计/修订表的 SQL：{node.value[:70]!r}；'
+                    '共享审计表仅允许只读核验，严禁在测试脚本中执行 DELETE'
+                )
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == 'delete'
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+            and (
+                node.args[0].value in ('revinfo', 'toto_operation_record')
+                or node.args[0].value.startswith('audit_')
+            )
+        ):
+            errors.append(
+                f'[禁止删除共享审计表] {func.name} 调用 DB_CONN.delete({node.args[0].value!r}, ...)；'
+                '共享审计表仅允许只读核验，严禁在测试脚本中执行删除'
+            )
 
 
 def _audit_test_entrypoint(
@@ -527,6 +572,7 @@ def audit_python_file(
     max_lines: int = 160,
     resolved_type: str = 'query',
     has_init_fixture: bool = False,
+    notes: list[str] | None = None,
 ) -> tuple[list[str], set[str]]:
     """审计测试 Python 文件，返回 (错误列表, 顶层函数名集合)。"""
     errors: list[str] = []
@@ -560,7 +606,7 @@ def audit_python_file(
             _audit_test_entrypoint(func, effective_has_init, errors)
         else:
             _audit_function_body(func, errors)
-            _audit_handler_signature(func, resolved_type, errors)
+            _audit_handler_signature(func, resolved_type, errors, notes=notes)
 
     _walk_sql_roots(tree, test_file.name, errors)
     _audit_top_sql_constants(tree, test_file.name, errors)
@@ -572,6 +618,21 @@ def _extract_handler_func_name(expr: str) -> str | None:
     parsed = ast.parse(expr.strip(), mode='eval')
     if isinstance(parsed.body, ast.Call) and isinstance(parsed.body.func, ast.Name):
         return parsed.body.func.id
+    return None
+
+
+def _extract_set_param_key(expr: str) -> str | None:
+    """提取 set_param(case_dict, '<key>', ...) 的目标参数名（字符串字面量）。"""
+    parsed = ast.parse(expr.strip(), mode='eval')
+    if not (isinstance(parsed.body, ast.Call) and isinstance(parsed.body.func, ast.Name)):
+        return None
+    if parsed.body.func.id != 'set_param':
+        return None
+    if len(parsed.body.args) >= 2 and isinstance(parsed.body.args[1], ast.Constant) and isinstance(parsed.body.args[1].value, str):
+        return parsed.body.args[1].value
+    for kw in parsed.body.keywords:
+        if kw.arg == 'key' and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+            return kw.value.value
     return None
 
 
@@ -615,6 +676,7 @@ def audit_workbooks(
     defined_func_names: set[str],
     api_type: str = 'auto',
     max_handlers: int | None = None,
+    notes: list[str] | None = None,
 ) -> list[str]:
     """审计用例 Workbook 与基础数据 Workbook，返回错误列表。"""
     errors: list[str] = []
@@ -624,6 +686,7 @@ def audit_workbooks(
 
     xl_case = Excel(case_xlsx)
     api_list = xl_case.get_asdict('接口路径')
+    param_sheet_keys: set[str] = set()
     for api_meta in api_list:
         api_name = api_meta['接口名']
         main_rows = xl_case.get_asdict(api_name)
@@ -647,6 +710,7 @@ def audit_workbooks(
                         f'[参数Sheet表头存在空列断点] {param_sheet} 第1行在空白列之后又出现表头 {h_str!r}，后续列会被 Excel 读取截断'
                     )
                 col_key = h_str.split('|', 1)[0]
+                param_sheet_keys.add(col_key)
                 if col_key in BANNED_PARAM_KEYS or _has_chinese(col_key) or '\n' in h_str:
                     errors.append(
                         f'[参数Sheet混入非契约列] {param_sheet} 第1行发现非请求参数列 {h_str!r}，请移除说明列或改用小写/驼峰真实参数名'
@@ -686,6 +750,18 @@ def audit_workbooks(
                     errors.append(
                         f'[处理数据函数未定义] 第 {idx} 条用例调用的 {func_name}() 未在脚本顶层定义，运行时 eval() 将报 NameError'
                     )
+                if func_name == 'set_param':
+                    target_key = _extract_set_param_key(raw_expr)
+                    if resolved_type == 'query' and target_key and target_key in param_sheet_keys:
+                        errors.append(
+                            f'[GET接口禁止用set_param覆写已有参数列] 第 {idx} 条用例 ({c.get("测试内容")}) '
+                            f'调用 set_param 覆写已存在于参数 Sheet 的列 {target_key!r}；GET Query 参数请去掉列头 |int 后缀并直接在 Excel 填写非法/溢出字符串（大整数用 write_string）'
+                        )
+                    elif target_key and target_key not in param_sheet_keys and notes is not None:
+                        notes.append(
+                            f'[非契约字段set_param人工复核提示] 第 {idx} 条用例 ({c.get("测试内容")}) 用 set_param 注入了不在参数 Sheet 中的字段 {target_key!r}；'
+                            '请确认其非无价值的 GET unknownParam 或独立 DTO 不存在的伪造字段（liuyi 105 个脚本均仅对真实契约字段使用前置改参）'
+                        )
 
         expect = c.get('预期')
         http_code = c.get('HTTP_STATUS_CODE')
@@ -734,7 +810,10 @@ def audit_workbooks(
 def main() -> None:
     parser = argparse.ArgumentParser(description='Audit API test module compliance.')
     parser.add_argument(
-        '--repo-root', default='D:/pythonProject/sdd-league-platform/tests/test-league-platform'
+        '--repo-root',
+        default=None,
+        help='测试工程根目录（含 common/、apis/、settings.py）。默认按同级布局推导：'
+             '<test-league-platform-ai>/.codex/skills/api-test-implementation/scripts 的上四级目录的兄弟目录 test-league-platform',
     )
     parser.add_argument('--test-file', required=True)
     parser.add_argument('--case-xlsx', required=True)
@@ -745,7 +824,18 @@ def main() -> None:
     parser.add_argument('--max-handlers', type=int, default=None)
     args = parser.parse_args()
 
-    repo_root = Path(args.repo_root).resolve()
+    # scripts -> api-test-implementation -> skills -> .codex -> <test-league-platform-ai>
+    ai_repo_root = Path(__file__).resolve().parents[4]
+    repo_root = (
+        Path(args.repo_root).resolve()
+        if args.repo_root
+        else ai_repo_root.parent / 'test-league-platform'
+    )
+    if not (repo_root / 'settings.py').is_file():
+        parser.error(
+            f'未找到测试工程根目录：{repo_root}（应有 settings.py）。'
+            '请显式传入 --repo-root <test-league-platform 目录>'
+        )
     test_file = Path(args.test_file).resolve()
     case_xlsx = Path(args.case_xlsx).resolve()
     init_xlsx = Path(args.init_xlsx).resolve() if args.init_xlsx else None
@@ -763,12 +853,14 @@ def main() -> None:
     max_lines = args.max_lines if args.max_lines is not None else defaults['max_lines']
 
     all_errors: list[str] = []
+    all_notes: list[str] = []
     py_errors, defined_func_names = audit_python_file(
         test_file,
         max_functions,
         max_lines,
         resolved_type=resolved_type,
         has_init_fixture=has_init_fixture,
+        notes=all_notes,
     )
     all_errors.extend(py_errors)
     all_errors.extend(
@@ -779,6 +871,7 @@ def main() -> None:
             defined_func_names=defined_func_names,
             api_type=resolved_type,
             max_handlers=args.max_handlers,
+            notes=all_notes,
         )
     )
 
@@ -788,6 +881,8 @@ def main() -> None:
             print(' -', err)
         sys.exit(1)
     print(f'=== AUDIT PASSED ({resolved_type}) ===')
+    for note in all_notes:
+        print(' *', note)
 
 
 if __name__ == '__main__':

@@ -3,7 +3,7 @@
 > 接口：`GET /sporttery/match-monitor/remarks`，`operationId=listRemarks`  
 > API-ID：`API-004`  
 > 方案状态：`ready`，用户已审核；暂定错误与空值口径在调试时核对。  
-> 执行状态：未执行
+> 执行状态：测试仓 2026-11-16 提交版本含 26 行用例；2026-11-13 本机 Allure 历史汇总为 26 passed，不能据此确认该提交版本已通过。测试点 20、21 未纳入用例，22/23 验证的是网关拦截 `code=1002`。详见[自动化实施方案](./api-test-automation-plan.md)文末「2026-12-01 对账」。
 
 ## 一、测试类型
 

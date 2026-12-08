@@ -88,14 +88,13 @@
 
 ## 4. 目录与产物
 
-沿用模块已有的需求分析、历史参考和接口总览，不为了框架重复复制材料。在模块目录下按 operation 组织接口分析和后续方案：
+沿用模块已有的需求分析与历史参考，不为了框架重复复制材料。在模块目录下按 operation 组织接口分析和后续方案：
 
 ```text
 <module>/
   preanalysis/                         # 已有模块需求前置分析，按现有流程维护
-  reference-analysis/                 # 可复用历史结论与适用边界
-  interface-analysis/                 # 已有模块总览、索引及尚未迁移的历史分析
-  api-coverage-ledger.md               # 模块级 Facet 覆盖与功能残余依据
+  reference-analysis/                 # 可复用历史结论与适用边界（可选）
+  api-coverage-ledger.md               # 模块级 Facet 覆盖与功能残余依据（可选）
   interfaces/                          # 单接口分析、方案与落地追踪；一个接口一个目录
     API-001-<operation>/
       interface-analysis.md            # 唯一接口分析
@@ -108,6 +107,8 @@
     API-002-<operation>/
       ...
 ```
+
+> 历史说明：早期试点曾在模块级设 `interface-analysis/`（总览、共享契约、manifest）目录。该布局已废弃并于 2026-12-01 删除最后一个实例（`MOD-06-03`）；模块的接口清单以 `interfaces/` 目录枚举为准，不再新建模块级接口总览目录。
 
 单接口分析及问题答复统一位于 `interfaces/API-ID-<operation>/`，后续方案和自动化设计也沿用该目录。处理已有旧分析时，只迁移当前指定的 operation，同步更新模块索引和相对链接，保留原结论及答复；其他接口的旧文件不批量迁移。同一分析只能有一个权威版本。
 
@@ -259,9 +260,9 @@ tests/test-league-platform/data/<service>/接口测试用例_<业务>.xlsx
 - 不重写既有 `rsu-test-point-generation`、`tp-test-case-generation` 及其消费者格式；本框架以独立接口工作流运行。
 - 不把数据库连接凭证、运行 token 或固定环境样本写入 AI 分析产物。
 
-## 11. 当前竞彩试点注意项
+## 11. 竞彩试点的历史注意事项
 
-当前 `interface-analysis/00-interface-overview.md` 与 `preanalysis/02-sentence-test-point-map.md` 存在 RSU 引用不一致：总览把列头筛选写为 `RSU-008`，而当前映射中 `RSU-008` 是行颜色、`RSU-009` 是自动刷新、`RSU-010` 是列头筛选。生成接口方案前应依据当前需求映射修正或明确该差异。
+早期试点使用的模块级接口总览曾与 `preanalysis/02-sentence-test-point-map.md` 存在 RSU 引用不一致（把列头筛选写为 `RSU-008`，而当前映射中 `RSU-008` 是行颜色、`RSU-009` 是自动刷新、`RSU-010` 是列头筛选）。该总览已随废弃的 `interface-analysis/` 目录删除；后续一律以当前 `preanalysis/02-sentence-test-point-map.md` 的 RSU 映射为准，模块不再维护独立的接口总览文档。
 
 现有五个接口分析可作为输入，不代表新流程的测试方案、用例、脚本已经完成。进入具体 operation 时仍需核对 OpenAPI、需求答复、数据库设计/SQL 和必要实现快照；接口字段验证与页面渲染验证应拆分覆盖。
 

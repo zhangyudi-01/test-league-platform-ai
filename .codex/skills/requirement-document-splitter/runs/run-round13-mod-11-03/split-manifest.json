@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-01T04:03:11.014170+00:00",
+  "source": {
+    "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-13轮冲刺.md",
+    "kind": "markdown",
+    "raw_sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "canonical_sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "line_count": 6328,
+    "stats": {
+      "source_kind": "markdown",
+      "line_count": 6328,
+      "heading_count": 159
+    },
+    "warnings": [],
+    "docx_options": {}
+  },
+  "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+  "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round13-mod-11-03",
+  "plan_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round13-mod-11-03\\split-plan.json",
+  "write_scope": "leaf",
+  "output_name": "00-module-requirement-pack.md",
+  "outputs": [
+    {
+      "module_id": "MOD-11-03-01",
+      "title": "赛事列表",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理\\MOD-11-03-01-赛事列表",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理\\MOD-11-03-01-赛事列表\\00-module-requirement-pack.md",
+      "write_status": "created",
+      "source_range": {
+        "start_line_index": 5533,
+        "end_line_index_exclusive": 5561,
+        "start_line": 5534,
+        "end_line": 5561
+      },
+      "source_slice_sha256": "de4e518ca8f8619270a9988433a9a84e61962ca2740c5086c8c851f4b8527fa8",
+      "output_sha256": "de4e518ca8f8619270a9988433a9a84e61962ca2740c5086c8c851f4b8527fa8",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-11-03-02",
+      "title": "匹配赛事",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理\\MOD-11-03-02-匹配赛事",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理\\MOD-11-03-02-匹配赛事\\00-module-requirement-pack.md",
+      "write_status": "created",
+      "source_range": {
+        "start_line_index": 5561,
+        "end_line_index_exclusive": 5610,
+        "start_line": 5562,
+        "end_line": 5610
+      },
+      "source_slice_sha256": "4c1865d81a9f1ea51981ce63a1ab211ed2086c90a9fd2a2e679106e718562f0d",
+      "output_sha256": "4c1865d81a9f1ea51981ce63a1ab211ed2086c90a9fd2a2e679106e718562f0d",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    }
+  ],
+  "summary": {
+    "planned_modules": 4,
+    "written_outputs": 2,
+    "unmapped_leaf_modules": []
+  }
+}

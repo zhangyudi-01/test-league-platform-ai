@@ -2,7 +2,11 @@
 
 > **文档用途**：供参与本项目需求拆分、迭代深度分析、测试点提炼、测试用例编写及 SQL 数据核验的 AI Agent 使用。本文档沉淀了「竞猜赛事运营系统（北单运营平台 / 赛事服务大平台）」的全局业务背景、四层数据模型、微服务接口契约、**第 13 轮冲刺最新增量需求**以及**本项目严格的 AI 测试工程规范**，方便新开会话时快速建立完整、准确的上下文。
 >
-> **形成与更新时间**：2026-10-26（基于全量架构分析报告 V1.0 + 第 12 轮冲刺沉淀 + **第 13 轮冲刺 PRD/PBL/竞彩数据库设计**生成）
+> **新会话请先读两份入口文档**：
+> 1. 本文 —— 业务是什么（背景、术语、数据模型、接口、需求资料权威顺序、测试工程红线）。
+> 2. [`workflow-and-collaboration.md`](./workflow-and-collaboration.md) —— **工程怎么协作**：`test-league-platform-ai`（上游分析/审核）与 `test-league-platform`（下游 pytest 自动化）双仓关系、两条 Skill 链（功能测试链 / 接口测试四件套）、模块目录与 ID 体系、测试工程的 `liuyi` 极简架构约束、常用命令、当前模块进度与新会话接手清单。
+>
+> **形成与更新时间**：2026-10-26（基于全量架构分析报告 V1.0 + 第 12 轮冲刺沉淀 + **第 13 轮冲刺 PRD/PBL/竞彩数据库设计**生成）；2026-12-01 增补双仓协作入口（见上）。
 >
 > **当前迭代主题（第 13 轮冲刺）**：
 > 1. **中国竞彩（Sporttery）全链路接入**：竞彩足球/篮球赛事、球队、赛程、赛果、最新赔率（9 表）、足球历史赔率（5 表）采集与审计（S619/S620/S621）；**竞彩赛事管理**（PBL-632）、**竞彩球队管理**（PBL-633）、**竞彩赛程监控与备注**（PBL-634）。
@@ -18,7 +22,8 @@
 
 1. **当前生效需求（最高权威）**：
    - 模块级：`modules/<模块目录>/00-module-requirement-pack.md`（从当前 PRD 确定性切片出的模块需求包）。
-   - 全局级：`global/source-materials/current-requirement/竞猜赛事运营系统需求PRD文档-13轮冲刺.md` 与 `赛事运营系统第十三轮冲刺-PBL研发需求.csv`。
+   - 全局级：`global/source-materials/current-requirement/` 下**当前生效**的 PRD（文件名随迭代变化，以目录内现存文件为准）。⚠ 本仓现有模块产物（MOD-06-03、MOD-07-02 等）的依据版本是**第 13 轮冲刺 PRD 与 PBL**，已于 2026-12-01 归档到 `global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-13轮冲刺.md` 与同目录 `赛事运营系统第十三轮冲刺-PBL研发需求.csv`；模块文档中的"当前 PRD"链接一律指向归档位置。
+     - 第 15 轮 PRD（`竞猜赛事运营系统需求PRD文档-15轮冲刺.md`）已放入 `current-requirement/`，但尚未做版本核对与增量影响评估（《必读-需求文档版本管理规则》第二节配套动作），既有模块的已确认口径**不自动升级**到第 15 轮。
 2. **需求附件与测试方案（业务判定与测试口径基线）**：
    - **需求附件**：
      - `global/source-materials/current-requirement/attachments/赛事服务大平台数据模型设计.md`（多源比赛状态定义、字段级融合规则、开奖用比分下标映射）。
@@ -30,11 +35,12 @@
      - `global/source-materials/test-plan/赛事运营系统第十轮冲刺测试方案.md`（比赛进行时间显示修复测试）。
 3. **接口与数据库最新契约（底层数据结构与服务定义）**：
    - OpenAPI 规范：`global/source-materials/api-docs/league-core-api/*.json`（8 份微服务 OpenAPI 3.0/3.1 规范）。
-   - 实库与全量 DDL：
-     - `global/source-materials/database-docs/北单运营系统-test2_newgoal-202610261418.sql`（最新 187 张表 DDL，较 0917 增 34 张、改 4 张）；
-     - `global/source-materials/database-docs/北单运营系统-test2_newgoal-202609171050.sql`（153 张表历史基线 DDL）；
-     - 测试库连接配置：`global/source-materials/database-docs/database.toml`（192.168.22.218:3306/test2_newgoal 实库验证）。
-   - 第 13 轮库表设计：`global/source-materials/database-docs/第十三轮冲刺竞彩抓取数据库设计和变更.md`、`竞彩数据采集模块设计文档-第五段是数据库设计.md`。
+   - **实库实时元数据与字典唯一入口（首选）**：
+     - `tools/db_schema/db_inspect.py`（读取 `global/source-materials/database-docs/database.toml`，本地缓存 `.cache/db-schema/` 由 `.gitignore` 忽略、不入仓）：支持 `list` / `show` / `diff` / `dict`，直接查取测试库实时表结构、索引与 `toto_dict`（不再新增人工导出的带时间戳 `.sql` 快照）。
+   - **历史归档 DDL 快照（已停用新增，仅保留供既有历史模块链接兼容）**：
+     - `global/source-materials/database-docs/北单运营系统-test2_newgoal-202610261418.sql`（2026-10-26 历史快照，187 张表）；
+     - `global/source-materials/database-docs/北单运营系统-test2_newgoal-202609171050.sql`（2026-09-17 历史基线，153 张表）。
+   - 第 13 轮库表设计（表未建库时的左移参考）：`global/source-materials/database-docs/第十三轮冲刺竞彩抓取数据库设计和变更.md`、`竞彩数据采集模块设计文档-第五段是数据库设计.md`。
 4. **全局分析底座与表模块接口追溯矩阵（全域架构指南）**：
    - `global/source-materials/analysis-docs/README.md`
    - `global/source-materials/analysis-docs/竞猜赛事运营系统整体架构与业务逻辑深度分析报告-完整版.md`
@@ -65,6 +71,8 @@
 
 ### 1.3 模块化五步产出流水线与内置 Skills
 
+> 本节描述的是**功能测试链**（需求拆分 → 前置分析 → 功能测试点 → 功能用例）的约定。**接口自动化**走另一条链（`api-interface-analysis → api-test-plan → api-test-automation-design → api-test-implementation`），其 Skill 职责、审核停点、测试工程的极简架构约束与命令见 [`workflow-and-collaboration.md`](./workflow-and-collaboration.md)。
+
 - **内置 Skills（`.codex/skills/`）**：
   1. `module-directory-generator`：仅根据源 PRD 指定章节结构生成 `modules/MOD-xx-xx-<源文档模块名>/` 目录树（源文档是唯一命名依据，不乱加词、不建占位文件，先输出计划经用户确认后再创建）。
   2. `requirement-document-splitter`：根据已确认的 `modules/` 目录树，调用 `document_split_orchestrator.py`（`inspect -> plan -> split -> validate`）将源文档按原始行切片生成各模块下的 `00-module-requirement-pack.md`。
@@ -82,18 +90,20 @@
 ```text
 global/
 ├── project-context.md                                    # [本项目] 全局业务背景与测试工程上下文规范（本文档）
+├── workflow-and-collaboration.md                         # [本项目] 双仓协作与 AI 接口测试工作流指南（Skill 链、目录、工程约束、命令、进度）
 └── source-materials/                                     # 原始输入资料与全局分析底座根目录
     ├── 必读-测试点编写规范.md                              # 必读规范一：断言四大合法依据与推断隔离
     ├── 必读-需求包标记符号说明.md                            # 必读规范二：⭐ > ✅ > ~~删除线~~ 变更优先级
     ├── 必读-需求文档版本管理规则.md                           # 必读规范三：替换与历史归档规则
     ├── 项目全局上下文生成提示词.txt                         # 全局上下文初始化提示词
-    ├── current-requirement/                              # 当前生效需求目录（第 13 轮冲刺）
-    │   ├── 竞猜赛事运营系统需求PRD文档-13轮冲刺.md           # 第 13 轮 PRD 需求原文（最高权威）
-    │   ├── 赛事运营系统第十三轮冲刺-PBL研发需求.csv           # 第 13 轮研发 PBL 清单与 Story 映射
+    ├── current-requirement/                              # 当前生效需求目录（每份文档只留最新版；现存为第 15 轮 PRD，待版本核对）
+    │   ├── 竞猜赛事运营系统需求PRD文档-15轮冲刺.md           # 第 15 轮 PRD（新到版本，既有模块口径仍以第 13 轮为准，见 §1.1）
     │   └── attachments/                                  # 需求附件目录
     │       ├── 赛事服务大平台数据模型设计.md                 # 状态映射、比分下标与字段级融合规则
     │       └── 根据赛事特点确定的比赛赛果.md                 # 各运动赛果特殊判定规则
     ├── history-requirements/                             # 历史需求归档目录
+    │   ├── 竞猜赛事运营系统需求PRD文档-13轮冲刺.md           # 第 13 轮 PRD（2026-12-01 归档；MOD-06-03 / MOD-07-02 等现有模块的依据版本）
+    │   ├── 赛事运营系统第十三轮冲刺-PBL研发需求.csv           # 第 13 轮研发 PBL 清单与 Story 映射（同批归档）
     │   └── 竞猜赛事运营系统需求PRD文档-12轮冲刺.md           # 第 12 轮历史 PRD
     ├── test-plan/                                        # 历次冲刺测试方案库（高价值测试用例依据）
     │   ├── 赛事运营系统第十三轮冲刺测试方案.md                # 第 13 轮底层数据中心测试方案（STORY #619~#622、#626~#631）
@@ -112,10 +122,11 @@ global/
     │   └── 竞猜赛事运营系统-表模块接口追溯矩阵.md             # 表 ↔ 模块 ↔ 接口 ↔ 权限点四方追溯矩阵
     ├── api-docs/                                         # 微服务 OpenAPI 规范与契约
     │   └── league-core-api/                              # 8 份微服务 OpenAPI 3.0/3.1 JSON 规范
-    └── database-docs/                                    # 数据库设计文档、配置与 SQL Dump
-        ├── database.toml                                 # 测试库 MySQL 连接配置（192.168.22.218:3306/test2_newgoal）
-        ├── 北单运营系统-test2_newgoal-202610261418.sql     # 2026-10-26 最新 DDL（187 表，+34 新表 / 4 改动表）
-        ├── 北单运营系统-test2_newgoal-202609171050.sql     # 2026-09-17 基线 DDL（153 表）
+    └── database-docs/                                    # 数据库设计文档、连接配置与历史快照归档
+        ├── database.toml                                 # 测试库 MySQL 连接配置（不入仓，供 tools/db_schema/db_inspect.py 使用）
+        ├── database.toml.example                         # 连接配置模板
+        ├── 北单运营系统-test2_newgoal-202610261418.sql     # [历史归档快照] 2026-10-26 DDL（停用新增；新分析改用 db_inspect.py）
+        ├── 北单运营系统-test2_newgoal-202609171050.sql     # [历史归档快照] 2026-09-17 基线 DDL（仅兼容旧模块链接）
         ├── 第十三轮冲刺竞彩抓取数据库设计和变更.md             # 第 13 轮竞彩抓取 DDL、增量字段与存量迁移脚本
         ├── 竞彩数据采集模块设计文档-第五段是数据库设计.md       # 竞彩 7 个采集接口与 20 张表详细设计
         ├── 数据采集系统数据库设计.md                         # 早期数据采集设计
@@ -419,11 +430,11 @@ sporttery_football_match / sporttery_basketball_match (官方 match_id)
 
 ## 6. 测试环境连接与四层核验指南
 
-### 6.1 测试数据库配置
+### 6.1 测试数据库配置与实时查询入口
 
-- 连接配置文件：`global/source-materials/database-docs/database.toml`
-- MySQL 地址：`192.168.22.218:3306`
-- 数据库名：`test2_newgoal`（字符集 `utf8mb4`，排序规则 `utf8mb4_bin`）
+- **实时表结构与字典唯一权威入口**：`python -X utf8 tools/db_schema/db_inspect.py`（支持 `list [关键词]`、`show <表名...>`、`diff <表名...>`、`dict [dict_key]`，离线缓存于 `.cache/db-schema/` 不入仓）
+- **连接配置文件**：`global/source-materials/database-docs/database.toml`（不入仓，模板见 `database.toml.example`）
+- **MySQL 地址**：`192.168.22.218:3306` / 数据库名：`test2_newgoal`（字符集 `utf8mb4`，排序规则 `utf8mb4_bin`）
 
 ### 6.2 标准四层核验顺序（UI + API + DB + Audit/Log）
 

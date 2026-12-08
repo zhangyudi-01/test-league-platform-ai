@@ -22,8 +22,8 @@
 | SRC-SUB-05 | [MOD-07-02-05-备注 需求包](../MOD-07-02-05-备注/00-module-requirement-pack.md) | 子模块（5）备注原始拆分输入 |
 | SRC-SUB-06 | [MOD-07-02-06-修改详情 需求包](../MOD-07-02-06-修改详情/00-module-requirement-pack.md) | 子模块（6）修改详情原始拆分输入 |
 | SRC-GLOBAL | [项目全局上下文](../../../../global/project-context.md) | 项目定位、范围、术语与权威顺序 |
-| SRC-PRD13 | [第十三轮需求 PRD 全文](../../../../global/source-materials/current-requirement/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | 通用需求、异常原因表、赛程草稿超链、上下游联动、操作日志与系统权限 |
-| SRC-PBL13 | [第十三轮 PBL 需求列表](../../../../global/source-materials/current-requirement/赛事运营系统第十三轮冲刺-PBL研发需求.csv) | PBL-638 与 PBL-639 验收标准 |
+| SRC-PRD13 | [第十三轮需求 PRD 全文](../../../../global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | 通用需求、异常原因表、赛程草稿超链、上下游联动、操作日志与系统权限 |
+| SRC-PBL13 | [第十三轮 PBL 需求列表](../../../../global/source-materials/history-requirements/赛事运营系统第十三轮冲刺-PBL研发需求.csv) | PBL-638 与 PBL-639 验收标准 |
 | SRC-SPEC-MARK | [需求包标记符号说明](../../../../global/source-materials/必读-需求包标记符号说明.md) | ✅/⭐/删除线生效优先级规范 |
 | SRC-UPSTREAM-MON | [填写监控记录-新增异常函数](../../../../global/source-materials/automation-contracts/data-bff/match-monitoring/legacy-match-list/event-behavior/填写监控记录-新增异常函数.md) | 上游人工新增异常 `s_event.identity_data` 契约 |
 | SRC-API-BACKEND | [data-backend OpenAPI](../../../../global/source-materials/api-docs/league-api-definition/league-core-api/data-backend-openapi.json) | 后端告警、核实、确认、备注、修改详情接口契约 |

@@ -1,7 +1,7 @@
 # 竞彩备注查询接口自动化实施方案
 
 > 接口：`GET /sporttery/match-monitor/remarks`（BFF：`GET /data-backend/sporttery/match-monitor/remarks`）  
-> API-ID：`API-004`；SQL 与实施方案已审核；执行结果与未完成项见文末实施进度。  
+> API-ID：`API-004`；SQL 与实施方案已审核。测试仓 2026-11-16 落地的实现为 3 个处理函数 + 1 行入口（`query` 类型），用例表 26 行。2026-11-13 本机 Allure 历史汇总为 26 passed，不代表该提交版本已复测。第二～六节是 2026-11-03～11-04 的设计稿（`G1`～`G6` 处理族、`check_remark_*` 函数名、专用 Workbook、20/21 号用例），现状见文末「2026-12-01 对账」。
 > 本文同时保留设计依据和逐次执行记录，历史状态以记录日期为准。
 
 ## 1. 范围与依据
@@ -155,3 +155,33 @@ G1 的备注组合由各业务函数准备，不按测试标题再分派；相�
 - 2026-11-04：按用户要求整改 `处理数据`：备注场景记录不再作为 Excel 表达式参数，改由各稳定业务函数准备并复用内部查询/清理 generator；双身份函数去掉未使用的客户端参数，只有跨项目和重复查询保留用于第二次请求的客户端。参数 Sheet 保持不变，凭据列移至登录列之后。Python 编译通过，Workbook 经项目读取及 Excel 只读打开，26 条用例收集成功；排序和双身份代表场景各连续两次通过，全模块串行 `24 passed, 2 skipped`。测试库 `dev_newgoal`，运行后核查候选比赛 ID、定位编号及对应备注范围无残留。20、21 点仍因未取得不存在比赛 ID 的运行期独占隔离而跳过，不计通过。
 - 2026-11-04：按用户确认不考虑凭据脱敏，修复普通测试入口为 `data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))`，保留 Workbook 凭据供框架内置登录读取；移除 `login_for_case`、登录 monkey patch、临时替换 `success_response` 和入口手动关闭 generator。原始错误响应场景及第二身份请求直接调用已有 `DataBff.login`，不再通过自定义认证 helper。Python 编译通过，26 条用例收集成功；普通授权账号和双账号切换代表场景各连续两次通过；完整串行执行 `24 passed, 2 skipped`。测试库 `dev_newgoal`，执行后候选比赛 ID、定位编号及备注范围均无残留；跳过项仍为 20、21 点的不存在比赛 ID 隔离场景，不计通过。
 - 2026-11-04：按用户指出移除 `check_remark_identity` 中对第二账号 `toto_account` 绑定状态的数据库预检；账号登录与绑定流程交由 `DataBff.test()` / `DataBff.login()`，测试代码不做账号密码配置一致性校验。当前脚本只有一个直接使用 `@pytest.mark.parametrize(..., api_test_data(...))` 的 pytest 入口，不再有 `get_test_cases`。Python 编译通过，pytest 收集 26 条；双账号场景连续两次通过，完整模块串行 `24 passed, 2 skipped`。跳过仍为测试点 20/21 缺少运行期独占 ID 隔离；测试库为 `dev_newgoal`，执行后基础比赛主键、定位值和关联备注均无残留。
+
+### 2026-12-01 对账：测试仓现状与本方案的差异
+
+本节由 2026-12-01 对测试仓 `develop`（HEAD `cc35465`）只读核对得出，不新增执行结果；上方记录保持原样。
+
+**测试仓已落地**（提交 `1cd2037` 2026-11-16）：
+
+- 脚本 `testsuites/data-bff/sporttery_match_monitoring/test_get_sporttery_match_remarks.py`（74 行）：`assert_remark_get` / `assert_remark_repeat` / `assert_remark_read_only` 3 个处理函数 + 1 行 `test_` 入口，`query` 类型，逻辑行 61，AST 审计通过（2026-12-01 以不连库方式复跑）。
+- 用例表 `data/data-bff/接口测试用例_查询竞彩比赛备注.xlsx`：26 行，参数 Sheet 为 `sportId|int`、`matchId`；主表含 `用户名` / `密码` 列（两套测试账号，口令不入文档），`是否登录` 为「是」24 行、「否」2 行。
+- 数据全部来自模块共享基线（备注行 `remark_id 90004401～90004413` 等）。第 4.1 节的 `竞彩备注查询基础数据.xlsx`、`sporttery_remark_base_data` fixture、`G1`～`G6` 处理族、`check_remark_*` 函数、`SPORTTERY_REMARK_SECOND_*` / `SPORTTERY_REMARK_ISOLATED_IDS` 环境变量均**未采用**。
+
+**实现要点**：
+
+- `matchId` 为非数字字符串时按 `match_no` 查对应项目的竞彩比赛表并替换为整数 ID。
+- 预期 SQL：`remark_id AS remarkId, sport_id AS sportId, match_id AS matchId, create_account AS account, remark, create_account = %s AS isCurrentUser, create_time AS createTime, update_time AS updateTime`，`WHERE sport_id = %s AND match_id = %s AND remark_type = 1`，`ORDER BY create_account != %s ASC, update_time ASC, remark_id ASC`（当前用户置顶，其余按更新时间、ID 升序）。当前账号取 `case_dict['用户名']`。
+- 双账号场景拆为两行用例（`API004-004A` / `004B`，各用一套账号），不再在脚本内切换身份。
+
+**测试点变化**：
+
+| 测试点 | 本方案 | 现状 |
+| --- | --- | --- |
+| 4 双身份 | `blocked`（缺第二账号安全配置） | 拆为 004A/004B 两行，各自登录查询 |
+| 10 跨项目同 ID | 一行内发两次请求 | 拆为 010A/010B 两行 |
+| 19 非正 ID | 一行两用例（0、负数） | 拆为 019A/019B 两行 |
+| 20、21 比赛不存在 / 孤儿备注 | `blocked`（未取得隔离 ID） | 当前用例表无 020/021 行 |
+| 22、23 未登录 | 进入 operation 时检查 `code=2` | 预期为网关拦截 `code=1002`（完整 message） |
+
+**执行证据**（已落盘记录，非本次新跑）：2026-11-13 本机 Allure：26 passed。
+
+**仍待处理**：20、21（比赛不存在返回 `code=2`、孤儿备注不返回）未纳入用例；22/23 现验证的是网关拦截而非业务未登录分支。

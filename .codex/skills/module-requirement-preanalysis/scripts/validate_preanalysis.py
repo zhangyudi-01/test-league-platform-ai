@@ -1104,6 +1104,20 @@ def validate_rsu_source_shape(
         )
 
 
+def has_unresolved_dc_wording(card_text: str) -> bool:
+    """Return True if a ready DC card still contains unresolved data-contract wording.
+
+    Ignores the resource index section (``## 引用入口``), inline code spans,
+    quoted literals, and domain error/status labels such as ``未知状态`` or
+    ``未知状态码`` so code/domain literals do not trigger false positives.
+    """
+    body = re.sub(r"(?ms)^##\s+引用入口\s*$\n.*?(?=^##\s+|\Z)", "", card_text)
+    body = re.sub(r"`[^`\n]+`", "", body)
+    body = re.sub(r"“[^”\n]+”|\"[^\"\n]+\"|'[^'\n]+'", "", body)
+    body = re.sub(r"未知(?:状态码|状态|码|\s*ID)", "", body)
+    return re.search(r"待确认|未知|未提供", body) is not None
+
+
 def extract_section(text: str, heading: str) -> str:
     pattern = re.compile(rf"(?ms)^##\s+{re.escape(heading)}\s*$\n(.*?)(?=^##\s+|\Z)")
     match = pattern.search(text)
@@ -1589,7 +1603,7 @@ def validate_data_closures(
         if status == "ready":
             if re.fullmatch(r"-\s*无[。；;]?", gap_text.strip()) is None:
                 issues.append(Issue("ERROR", f"{dc_id} ready status requires 当前缺口 to be exactly '- 无'", card_path))
-            if re.search(r"待确认|未知|未提供", card_text):
+            if has_unresolved_dc_wording(card_text):
                 issues.append(Issue("ERROR", f"{dc_id} ready card still contains unresolved data-contract wording", card_path))
         elif len(re.sub(r"\s+", "", gap_text)) < 8 or re.fullmatch(r"-\s*无[。；;]?", gap_text.strip()):
             issues.append(Issue("ERROR", f"{dc_id} {status} status requires a concrete current gap", card_path))

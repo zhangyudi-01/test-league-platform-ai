@@ -77,46 +77,27 @@ Word 不是纯文本文件，不能按原始字节“一字不改”切分。对
 config/split-config.template.json
 ```
 
-生成项目本地配置，例如：
+生成本项目的拆分配置，放在与模板同级的 `config/` 目录：
 
 ```text
-02-requirement-split/requirement-split-work/split-config.local.json
+config/split-config.local.json
 ```
 
-推荐配置格式：
+**路径一律写相对路径**（相对配置文件所在目录），换机器、换盘符不用改；不要写 `D:\...` 绝对路径。`config/` 的上四级即 `test-league-platform-ai` 根目录，本项目推荐配置：
 
 ```json
 {
   "schema_version": 2,
-  "source": "D:\\project\\需求文档.docx",
+  "source": "../../../../global/source-materials/current-requirement/<当前轮次PRD>.md",
   "source_format": "auto",
-  "modules_root": "D:\\project\\02-requirement-split\\modules",
-  "attachments_root": "",
+  "modules_root": "../../../../modules",
+  "attachments_root": "../../../../global/source-materials/current-requirement/attachments",
   "scope_headings": ["产品详细功能说明"],
-  "stop_headings": ["非功能性需求", "附录", "术语说明"],
-  "run_dir": "D:\\project\\02-requirement-split\\requirement-split-work\\runs\\run-001",
+  "stop_headings": ["非功能性需求"],
+  "run_dir": "../runs/<本次运行目录>",
   "output_name": "00-module-requirement-pack.md",
-  "write_scope": "direct",
+  "write_scope": "leaf",
   "module_dir_pattern": "^(?P<prefix>[A-Za-z]+)-(?P<id>\\d+(?:-\\d+)*)-(?P<title>.+)$",
-  "docx": {
-    "heading_style_map": {
-      "dingding-heading1": 1,
-      "dingding-heading2": 2,
-      "dingding-heading3": 3,
-      "dingding-heading4": 4,
-      "Heading1": 1,
-      "Heading2": 2,
-      "Heading3": 3,
-      "Heading4": 4,
-      "标题 1": 1,
-      "标题 2": 2,
-      "标题 3": 3,
-      "标题 4": 4
-    },
-    "ignore_toc": true,
-    "asset_dir_name": "assets",
-    "table_format": "markdown"
-  },
   "agent": "none",
   "agent_scope": "problems",
   "agent_task": "review",
@@ -124,6 +105,8 @@ config/split-config.template.json
   "codex_command": ""
 }
 ```
+
+`docx` 源文档的 `heading_style_map` 等选项按 `config/split-config.template.json` 的 `docx` 段补充。
 
 旧字段仍兼容：
 
@@ -188,16 +171,12 @@ word/media/*
 
 ## 执行流程
 
+以下命令均从 `test-league-platform-ai` 根目录运行；`<SkillDir>` 取 `.codex/skills/requirement-document-splitter`，`<config.json>` 取 `config/split-config.json`（或你新建的 `config/split-config.local.json`）。
+
 ### 步骤 1：inspect
 
 ```powershell
-py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" inspect --config "<config.json>"
-```
-
-如果 `CLAUDE_SKILL_DIR` 不可用，从项目根目录运行：
-
-```powershell
-py -3 ".Codex\skills\requirement-document-splitter\scripts\document_split_orchestrator.py" inspect --config "<config.json>"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" inspect --config "<config.json>"
 ```
 
 检查：
@@ -212,7 +191,7 @@ py -3 ".Codex\skills\requirement-document-splitter\scripts\document_split_orches
 ### 步骤 2：plan
 
 ```powershell
-py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" plan --config "<config.json>"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" plan --config "<config.json>"
 ```
 
 输出：
@@ -222,16 +201,16 @@ py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" plan --config
 
 ### 步骤 3：可选模型复核
 
-每个模块都调用 Codex 复核：
+每个模块都调用 Claude 复核：
 
 ```powershell
-py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" plan --config "<config.json>" --agent Codex --agent-scope all --agent-task review --Codex-command "Codex -p"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" plan --config "<config.json>" --agent claude --agent-scope all --agent-task review --claude-command "claude -p"
 ```
 
-Codex + Codex 双复核：
+Claude + Codex 双复核：
 
 ```powershell
-py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" plan --config "<config.json>" --agent both --agent-scope all --agent-task review --Codex-command "Codex -p" --codex-command "codex exec"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" plan --config "<config.json>" --agent both --agent-scope all --agent-task review --claude-command "claude -p" --codex-command "codex exec"
 ```
 
 模型输出只允许是行号范围判断。最终正文仍由脚本复制。
@@ -239,19 +218,19 @@ py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" plan --config
 ### 步骤 4：split
 
 ```powershell
-py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" split --config "<config.json>"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" split --config "<config.json>"
 ```
 
 如需覆盖已有生成文件，才加：
 
-```powershell
+```text
 --overwrite
 ```
 
 ### 步骤 5：validate
 
 ```powershell
-py -3 "${CLAUDE_SKILL_DIR}\scripts\document_split_orchestrator.py" validate --manifest "<run_dir>\split-manifest.json"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" validate --manifest "<run_dir>/split-manifest.json"
 ```
 
 校验通过后，才能告诉用户拆分完成。
@@ -291,8 +270,9 @@ agent-decisions/   # 仅启用 agent 时可能生成
 通常不建议提交：
 
 - `runs/` 过程目录。
-- 本地绝对路径配置文件。
 - agent stdout/stderr 决策日志。
+
+`config/split-config.json` 只含相对路径，可以提交；含个人绝对路径的 `config/*.local.json` 不要提交。
 
 如需保留审计记录，可把关键 manifest/report 复制到正式 review 目录。
 

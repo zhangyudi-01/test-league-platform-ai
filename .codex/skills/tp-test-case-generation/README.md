@@ -26,8 +26,9 @@
 ## 3. 自动 Runner
 
 ```powershell
-$SkillDir = "D:\pythonProject\test-supervisor-pc\.codex\skills\tp-test-case-generation"
-$ModuleDir = "D:\path\to\module"
+# 从 test-league-platform-ai 根目录运行；按 Skill 自身位置取目录，换机器无需修改
+$SkillDir = ".codex/skills/tp-test-case-generation"
+$ModuleDir = "modules/<模块目录>"
 
 python -X utf8 -B "$SkillDir/scripts/run_generation.py" "$ModuleDir"
 ```

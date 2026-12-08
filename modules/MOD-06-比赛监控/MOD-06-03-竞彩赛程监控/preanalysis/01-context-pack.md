@@ -12,8 +12,8 @@
 | SRC-UPSTREAM-LIST | [比赛列表上游需求包](../MOD-06-03-01-比赛列表/00-module-requirement-pack.md) | 比赛列表原始拆分输入 |
 | SRC-UPSTREAM-REMARK | [备注上游需求包](../MOD-06-03-02-备注/00-module-requirement-pack.md) | 备注原始拆分输入 |
 | SRC-GLOBAL | [项目全局上下文](../../../../global/project-context.md) | 第十三轮主题、工程规范、权威优先级 |
-| SRC-PRD13 | [第十三轮 PRD](../../../../global/source-materials/current-requirement/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | PBL-634 原始需求全文定位 |
-| SRC-PBL13 | [第十三轮 PBL CSV](../../../../global/source-materials/current-requirement/赛事运营系统第十三轮冲刺-PBL研发需求.csv) | 模块任务归属和迭代范围 |
+| SRC-PRD13 | [第十三轮 PRD](../../../../global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | PBL-634 原始需求全文定位 |
+| SRC-PBL13 | [第十三轮 PBL CSV](../../../../global/source-materials/history-requirements/赛事运营系统第十三轮冲刺-PBL研发需求.csv) | 模块任务归属和迭代范围 |
 | SRC-API-BACKEND | [data-backend OpenAPI](../../../../global/source-materials/api-docs/league-api-definition/league-core-api/data-backend-openapi.json) | 五个当前接口的路径、参数和响应 schema |
 | SRC-DB13 | [第十三轮竞彩数据库设计](../../../../global/source-materials/database-docs/第十三轮冲刺竞彩抓取数据库设计和变更.md) | 竞彩表、事件、备注和审计设计 |
 | SRC-DB-SCHEMA | [最新数据库 DDL](../../../../global/source-materials/database-docs/北单运营系统-test2_newgoal-202610261418.sql) | 当前表字段、主键、索引和约束 |

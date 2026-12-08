@@ -1,8 +1,8 @@
 # API-002 竞彩比赛进程信息自动化实施方案
 
 > operation：`GET /sporttery/match-monitor/live`；BFF：`/data-backend/sporttery/match-monitor/live`  
-> 当前状态（2026-11-05）：已按用户要求完成动态预期及方向处理层精简重构，复用共享 fixture、`create_bd_batch_matchup` 和测试封装默认账号，不使用 `init_db`。dev 完整串行回归为 33 passed、14 failed，失败的响应与已确认预期不符；详见第七节最新记录。错误响应仍受框架默认 HTTP 200 限制。
-> 历史说明：下方 2.1、2.2 中的旧实现、草案和逐组映射，以及 4.2 的旧映射，保留为设计和审核过程记录；其未实施或待审核措辞不代表当前状态。实际函数和工作簿映射以第七节最新记录及代码为准。
+> 当前状态（2026-12-01 对账）：本方案描述的 45 函数结构、专用 Workbook、`create_bd_batch_matchup` 赛程 fixture 已被测试仓 2026-11-07 的实现取代——脚本为 3 个处理函数 + 1 行入口（`query` 类型），全部数据来自模块共享基线 `data/init/竞彩赛程监控基础数据.xlsx`，用例表 49 行。2026-11-13 本机 Allure 历史汇总为 48 passed / 1 skipped，不代表当前用例表已复测。详见第七节末尾「2026-12-01 对账」。下方 2026-11-05 及以前的记录为历史过程。
+> 历史说明：下方第一节至第六节（含 2.1、2.2 草案与逐组映射、4.1、4.2、4.3）均为 2026-11-02～11-05 的设计与过程记录，其函数名、Workbook、fixture、映射与「待审核/未实施」措辞不代表当前状态。当前实现以测试仓代码和第七节「2026-12-01 对账」为准。
 
 ## 一、依据与边界
 
@@ -339,3 +339,37 @@
 - 如果改成单事务，必须先解决 `DB._check_connection` 当前可能静默重连而令后续写入脱离原事务的问题，核对所有写入表及触发器的事务能力；提交应答丢失仍为结果未知，不得误判为已回滚。不能仅外包一层 `START TRANSACTION`，因为 `create_matches` 和正式赛程内部各自提交。
 - 先用模拟连接做纯本地正常路径及每个阶段异常注入，包括提交前、提交后交付前、COMMIT 应答丢失和清理失败；验证原调用方默认路径、错误传播、无扩大删除。仅在 dev 数据链与独占范围确认后，才做真实受控写入及两次重跑/残留验证。具体 API/参数形态和归属证明未确定，须先审查后实施；本条不是已批准的代码补丁。
 
+
+### 2026-12-01 对账：测试仓现状与本方案的差异
+
+本节由 2026-12-01 对测试仓 `develop`（HEAD `cc35465`）只读核对得出，不新增执行结果；上方各节记录保持原样。
+
+**测试仓已落地**（提交 `75c637e` 2026-11-07；用例表由 `1cd2037` 2026-11-16 重写）：
+
+- 脚本 `testsuites/data-bff/sporttery_match_monitoring/test_get_sporttery_match_live.py`（152 行）：`assert_live_get` / `assert_live_repeat` / `assert_live_read_only` 3 个处理函数 + 1 行 `test_` 入口，`query` 类型，逻辑行 117。
+- 用例表 `data/data-bff/接口测试用例_竞彩比赛进程信息.xlsx`：49 行，参数 Sheet 为 `sportId|int`、`sportteryMatchId`、`matchId|int`；`跳过` 列标记 `[API002-030] 贝泰事件球队空值`。
+- 数据全部来自模块共享基线 `data/init/竞彩赛程监控基础数据.xlsx`（18 表）和 `package` 级 fixture `sporttery_monitoring_base_data`。本方案第三节规划的 `竞彩比赛进程信息基础数据.xlsx`、`sporttery_live_base_data` / `sporttery_live_matches` fixture、`create_bd_batch_matchup` 调用、`r_sporttery_team_data` 球队关系造数、审核/确认状态准备均**未采用**；脚本没有任何写库造数，纯查询。
+
+**实现要点**：
+
+- `sportteryMatchId` 既可直接传官方比赛 ID，也可传 `match_no`（如 `LIVE002_01`）；为字符串且非数字时按 `match_no` 查 `sporttery_football_match` 取 `match_id`、`s_match_id`、`if_change` 并替换为整数 ID。
+- 纳米：`s_match.nami_match_id` 关联 `nami_football_match_live` 读原始 `incidents` JSON，按原数组顺序映射为 `time / type / second / position / playerName / homeScore / awayScore / inPlayerName / outPlayerName`；`if_change=1` 时 `position` 取 `3 - position`、主客比分互换。无来源行时 `liveIncidents=null`。
+- 贝泰：`s_match.beitai_match_id` 关联 `beitai_football_match` 与 `beitai_football_event`，仅取九类允许事件，`ORDER BY order_id, event_id`；主客比分与 `position` 用 `CASE WHEN %s = 1 …` 按 `if_change` 对齐到竞彩队序。无来源 ID 时 `beitaiLiveIncidents=null`。
+- 预期由脚本在请求前写入 `case_dict['预期']['data']`，框架全量 JSON 比对；错误用例只在 Excel 写 `code` 与完整 `message`。
+
+**测试点与预期口径变化**：
+
+| 项 | 本方案（11-04～11-05） | 现状 |
+| --- | --- | --- |
+| 测试点数 | 1～47 | 49 行：编号 `API002-001`～`API002-049`；新增 048 贝泰同场多换人、049 纳米同场多换人 |
+| 空集合口径 | 无来源 ID / 无行 / SQL NULL / 无事件均预期 `[]`（模块 Q-003） | 纳米无来源行预期 `null`，有行但 incidents 为 SQL NULL 或 `[]` 时预期 `[]`；贝泰无来源 ID 预期 `null`，有来源 ID 但无匹配事件（测试点 18）仍预期 `[]`。仅预期 `null` 的分支与原口径不一致 |
+| 30 贝泰事件球队空值 | 预期事件仍返回、`team=null` | 实测返回 `code=31`；用例表标记跳过 |
+| 错误响应 | 只断 `code=2` | Excel 写 `code=2` 加完整 `message`（如「比赛进程查询参数错误」「竞彩比赛不存在」「竞彩比赛尚未关联标准比赛」），由框架比对 |
+
+**执行证据**（已落盘记录，非本次新跑）：2026-11-13 本机 Allure 历史汇总为 48 passed / 1 skipped（`[API002-030] 贝泰事件球队空值`）。该汇总不证明 11-16 提交版本已通过，也不能用来归因早期失败点的变化或认定接口已按原口径修复。
+
+**仍待处理**：
+
+1. **口径冲突**：模块 Q-003 与接口分析第 5 节要求返回 `[]`；脚本在无纳米来源行、无贝泰来源 ID 时预期 `null`。这些分支不能计作 `[]` 覆盖；测试点 18 是有贝泰来源 ID 但无事件，仍按 `[]` 断言。
+2. 30 仍为已知差异（`team=NULL` 时返回 `code=31`），现为跳过，未覆盖。
+3. 第七节 4.3 写「45 个函数」及第三、四、五节的 fixture/Workbook 设计均已被取代，保留仅作过程记录。

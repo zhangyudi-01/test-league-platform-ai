@@ -14,7 +14,7 @@
 
 | Q-ID | 关联来源 | 状态 | 确认结论 | 回填位置 |
 |---|---|---|---|---|
-| Q-001 | 比赛列表业务规则 2.8；历史比赛监控列表和贝泰 live DTO；当前列表响应 | answered | 用户确认竞彩列表接口应像历史比赛监控列表一样，在列表项返回 `beitaiFootballMatchLiveDTO`，包含 `matchId`、`status`、`matchStatus`、`matchClock`、`stoppageClock`，不是改由前端调用进程接口获取列表状态。用户提供的示例中 `status=closed`、`matchStatus=ended`，两个时钟字段为 `""`。用户后续反馈开发已修改完成；新版 OpenAPI 已包含对象，本地源码版本及运行结果仍待核验。 | 接口分析第 4～8 节；[ADC-001](./data-closures/ADC-001-列表贝泰直播数据路径.md)；接口总览 IAF-010。 |
+| Q-001 | 比赛列表业务规则 2.8；历史比赛监控列表和贝泰 live DTO；当前列表响应 | answered | 用户确认竞彩列表接口应像历史比赛监控列表一样，在列表项返回 `beitaiFootballMatchLiveDTO`，包含 `matchId`、`status`、`matchStatus`、`matchClock`、`stoppageClock`，不是改由前端调用进程接口获取列表状态。用户提供的示例中 `status=closed`、`matchStatus=ended`，两个时钟字段为 `""`。用户后续反馈开发已修改完成；新版 OpenAPI 已包含对象，本地源码版本及运行结果仍待核验。 | 接口分析第 4～8 节；[ADC-001](./data-closures/ADC-001-列表贝泰直播数据路径.md)；[历史复用回顾](../../reference-analysis/match-monitoring-reuse-review.md)中“API-001 已确认的直播对象”。 |
 | Q-002 | 测试方案原问题 1；用户最新确认 | answered | 删除 `periods`；篮球 `half=null`。已开奖只使用竞彩比分，不用标准比分补齐；未开奖使用标准比分并按 `if_change` 调整。有有效比分时按开奖状态返回 `SPORTTERY` 或 `S_MATCH`；选定来源无任何有效比分时 `score=null`。 | 接口分析第 4、5、7 节；测试方案。 |
 | Q-003 | 测试方案原问题 5；用户本轮回答 | answered | 竞彩赛程关联到被替换的标准比赛时追随新比赛 ID，不应直接视为未匹配；替换链长度、断链和跨运动项目异常未确认。 | 接口分析第 4 节；DC-001、ADC-001；测试方案。 |
 | Q-004 | 测试方案原问题 6；用户本轮回答 | deferred | 赛事简称为 null 的场景暂不考虑；不推定全称回退规则。 | 测试方案范围。 |

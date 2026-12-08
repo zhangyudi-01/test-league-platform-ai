@@ -28,7 +28,7 @@ description: 对已拆到模块级的需求执行测试点生成前分析：在�
 开始前执行以下动作：
 
 1. 递归枚举目标模块目录，读取所有默认产物、需求包和 Context Card。
-2. 读取项目全局上下文、需求全文、模块来源区间、资料注册表及模块实际引用的附件。
+2. 读取项目全局上下文、需求全文、模块来源区间、资料注册表及模块实际引用的附件；涉及已建数据库表结构或字典时，直接调用 `python tools/db_schema/db_inspect.py show <tables...>` / `dict [key]` 读取实时结构与字典（表尚未建库时回退数据库设计文档），不依赖手工导出带时间戳 `.sql` 快照。
 3. 读取用户在探索前或探索中提供的业务说明；这些说明是形成模块逻辑的重要输入，不能只留在聊天记录。
 4. 尊重用户明确排除的文件。排除文件不参与推导、不维护、不写入默认流程。
 5. 读取 [产物职责](./references/artifact-map.md)、[执行工作流](./references/workflow.md)、[固定输出契约](./references/output-contract.md)、[RSU 语义拆分协议](./references/rsu-semantic-partitioning.md) 和 [数据闭包契约](./references/data-closure-contract.md)。
@@ -39,6 +39,8 @@ description: 对已拆到模块级的需求执行测试点生成前分析：在�
 
 - 通读需求全文，截断须补读；搜索、模块切片和旧摘要不能替代全文。按 [工作流](./references/workflow.md) 在 Context Pack 简记实际读取范围与缺口。
 - 提问前先核对适用的全文通用规则；已有答案的自行回填并注明来源，剩余缺口才向用户确认，不套用邻模块专属规则。
+- **提问准入与反噪音门禁**：仅对改变业务口径、影响测试点断言或缺失必要权威依据的真缺口/真冲突建立 `pending` `Q-ID`。五类情形禁止提为待确认问题或阻塞 RSU/DC（详见 [工作流](./references/workflow.md)）：① 违反写入契约、仅靠人工灌脏库数据才触发的假想异常（代码缺少二次防御过滤仅记为实现观察）；② DDL、实体、代码与 PRD 均已证伪不存在的机制，禁止追问“万一存在呢”；③ 全平台通用非功能兜底条款（如“非复杂功能页面响应不超过 2s”）在模块未特化时，不得设为 `pending` 阻塞 RSU；④ 纯测试环境/执行准备事项（部署版本、时钟、边界样本、权限绑定、清理授权、前端未检出时的常规实测），一律写入 `## 执行准备项`；⑤ 不影响核心验收判断的微交互臆测或极端非法字典码兜底文案，禁止硬凑“只顺延核对”堆砌 `deferred` `Q-ID`。
+- **既有 `Q-ID` 收敛原则**：经核查已消疑或属上述噪音的既有 `Q-ID`，直接迁入 `已确认问题与结论`（`answered` 标明「资料核对」，或 `out-of-scope` 标明排除与转出归宿），保留编号追溯；首次建稿且尚未被下游引用的噪音项直接删除不建号。
 
 ## 固定产物
 
@@ -79,10 +81,10 @@ description: 对已拆到模块级的需求执行测试点生成前分析：在�
 python <skill-dir>/scripts/scaffold_preanalysis.py <module-root> --module-name "<模块名>" --global-context <project-context.md> --requirement-source <模块需求原文文件>
 ```
 
-数据库相关的新模块在上述命令后追加：
+数据库相关的新模块在上述命令后追加（已建表推荐直接登记实时查询入口 `SRC-DB-LIVE`，无需导出全库 `.sql` 快照；纯左移未建表阶段再指向数据库设计文件）：
 
 ```bash
---with-data-closures --data-source <schema/SQL/代码/数据库设计文件> --data-source-id SRC-DB-SCHEMA
+--with-data-closures --data-source tools/db_schema/db_inspect.py --data-source-id SRC-DB-LIVE
 ```
 
 该参数只创建 `DC-INDEX` 和首张闭包卡骨架，不推测表、字段或外键。无数据库依赖的模块不要使用此参数。
@@ -161,7 +163,7 @@ python <skill-dir>/scripts/scaffold_preanalysis.py <module-root> --module-name "
 - `ready` 表示足以支撑测试点和可执行用例设计；`test-point-ready` 表示测试点语义已闭合、用例 SQL/造数仍缺输入；`blocked` 表示缺口会改变测试点语义。
 - `blocked` 闭包关联的 RSU 必须是 `pending-context` 或 `pending`，并关联至少一个待确认 `Q-ID`。
 - 连接必须写完整 Join Predicate 和附加过滤，包含来源类型、运动类型、删除状态、租户/中心、时间、状态等实际影响结果的条件；不得依据表名猜测。
-- 具体环境 SQL 和样本参数在用例阶段实例化，但表角色、连接、过滤、数据状态、预期推导、准备和清理结构应在闭包卡中闭合。
+- 具体环境 SQL 和样本参数在用例阶段实例化，但表角色、连接、过滤、数据状态、预期推导、准备和清理结构应在闭包卡中闭合。对已建库表结构，优先运行 `python tools/db_schema/db_inspect.py show <tables...>` 获取实时字段、索引与排序规则并在 DC 卡注明实库核验日期（`SRC-DB-LIVE`）；仅当表尚未建库（需求左移阶段）时依据数据库设计文档。
 - FC/DC 卡必须自包含测试点阶段所需的业务语义；引用的 schema、SQL、API、代码或人工确认是卡片结论的证据链，不是逐 RSU 的递归全文依赖。若卡片无法在不重新阅读某来源正文的情况下支持测试点，应将聚焦来源资源显式绑定到相应 RSU，或先补全卡片再交付下游。
 
 ### 索引与排版

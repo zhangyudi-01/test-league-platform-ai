@@ -9,7 +9,7 @@ description: 为单个 API operation 编写含四列表格测试点的接口测�
 
 本 Skill 有两种模式，按用户请求选择，不要混为一次输出：
 
-1. **接口测试方案**：针对一个指定 operation 形成测试方案，完整测试点直接写入方案的测试内容表格。测试点是接口测试方案的一部分，不另建测试点 Skill 或重复测试点文件。
+1. **接口测试方案（工程级规格真值）**：针对一个指定 operation 形成供下游 `api-test-automation-design` 直接消费的工程级测试方案，完整前置数据条件、精确参数边界、响应与副作用 Oracle 及 `RSU/DC/FC` 追溯直接写入方案的四列表格。测试点是工程测试方案的一部分，不另建重复的工程测试点文件；如需汇总本模块单/多个接口产出面向评审人员、对标《测试方案模板.md》的精炼交付版《接口测试方案-<模块名>.md》，请在本阶段定稿后调用独立的轻量投影 Skill `module-test-plan-delivery`，**切勿在单接口阶段削弱本方案的工程精度或并行输出双份文档**。
 2. **功能残余收敛（已独立为专用双 Skill）**：当整个模块完成接口测试设计或自动化实施、需要系统性输出模块级《功能残余深度分析报告》《模块功能补充测试点》及标准 10 列功能测试用例 Excel 时，优先调用专用 Skill `functional-residual-test-point` 与 `functional-residual-test-case`。本 Skill 仅在单接口测试方案的“需求覆盖与职责边界”章节中划分当前接口与前端/功能测试的职责边界。
 
 用户指定 API、测试点或单接口测试方案时使用模式 1。用户要求“接口测完后剩余功能点”且提供接口执行状态/证据时使用模式 2。只看到脚本存在、测试方案已写或 pytest 收集成功，不足以进入已覆盖结论。若模式或 operation 不明确且会改变范围，先确认，不擅自覆盖整个模块。
@@ -55,15 +55,24 @@ description: 为单个 API operation 编写含四列表格测试点的接口测�
 
 - 对需求行为逐项建立覆盖去向：接口表格、功能侧/分层检查，或有来源依据的排除项。不能遗漏需求中 API 可观察的行为。
 - **网关级鉴权与权限拦截收敛（`code=1002` / `1005`）**：常规业务接口（非 `account/role/permission` 或 `openapi/auth`、`openapi/permission` 专项模块）**默认不编写**通用未登录（`1002`）和网关级角色权限拦截（`1005`）测试点，在“需求覆盖与职责边界”或排除说明中注明归属统一鉴权/权限专项测试（后端拦截）与前端功能测试（按钮/菜单显隐）。仅当接口自身业务代码包含特殊数据级权限/归属校验（如按 `rdc_id` 或操作人隔离）或用户明确要求时，才纳入单接口测试点。
-- 每条测试点包含足以执行的关键前置、请求/操作和可判定结果。避免“正常返回”“符合预期”等空泛判据；复杂字段、状态、顺序、数量或副作用写清楚。
+- **二次请求 / 只读连查样板收敛**：
+  - **常规无状态纯 `SELECT` GET 查询接口**：**默认不编写**“连续两次相同参数调用 GET → 两次响应一致且数据库零写入”样板测试点（每条用例独立 DB SQL Oracle 比对与双轮串行回归已覆盖一致性与零副作用）；仅当 GET 接口存在**缓存失效/无缓存实时读回**（两次查询间隙改库验证实时生效）、**懒初始化写库**或**有状态游标/令牌**等真实状态变化场景时，才编写二次 GET 测试点。
+  - **常规同步单库事务写接口**：重复提交 / 唯一键冲突**默认通过前置数据库已有状态**（单次提交）验证，不机械额外补写“先成功写一次再立刻二次提交相同请求”的连发测试点（真实并发双击另归并发专项）；仅当写接口存在**缓存更新/失效**（如写 DB 后需同步清 Redis 防二次提交漏检）或**异步队列 / 状态机流转**（二次请求语义完全依赖接口自身产出的运行时状态、无法靠静态预置模拟）时，才编写二次提交测试点。
+- **非契约未知参数与冗余类型错配收敛**：
+  - **GET 附加未知参数（如 `unknownParam=123`）**：Spring MVC `@RequestParam` 天然忽略未声明的 query 参数，除非 PRD 或 OpenAPI 明确规定拒绝未知参数或有特殊透传语义，**默认不编写**附带 `unknownParam` 的测试点（响应字段契约、精度与时间来源等有效断言正常保留）。
+  - **POST/PUT 伪造 DTO 不存在的服务端字段（如 `sourceType`/`createAccount`/`version`）**：当 `@RequestBody` 为独立请求 DTO（非 JPA Entity 直接绑定）且不含这些属性时，Jackson 全局配置直接丢弃未知键，且正常写入用例已验证服务端字段入库值，**默认不编写**“伪造 DTO 不存在字段”测试点（仅当后端直接将 Entity 作为 `@RequestBody` 或 DTO 真的暴露了可写敏感字段时才编写防篡改测试点）。
+  - **POST/PUT JSON `|int` 字段反序列化 `code=400` 覆盖收敛**：若同一请求 DTO 的各字段已可通过 Excel 直写的整型溢出值（如 `2147483648`、`9223372036854775808`）或 `|json` 字段非法结构/元素覆盖 Jackson `code=400` 绑定错误路径，不机械要求对每个 `|int` 字段额外补写 `'abc'` 字母串（避免下游为了冗余 `400` 单独引入 `set_param`）。
+- **时区截点相对偏移优先于篡改系统时钟**：涉及时区截点（如 `Asia/Shanghai` UTC+8 vs UTC 切分过去/未来窗口）时，优先构造“围绕运行当下上海时刻落入 8 小时时差窗（如 `now_shanghai - 180m..-30m` 与 `+30m..+180m`）”的可自动化测试点（由下游单参动态造数 generator 稳定覆盖），避免无必要地写成“必须将服务器系统时钟固定为某日期”而导致共享环境被迫暂缓自动化。
+- 每条测试点包含足以执行的关键前置、请求/操作和可判定结果。避免“正常返回”“符合预期”等空泛判据；复杂字段、状态、顺序、数量或副作用写清楚。若正文使用加粗小标题，中文冒号必须放在 `**...**` 外部（写作 `**子维度**：内容`，严禁 `**子维度：**内容`）。
 - 数据库相关测试点在 `备注` 中标注接口分析引用的 `DC-*` 或 `ADC-*`；不依赖数据库时不加闭包引用。该引用用于让自动化设计阶段沿用闭包，不增加测试内容表格列。
 - 一个测试点聚焦一个主要风险；预期或错误结果不同就拆行。按业务风险组织测试项，不机械按“正向/边界/异常”扩行，也不把多个独立结果塞进一行。
 - 只对需求、接口契约或用户确认支持的语义写确定预期。字段缺失、`null`、空数组、默认值、错误状态、边界、跨字段、排序/分页、状态变化和数据库副作用按接口实际适用情况检查。
 - **集合谓词与状态分区展开**：当业务规则按状态阶段、类型集合或条件谓词（如“进行中/已终结/有效/可操作”）分支处理时，必须核查枚举定义或数据字典，覆盖该谓词包含的全部有效子状态，以及非目标分区的各阶段代表值与 `null`/缺失态，不得仅抽样单个枚举值代替整个状态族。
 - **多源分流与对偶分支对称覆盖**：当接口按参数、业务类型或方向路由到不同物理表、不同数据源或对偶处理分支（如不同业务类型分表查询、正反方向/主从角色对调）时，字段映射、缺省回退、关联缺失、跨类型错配和方向转换必须在各分流分支上对称覆盖，不得只测单一路径而默认其他分支同理。
 - **合成字段真值表、空串边界与归并反序构造**：由多字段拼接、计算或优先级回退生成的合成字段，必须覆盖“全部有效、部分为 `null`（单侧缺失）、全部为 `null`、零值 `0`、空字符串 `""`/格式非法占位符”组合；字符串类补充或回退字段必须同时验证 `null` 与空字符串 `""` 的归一化或回退差异；多数据源或多分支合并后按统一规则全局排序时，必须构造后查询分支排序键先于先查询分支的交叉样本，验证全局排序而非简单拼接。
+- **预期权威优先级与反代码妥协铁律**：编写测试点与断言预期时，严格遵循 `当前需求与用户确认 > 经测试验证的既有旧通用设计 > PRD 与既有通用设计未写明时由 OpenAPI 补齐的传输契约/细节 > 新开发源码与局部新设计`。即使 Javadoc 导出的 OpenAPI 或后端实码给出了偏离文案、错误状态码（如 BFF 500）、禁用审计/乐观锁或跳过日志的异常行为，**测试点的 `预期结果` 仍必须严格按需求与既有旧通用设计撰写**，同时在 `备注` 注明“对应接口分析 §7.1 已知实现偏差，预期运行可暴露该缺陷”；**严禁**为了“能跑通”而将预期篡改为 Bug 行为或删除反向验证测试点。
 - 区分公共枚举与当前接口允许的取值；接口已明确排除的值即使后来加入公共枚举，也不能因为实现接受而删除其测试点。已确认错误码与未定义的错误文案分开断言；预期有冲突时回到接口分析，不用当前返回裁决。
-- Legacy implementation, historical SQL, existing tests, and examples may reveal risks or automation constraints, but must not alone define a formal test expectation. If they show behavior not promised by requirements, contract, or user confirmation, keep it outside the formal test-point table as an explicitly unconfirmed observation, or exclude it from scope. Promote it to a formal point only after an authoritative requirement/contract update or user confirmation.
+- Legacy implementation, historical SQL, existing tests, and examples may reveal risks or automation constraints, but must not alone define a formal test expectation unless confirmed as a battle-tested legacy common design expected to persist. If unconfirmed behavior is not promised by requirements, legacy common design, contract, or user confirmation, keep it outside the formal test-point table as an explicitly unconfirmed observation, or exclude it from scope. Promote it to a formal point only after an authoritative requirement/contract update or user confirmation.
 - `备注`仅写来源编号、补充边界或 SQL 核对提示，不能藏前置、操作或核心 oracle。使用需求条款/API-ID/已确认问题等可追溯标识。
 - 不为形式强行要求 SQL。只标记需后续独立 SQL 核对的响应/数据库逻辑，本 Skill 不生成最终 oracle SQL。
 

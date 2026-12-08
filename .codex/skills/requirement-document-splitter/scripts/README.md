@@ -25,13 +25,13 @@ scripts/
 
 ## 执行入口
 
-外部调用时只需要使用：
+外部调用时只需要使用（从 `test-league-platform-ai` 根目录运行，路径相对根目录，不依赖机器绝对路径）：
 
 ```powershell
-py -3 ".claude\skills\requirement-document-splitter\scripts\document_split_orchestrator.py" inspect --config "<config.json>"
-py -3 ".claude\skills\requirement-document-splitter\scripts\document_split_orchestrator.py" plan --config "<config.json>"
-py -3 ".claude\skills\requirement-document-splitter\scripts\document_split_orchestrator.py" split --config "<config.json>"
-py -3 ".claude\skills\requirement-document-splitter\scripts\document_split_orchestrator.py" validate --manifest "<run_dir>\split-manifest.json"
+py -3 ".codex/skills/requirement-document-splitter/scripts/document_split_orchestrator.py" inspect --config "<config.json>"
+py -3 ".codex/skills/requirement-document-splitter/scripts/document_split_orchestrator.py" plan --config "<config.json>"
+py -3 ".codex/skills/requirement-document-splitter/scripts/document_split_orchestrator.py" split --config "<config.json>"
+py -3 ".codex/skills/requirement-document-splitter/scripts/document_split_orchestrator.py" validate --manifest "<run_dir>/split-manifest.json"
 ```
 
 `document_split_orchestrator.py` 只是一个很薄的入口，实际逻辑在 `requirement_splitter/` 包中。

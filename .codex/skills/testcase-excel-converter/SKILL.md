@@ -63,10 +63,10 @@ metadata:
 python "${CLAUDE_SKILL_DIR}/scripts/convert_md_to_excel.py" <module-test-cases-history-20261015.md> <output.xlsx> --title "<工作簿标题>"
 ```
 
-没有 `CLAUDE_SKILL_DIR` 时，从本 skill 目录相对路径运行：
+没有 `CLAUDE_SKILL_DIR` 时，从 `test-league-platform-ai` 根目录按本 skill 的相对路径运行：
 
 ```bash
-python .agents/skills/testcase-excel-converter/scripts/convert_md_to_excel.py \
+python .codex/skills/testcase-excel-converter/scripts/convert_md_to_excel.py \
   "<模块目录>/test-cases/module-test-cases.md" \
   "<模块目录>/test-cases/final/<模块名>需求前置分析-测试用例.xlsx" \
   --title "<模块名>需求前置分析"

@@ -23,7 +23,7 @@ description: 将已确认的《模块功能补充测试点》（对标测试方�
    - 模块及本次迭代子模块的 `00-module-requirement-pack.md`（核对页面名称、菜单路径、按钮与弹窗准确文案）
 2. **模板与样式基准**：
    - `global/source-materials/template/测试方案模板.md` 与 `global/source-materials/template/功能测试用例-模板.xlsx`（确认分组省略 `测试项` 与 10 列样式布局）。
-   - 若某条取值渲染用例需要给出测试库查数/改数辅助提示，可按需查阅 `interface-analysis/00-interface-overview.md` 或 `preanalysis/01-context-pack.md` 中的核心表名，**严禁全量读取 `data/init/*.xlsx` 或 `ADC-*.md`**。
+   - 若某条取值渲染用例需要给出测试库查数/改数辅助提示，可按需查阅 `preanalysis/01-context-pack.md` 或相关 `interfaces/API-*/interface-analysis.md` 中的核心表名，**严禁全量读取 `data/init/*.xlsx` 或 `ADC-*.md`**。
 
 ---
 

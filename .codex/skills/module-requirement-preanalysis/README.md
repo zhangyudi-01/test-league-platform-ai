@@ -39,7 +39,7 @@
 | 父级行为保护 | `父级条件（原文）` 只保存最小条件；创建、状态变化、跳转、提示、展示等行为必须进入某个 RSU 的 `原文内容`。 |
 | 原文保真与图片归一化 | 校验 RSU 与父级文字能够在来源中归一化匹配；行尾 Markdown 原型图不会把 `image.png` 等 alt 文本混入业务原文。 |
 | 拆分与覆盖对账 | `原文结构与拆分决策` 和 `原文来源覆盖检查` 按同一 `SRC-ID > 语义范围` 对账。 |
-| 澄清问题闭环 | 提问前先核对全文及适用共享规则，能从需求解答的自行回填并注明来源；只对剩余缺口使用普通 `Q-ID`，不冒充人工确认。 |
+| 澄清问题闭环 | 提问前先核对全文及适用共享规则，遵守五类反噪音门禁；能从需求解答或属执行准备/实现观察的项自行收敛并注明来源或去向，只对影响业务口径或测试点断言的真缺口保留 `pending` `Q-ID`，不冒充人工确认。 |
 | Context Card | 为跨 RSU 链路、既有契约或观察位置建立可复用 `FC-ID`，避免每个 RSU 重复上下文。 |
 | Data Closure | 数据库相关模块可按最小业务数据路径建立 `DC-ID`，记录表角色、连接、过滤、数据状态、查询和清理契约。 |
 | 可重复脚手架 | `scaffold_preanalysis.py` 创建固定骨架、manifest 和可选 DC 骨架，不编造需求内容。 |
@@ -59,7 +59,7 @@
 4. 模块实际引用的原型、附件、接口、数据库、配置、环境或历史 PRD。
 5. 用户已经说明的业务链路、沿用关系、验证层级和排除范围。
 
-数据库相关模块还应尽量准备 schema、建表 SQL、关键查询、实体/Mapper、数据字典或经确认的数据库设计。资料不完整时可以建立 `Q-ID` 和相应阻塞状态，但不能依据表名猜外键或过滤条件。
+数据库相关模块应优先运行 `python -X utf8 tools/db_schema/db_inspect.py show <tables...>` / `dict [key]` 实时查取实库表结构、索引与字典（未建表时再结合经确认的数据库设计）。资料不完整时可以建立 `Q-ID` 和相应阻塞状态，但禁止依据表名猜外键或把实库可秒查确认的索引/字段差异留作待确认尾巴。
 
 来源权威关系通常为：当前模块需求原文 → 人工对本次范围和实际链路的明确确认 → 当前需求全文/全局规则 → 已确认继续沿用的历史 PRD → 当前需求引用的附件、接口、数据库和环境资料。
 
@@ -168,7 +168,7 @@ python -X utf8 -B "$SkillDir/scripts/scaffold_preanalysis.py" `
 
 脚手架只创建结构并复制明确提供的需求来源，不会完成语义分析。生成后仍必须读取真实资料，替换全部占位内容并执行强校验。
 
-数据库相关模块：
+数据库相关模块（已建表推荐直接指向实时查库工具 `SRC-DB-LIVE`；未建表左移阶段再指向设计文档）：
 
 ```powershell
 python -X utf8 -B "$SkillDir/scripts/scaffold_preanalysis.py" `
@@ -177,8 +177,8 @@ python -X utf8 -B "$SkillDir/scripts/scaffold_preanalysis.py" `
   --global-context "global/project-context.md" `
   --requirement-source "path/to/module-requirement.md" `
   --with-data-closures `
-  --data-source "global/source-materials/database-docs/schema.md" `
-  --data-source-id "SRC-DB-SCHEMA" `
+  --data-source "tools/db_schema/db_inspect.py" `
+  --data-source-id "SRC-DB-LIVE" `
   --data-closure-title "<业务数据路径>"
 ```
 
@@ -207,8 +207,8 @@ python -X utf8 -B "$SkillDir/scripts/scaffold_preanalysis.py" `
 | `--refresh-manifest` | 关闭 | 只重写规范 manifest 路由值，不要求 `--force`。 |
 | `--with-data-closures` | 关闭 | 创建可选 DC 索引和首张闭包卡骨架。 |
 | `--data-closure-title <name>` | 默认标题 | 首张 DC 卡的业务数据路径标题。 |
-| `--data-source-id <SRC-ID>` | `SRC-DB-SCHEMA` | 首张 DC 卡引用的数据来源资源 ID。 |
-| `--data-source <path>` | 无 | schema、SQL、代码或数据库设计来源；启用 DC 时必填。 |
+| `--data-source-id <SRC-ID>` | `SRC-DB-SCHEMA` | 首张 DC 卡引用的数据来源资源 ID（实时实库推荐用 `SRC-DB-LIVE`）。 |
+| `--data-source <path>` | 无 | 实时查库工具 `tools/db_schema/db_inspect.py` 或数据库设计/SQL 来源；启用 DC 时必填。 |
 | `--submodule <name>` | 自动发现 | 可重复；显式指定 `### RSU 映射` 下的 `####` 子模块分段名。省略且模块根下存在 ≥2 个含需求包的 `MOD-*` 子目录时自动生成。 |
 | `--aggregate-submodules` | 关闭 | 模块根无总需求包且未传 `--requirement-source` 时，将已发现子目录的 `00-module-requirement-pack.md` 按目录顺序无损拼接到 `preanalysis/00-module-requirement-pack.md`。 |
 
@@ -378,3 +378,4 @@ Markdown 图片 alt 文本常是 `image.png`，它是视觉占位而不是需求
 - 不在 DC 中记录环境密码或凭命名猜连接。
 - 参数默认值以脚本 `--help` 为准；格式契约以 `SKILL.md` 与 `references/` 为准。
 - 每次新增能力、缺陷修复、默认值、输出契约或兼容性变化，都应在 [OPTIMIZATION-HISTORY.md](./OPTIMIZATION-HISTORY.md) 追加记录，不覆盖既有历史。
+- 遵守五类反噪音提问门禁：脏数据防御假设、已证伪机制、全平台通用非功能套话、执行准备项和无验收价值微交互不进入待确认问题，也不得阻塞 RSU/DC。

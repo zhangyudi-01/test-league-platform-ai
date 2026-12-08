@@ -8,29 +8,30 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 ## 1. 编码硬门禁与框架契约（违反任一条立即停止并 `audit_test_module.py` 拦截）
 
 1. **按接口类型与数据拓扑分级收敛结构，严守 `test_<api>` 1 行入口与 `case_dict: CaseDict` 首参契约**
-   - **查询接口（GET / 只读，`query`）**：顶层函数 **<= 5 个**、Python 逻辑行数 **<= 160 行**（不含多行 SQL 字符串内部展开行）、独立 `处理数据` 函数名 **<= 4 个**。
+   - **查询接口（GET / 只读，`query`）**：默认收敛为 **`liuyi` 最简 2～3 个顶层函数**（硬上限：顶层函数 **<= 5 个**、Python 逻辑行数 **<= 160 行**、独立 `处理数据` 函数名 **<= 4 个**）；常规无状态纯 `SELECT` GET **0 函数传 `data_bff`、0 处 `data_bff.session`**（不建 `assert_<api>_repeat` 或 `assert_<api>_read_only` 样板）。
    - **写接口（POST / PUT / DELETE / UPLOAD）**：
-     - **模式 W1（基于 `data/init` 基线行的更新 / Upsert / 删除接口，默认首选，对标 `liuyi` 与 `test_save_sporttery_match_remark.py`，审计类型 `write`）**：
+     - **模式 W1（基于 `data/init` 基线行的更新 / Upsert / 删除 / 批量匹配接口，默认首选，收敛为 2～3 函数，审计类型 `write`）**：
        - **硬上限**：顶层函数 **<= 4 个**、Python 逻辑行数 **<= 115 行**（不含多行 SQL 字符串内部展开行）、独立 `处理数据` 函数名 **<= 3 个**；
-       - `assert_<api>_<action>(case_dict: CaseDict)`：唯一主处理函数，在 `try: actual = yield ... finally:` 中完成 `compare_result` 落库/隔离核验与 `DB_CONN.update` / `insert` 基线还原；
-       - `set_param(case_dict: CaseDict, key: str, value=None)`（按需）：`value is None` 时 `pop(key, None)`，否则覆写 `case_dict['参数'][key] = value`，再 `yield from` 复用主函数；
-       - `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`（按需）：`yield from` 复用主函数后调用 `data_bff.session` 发起第二次 HTTP 请求并核验响应与落库，`finally` 还原。
+       - 简单单表写接口可用 1 个主处理函数 `assert_<api>_<action>` 覆盖；若成功校验较重而失败用例占多数，**按 `liuyi` 风格拆为轻量单参 `assert_<api>_fail(case_dict: CaseDict)`（约 5～10 行）与 `assert_<api>_success(case_dict: CaseDict, ...)`**（单处理函数物理行数 `<= 75` 行；仅用当前请求参数范围核验，不在 Python 重复硬编码 `data/init` 全量主键元组；`finally` 仅清理本次自建业务行，**严禁 `DELETE` `toto_operation_record`/`audit_*`/`revinfo` 等共享审计表**；无外层 `yield from` 接收返回值时直接写 `yield`）；
+       - `set_param(case_dict: CaseDict, key: str, value=None)` / `set_random(...)`：**默认不设**（**严禁声明 `data_bff`**）；仅限真实契约字段核心业务场景且 Excel 确实无法表达且无等价覆盖的极少数刚需（如超长随机串、嵌套结构置 `None`/`[]`、后端直接以 JPA Entity 作 `@RequestBody` 的真实过绑防篡改、或无其他等价 `400` 覆盖的 JSON `|int` 错配），严禁为 GET 已有参数列、`unknownParam`、独立 DTO 不存在的伪造字段或已有溢出/`|json` 等价 `400` 覆盖的冗余 `'abc'` 建 `set_param`；
+       - `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`：**默认不设**；仅当已审核方案明确证明接口存在**缓存更新/失效**或**异步队列/状态机流转**（二次请求语义依赖接口自身产出的运行时状态、无法靠静态预置模拟）时才允许编写（常规同步单库写接口的重复提交 / 唯一键冲突一律靠前置数据库状态单次请求触发）。
      - **模式 W2（无 `data/init` 基线目标行的纯自增宽表新建接口，对标 `liuyi` `test_m_season_post.py`，审计类型 `write_insert`）**：
        - 上限：顶层函数 **<= 14 个**、总行数 **<= 230 行**、独立 `处理数据` 函数名 **<= 11 个**；采用 `add_success(case_dict: CaseDict)` + `add_fail(case_dict: CaseDict)` + 唯一键冲突 `yield from` 前置变体。
    - **Pytest 入口与函数签名硬门禁**：
      - `test_<api>` 形参必须完整标注客户端（如 `data_bff: DataBff`）与 `case_dict: CaseDict`；
      - 凡存在 `data/init` 基线（`has_init_fixture=True`），**`test_<api>` 除 docstring 外只允许有 1 行可执行语句** `data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))`——**严禁**在 `test_` 入口写 `try/finally/except`、`.login()`、`.logout()`、`.set_options()` 或 `DB_CONN.update/insert/backup_to_table/recovery_from_table`；
-     - 业务处理函数首参必须为 `case_dict: CaseDict`；**严禁**声明 `restore` 开关参数；**只有函数体内实际调用 `<client>.session` 发第二次 HTTP 请求，或在 `yield` 后读取 `<client>.username` 校验落库操作人（Excel `用户名` 默认留空场景）时**才允许声明 `data_bff: DataBff` 等客户端参数。
+     - 业务处理函数首参必须为 `case_dict: CaseDict`；**严禁**声明 `restore` 开关参数；**默认 0 处手写 `data_bff.session`、严禁使用 `DataBff.login.__defaults__[0]` 反射默认参数**——仅在两类正当场景允许处理函数声明 `data_bff: DataBff`：① 写接口在 `yield` 后读取框架原生运行时登录账号 `case_dict.get('用户名') or data_bff.username`（用于校验 `create_account`/`update_account`/操作日志 `account`）；② 满足三类架构准入条件且函数体内实际调用 `<client>.session` 发第二次 HTTP 请求；常规查询、失败校验及 `set_param` 均不声明 `data_bff`。
    - **单接口边界与反膨胀硬门禁（AST 机械校验）**：
      - **严禁**导入或使用 `ThreadPoolExecutor`、`threading`、`multiprocessing`、`asyncio` 或 `httpx.Client`；
-     - **严禁**跨接口调用、混入无关横切审计表，或在常规业务接口脚本中混入网关级 `1002`/`1005` 鉴权权限拦截测试及临时改权逻辑；
+     - **严禁**跨接口调用、在常规业务写接口中混入横切审计表（`toto_operation_record`、`audit_*` 归日志/审计专项，常规写接口只核验核心业务表与必要非目标表不变性），或在常规业务接口脚本中混入网关级 `1002`/`1005` 鉴权权限拦截测试及临时改权逻辑；
+     - **严禁**为了迁就新开发业务代码缺陷或 Javadoc OpenAPI 偏差而篡改 Excel `预期|json`、SQL Oracle 或测试断言逻辑（例如将应报 `code=2`/“赛事名称不能为空”改写成代码实际返回的错误文案/HTTP 500，或跳过既有通用设计的 `audit_*` Envers 审计核验）来强行让 `pytest` 绿灯；遇到此类情况必须保留正确预期让用例如实失败并提交缺陷记录；
      - **严禁**在生成器中通过 `expect['message'] = ...` 或 `case_dict['预期']['message'] = ...` 动态回填/篡改预期 `message`（所有静态错误响应均直接写在 Excel `预期|json`）；
      - **严禁**编写 `_` 开头私有微函数、场景路由函数或 `pytest.skip()` 桩代码；
-     - **严禁**使用分号 `;` 将多条 Python 语句强行压缩在一行，或为了凑行数而将多子句 SQL 塞成无换行超长字符串；
+     - **严禁**使用分号 `;` 将多条 Python 语句强行压缩在一行、为了凑行数上限把多键字典/SQL 硬挤成 140+ 字符超长单行，或将多子句 SQL 塞成无换行超长字符串；
      - **严禁**在 `yield` 前对 `expected_data` 自我断言，或 `yield` 后手写 `assert actual['code'] == 0` / `assert actual['message'] == 'OK'`。
 
 2. **动态预期与数据库核验准则（对齐 `liuyi` `common/data.py` 与标杆实现）**
-   1. **主干 SQL 平铺直叙与格式化排版**：`SELECT col AS camelCase` 直接产出驼峰字段，仅用直观 `IF()` / `CONCAT()`；多表动态查询顶层 `*_SQL` 常量严禁内嵌 `WHERE` / `ORDER BY` / `LIMIT`；严禁 `(SELECT ...)` 标量子查询、`JSON_OBJECT`、`COALESCE`、`NULLIF`、`REGEXP`、外层 `SELECT * FROM (...)` 及 Python 10+ 键大字典搬运。**SQL 美化排版硬要求**：单表短 SQL（单行 ≤ 240 字符且不含 `JOIN`）可保持单行紧凑；凡含 `JOIN` 的长 SQL（> 160 字符）或较长单表多字段 SQL（> 240 字符），必须使用三引号 `"""..."""` 按标准 SQL 美化风格分行缩进（`SELECT` 字段清晰分行、`FROM` / `JOIN` / `LEFT JOIN` / `WHERE` / `ORDER BY` / `LIMIT` 独立成行并对齐），严禁把整段 SQL 无换行拼接塞满一整行再强行折行（`audit_test_module.py` 机械拦截）。
+   1. **主干 SQL 平铺直叙与格式化排版**：`SELECT col AS camelCase` 直接产出驼峰字段，仅用直观 `IF()` / `CONCAT()`；多表动态查询顶层 `*_SQL` 常量严禁内嵌 `WHERE` / `ORDER BY` / `LIMIT`；严禁 `(SELECT ...)` 标量子查询、`JSON_OBJECT`、`COALESCE`、`NULLIF`、`REGEXP`、外层 `SELECT * FROM (...)` 及 Python 10+ 键大字典搬运。**SQL 美化排版硬要求**：单表短 SQL（单行 ≤ 240 字符且不含 `JOIN`）可保持单行紧凑（静态单表查询直接内联或用 `DB_CONN.sql_args_query`，不生硬拆成顶层常量+函数内拼接）；凡含 `JOIN` 的长 SQL（> 160 字符）或较长多行 SQL，必须使用**三引号 `"""..."""`** 按标准 SQL 美化风格自然换行缩进（`SELECT` 字段清晰分行、`FROM` / `JOIN` / `LEFT JOIN` / `WHERE` / `ORDER BY` / `LIMIT` 独立成行并对齐），**严禁**用普通引号每行硬写 `\n` 拼接，短动态拼接片段直接用普通空格 `' WHERE ' + ' AND '.join(conds)`、`' UNION ALL '.join(...)`（不手写冗余 `\n`），且严禁把整段 SQL 无换行拼接塞满一整行再强行折行（`audit_test_module.py` 机械拦截）。
    2. **字典表 `toto_dict` 优先复用**：若接口返回状态/类型/运动项目等中文描述（如 `statusDesc`、`sportName`），先核查数据库字典表 `toto_dict` 是否已有对应 `dict_key`（如 `match_status`、`league_sport_id`）；能通过 `LEFT JOIN toto_dict` 直接产出的描述字段，优先在 SQL 中直接关联产出，不在 Python 重复维护硬编码映射表。仅当字典表不含目标值（如 Java DTO 瞬态属性名映射）或业务仅取枚举特定子集时，才保留精简常量。
    3. **SQL 条件、`ORDER BY`、`LIMIT` 分离拼装**：单表优先用 `DB_CONN.sql_args_query`；多表 `JOIN` / 同构 `UNION ALL` 在函数内用 `match k:` 拼接 `where_sql` 与 `' UNION ALL '.join(sub_sqls) + sql_order`。
    4. **排序交给 MySQL `ORDER BY`**：严禁 Python `sorted(..., key=...)`。
@@ -48,7 +49,7 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 
 ### 2.1 查询接口（GET / 只读）
 
-- **单表 / 多表动态查询 + `repeat` / `read_only` + 1 行 `test_` 入口**：
+- **默认极简 `liuyi` 2 函数形态（单参 `assert_<api>_get(case_dict)` + 1 行 `test_` 入口，0 函数传 `data_bff`）**：
   ```python
   def assert_<api>_get(case_dict: CaseDict):
       """单表动态条件查询并由 DB_CONN.sql_args_query 自动拼装排序与分页。"""
@@ -66,30 +67,23 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
               page=params.get('pageNum'),
           )
           case_dict['预期']['data'] = DB_CONN.get_asdict(sql, sql_args)
-      return (yield)
+      yield
 
 
-  def assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff):
-      """验证相同条件下连续两次查询返回一致（仅二次发请求时声明 data_bff）。"""
-      actual = yield from assert_<api>_get(case_dict)
-      response = data_bff.session.get(
-          data_bff.base_url + case_dict['路径'], params=case_dict['参数'], timeout=30
-      )
-      assert response.json() == actual, f'重复查询结果不一致: {response.json()} != {actual}'
-
-
-  def assert_<api>_read_only(case_dict: CaseDict):
-      """验证查询接口不修改数据库记录。"""
-      sql = 'SELECT * FROM <table_name> WHERE <pk> BETWEEN %s AND %s ORDER BY <pk>'
-      before = DB_CONN.get_asdict(sql, [...])
-      yield from assert_<api>_get(case_dict)
-      assert DB_CONN.get_asdict(sql, [...]) == before, '查询前后数据库记录被修改'
+  @pytest.mark.parametrize(
+      'case_dict',
+      api_test_data(Path(TEST_DATA_DIR, 'data-bff', '接口测试用例_<接口名>.xlsx')),
+  )
+  def test_<api>(data_bff: DataBff, <base_data_fixture>, case_dict: CaseDict):
+      """<接口名>接口测试。"""
+      data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))
   ```
+- **特殊条件扩展**：仅当存在静态 `data/init` 无法表达的动态时间窗口等数据生命周期刚需时，按需增加严格单参的 `assert_<api>_tz_window(case_dict: CaseDict)`（`yield` 前批量插瞬态行 → `try: yield from assert_<api>_get(case_dict)` → `finally:` 按自建主键精确删除；常规 GET 默认 0 `set_param`、0 `data_bff`）；仅当 GET 存在**缓存失效实时读回 / 懒初始化写库 / 有状态游标**时，才允许按已审核方案增设调用 `data_bff.session.get` 的二次请求函数。
 
 ### 2.2 写接口（POST / PUT / DELETE / UPLOAD）
 
-- **模板 W1（首选：基于 `data/init` 基线行的更新 / Upsert / 删除，严格 `<= 4` 函数、`<= 115` 行、1 行 `test_` 入口）**
-  对标 `liuyi` 与 `test_save_sporttery_match_remark.py`：主处理函数、二次请求函数各自在 `try...finally` 内完成快照对比与原行恢复（零 `restore` 参数、`test_<api>` 严格 1 行）：
+- **模板 W1（默认首选：基于 `data/init` 基线行的更新 / Upsert / 删除 / 批量匹配，默认 2～4 函数、0 `set_param`、0 处 `data_bff.session`、1 行 `test_` 入口）**
+  无需读登录账号的处理函数保持严格单参；需在 `yield` 后核验 `update_account`/`create_account` 时声明 `data_bff: DataBff` 并读取 `case_dict.get('用户名') or data_bff.username`（严禁 `__defaults__` 反射）。重复提交 / 唯一键冲突通过 `data/init` 预置行单次提交覆盖；常规整型溢出与 `|json` 类型错配直接由 Excel 表达。仅当已审核方案确有真实契约字段刚需且 Excel 无法表达又无等价覆盖（如超长随机串、嵌套结构置 `None`/`[]`）时，才增设无 `data_bff` 的 4 行 `set_param`/`set_random`；仅当写接口确有**缓存更新/失效**或**异步队列/状态机流转**且无法静态预置时，才增设调用 `data_bff.session` 的 `assert_<api>_repeat(case_dict, data_bff)`：
 
   ```python
   import copy
@@ -119,52 +113,21 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
       target_before = [r for r in before if r['id'] == target_id]
 
       try:
-          actual = yield
+          yield
           after = DB_CONN.get_asdict(sql, args)
           if case_dict['预期'].get('code') == 0:
               expected = copy.deepcopy(before)
               for r, a in zip(expected, after):
                   if r['id'] == target_id:
                       r['desc_text'] = params['descText'].strip(' \t\r\n')
-                      r['update_account'] = case_dict['用户名'] or data_bff.username
+                      r['update_account'] = case_dict.get('用户名') or data_bff.username
                       r['update_time'] = a['update_time']
               compare_result([(expected, after, '修改持久化与相邻隔离')])
           else:
               compare_result([(before, after, '失败请求数据库零变更')])
-          return actual
       finally:
           if target_before:
               DB_CONN.update('<table_name>', target_before[0], {'id': target_id})
-
-
-  def set_param(case_dict: CaseDict, data_bff: DataBff, key: str, value=None):
-      """按指定键值覆写或移除请求参数后复用主校验流程。"""
-      if value is None:
-          case_dict['参数'].pop(key, None)
-      else:
-          case_dict['参数'][key] = value
-      yield from assert_<api>_update(case_dict, data_bff)
-
-
-  def assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff):
-      """连续两次提交并核验二次响应与最终落库，finally 还原基线。"""
-      params = case_dict['参数']
-      target_id = params['id']
-      orig_row = DB_CONN.get_asdict(f'{TARGET_SELECT} FROM <table_name> WHERE id = %s', [target_id])[0]
-      yield from assert_<api>_update(case_dict, data_bff)
-      second_val = '第二次修改值' if params['descText'] != orig_row['desc_text'] else params['descText']
-      try:
-          second = data_bff.session.post(
-              data_bff.base_url + case_dict['路径'],
-              json={'id': target_id, 'descText': second_val},
-              timeout=30,
-          ).json()
-          compare_result([
-              ({'code': 0, 'message': 'OK', 'data': None}, second, '二次提交响应'),
-              (second_val, DB_CONN.get_one('SELECT desc_text FROM <table_name> WHERE id = %s', [target_id]), '二次提交落库'),
-          ])
-      finally:
-          DB_CONN.update('<table_name>', orig_row, {'id': target_id})
 
 
   @pytest.mark.parametrize(
@@ -218,7 +181,9 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 - 所有 `.xlsx` 必须且只能使用 **`xlsxwriter`** 写入（先写临时文件再 `os.replace`，构建脚本放在对话 `scratch/` 目录，严禁在业务仓库遗留 `_*.py` 临时脚本）。
 - **参数位置与类型后缀规范**：
   - 凡接口含平铺字段入参（无论 1～2 个还是多个字段），默认拆出独立 `{接口名}-参数` Sheet，第 1 行表头**只允许写真实请求参数名**（严禁混入 `参数说明`/`描述`/`场景Key` 等说明列），数据行数必须与主 Sheet 严格相等。
-  - **固定整数主键直接使用 `<idField>|int`**（如 `taskId|int`、`remarkId|int`）直接填 `97020101`、`0`、`-1`、`'null'`，严禁绕弯填其他表的字符串自然键再到 Python 里查库转换。
+  - **按 GET Query 与 POST/PUT JSON Body 区分 `|int` 写法**：
+    - **GET Query 参数列禁止加 `|int`**（`httpx` Query 天然按字符串发送；`>15` 位大整数与 19 位溢出串用 `xlsxwriter.write_string()` 写入即可直接表达合法主键、`'abc'`/`'1.5'`/`'2147483648'`/`'9223372036854775808'`、`'null'` 与留空 `''`，禁止对 GET 已有参数列建 `set_param`）；
+    - **POST/PUT JSON Body 固定整数主键直接使用 `<idField>|int`**（如 `taskId|int`、`remarkId|int`、`sportId|int`）直接填固定主键、`0`、`-1`、`'null'`（19 位溢出整数用 `write_string()` 写入仍可被 `Excel.__convert('int', ...)` 无损转为 `int`），严禁绕弯填其他表的字符串自然键再到 Python 里查库转换。
   - 若存在全参数留空的用例行，必须在 `{接口名}-参数` 最右侧追加 1 列**第 1 行表头留空 `''` 的无表头编号列**，防止命中 `common/data.py` L960 空行截断。
 - **账号列与预期 / HTTP 状态码**：常规业务接口主 Sheet 的 `是否登录`、`用户名`、`密码` 列默认**留空**（复用 `DataBff.login()` 默认全权限账号），仅在存在业务内多账号数据隔离或鉴权/权限专项模块时显式填写；所有静态 200 / 业务 `code=2` / BFF 包装 `code=400`（以及鉴权/权限专项模块中的 `1002` / `1005`）用例必须在主 Sheet `预期|json` 填写完整预期 JSON，**严禁**留 `{}` 或 `{message: ""}` 然后在 Python 里动态拷贝 `actual['message']`。
 
@@ -230,18 +195,19 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 2. **生成 `.xlsx` 工作簿**：在 `scratch/` 编写 `xlsxwriter` 生成脚本，生成/更新 `data/init/<模块名>基础数据.xlsx` 与 `data/data-bff/接口测试用例_<接口名>.xlsx`。
 3. **实现 `conftest.py` 与 `test_<api>.py`**：严格按第 1～3 节实现。
 4. **执行内置 AST 结构审计脚本（必过门禁）**：
+   审计脚本与被审计仓库按「测试工程根目录 → 同级 `test-league-platform-ai` → 本 Skill」的固定相对位置互相定位，不依赖任何机器绝对路径；在 `test-league-platform-ai` 根目录运行（`SkillDir` 取本 `SKILL.md` 所在目录）：
    ```powershell
-   python D:\pythonProject\sdd-league-platform\tests\test-league-platform-ai\.codex\skills\api-test-implementation\scripts\audit_test_module.py `
-     --test-file <test_xxx.py路径> `
+   python "$SkillDir/scripts/audit_test_module.py" --test-file <test_xxx.py路径> `
      --case-xlsx <接口测试用例_xxx.xlsx路径> `
      --init-xlsx <基础数据_xxx.xlsx路径> `
      --api-type auto
    ```
+   路径一律相对于**测试工程根目录** `tests/test-league-platform/` 书写（如 `testsuites/data-bff/alert_management/test_get_alert_list.py`）。`--repo-root` 不传时，脚本由自身位置推导为 `test-league-platform-ai` 的同级目录 `test-league-platform`；仅当两个仓库不满足该同级布局时才需显式传 `--repo-root`。
    若报告任何 `FAIL`，必须立即整改至全部通过。
 5. **执行语法、Excel 三重读回与双轮串行验证**：
    - `python -m py_compile` 检查语法；
    - Microsoft Excel COM 打开校验 + `Excel` (`pylightxl`) 与 `api_test_data()` 读回核对行数、参数与预期类型；
    - `python -m pytest <test_file> --collect-only`；
-   - **连续串行执行两遍** `python -m pytest <test_file> -v` + 代表性 `-k` 单条独立执行；
+   - **连续串行执行两遍** `python -m pytest <test_file> -v` + 代表性 `-k` 单条独立执行（若存在“已知实现偏差”用例按权威预期断言失败，须如实保留正确预期并在交付报告中明确列为代码缺陷，**严禁**改松断言换取全绿）；
    - 跑后查询数据库目标表与子号段确认零残留。
 6. **落盘复读与交付报告**：重新读取最终文件，检查 `git status --short`，按 `代码编写规则.md` 第 10.1 节输出规范审核结论。

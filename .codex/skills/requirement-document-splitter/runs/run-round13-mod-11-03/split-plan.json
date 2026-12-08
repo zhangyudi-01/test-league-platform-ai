@@ -1,0 +1,467 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-01T04:03:11.014170+00:00",
+  "config": {
+    "config_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\config\\split-config.local.json",
+    "source": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-13轮冲刺.md",
+    "source_format": "markdown",
+    "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+    "attachments_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments",
+    "scope_headings": [
+      "产品详细功能说明"
+    ],
+    "stop_headings": [
+      "非功能性需求"
+    ],
+    "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round13-mod-11-03",
+    "output_name": "00-module-requirement-pack.md",
+    "write_scope": "leaf",
+    "module_dir_pattern": "^(?P<prefix>MOD)-(?P<id>11(?:-03(?:-0[12])?)?)-(?P<title>(?!\\d+-).+)$",
+    "docx": {},
+    "agent": "none",
+    "agent_scope": "problems",
+    "agent_task": "review",
+    "claude_command": "",
+    "codex_command": ""
+  },
+  "source": {
+    "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-13轮冲刺.md",
+    "kind": "markdown",
+    "raw_sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "canonical_sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "sha256": "55d007b7d14236f07014a15bd508a8334dd5442460e38072c73fdc649c593e84",
+    "line_count": 6328,
+    "stats": {
+      "source_kind": "markdown",
+      "line_count": 6328,
+      "heading_count": 159
+    },
+    "warnings": [],
+    "docx_options": {}
+  },
+  "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+  "attachments_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments",
+  "scope": {
+    "scope_headings": [
+      "产品详细功能说明"
+    ],
+    "stop_headings": [
+      "非功能性需求"
+    ],
+    "ranges": [
+      {
+        "scope_heading": "产品详细功能说明",
+        "scope_heading_line": 39,
+        "stop_heading": null,
+        "stop_heading_line": null,
+        "start_line_index": 39,
+        "end_line_index_exclusive": 6323,
+        "start_line": 40,
+        "end_line": 6323
+      }
+    ],
+    "scope_heading": "产品详细功能说明",
+    "scope_heading_line": 39,
+    "stop_heading": null,
+    "stop_heading_line": null,
+    "start_line_index": 39,
+    "end_line_index_exclusive": 6323,
+    "start_line": 40,
+    "end_line": 6323
+  },
+  "write_scope": "leaf",
+  "output_name": "00-module-requirement-pack.md",
+  "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round13-mod-11-03",
+  "modules": [
+    {
+      "module_id": "MOD-11",
+      "id_part": "11",
+      "prefix": "MOD",
+      "title": "基础信息管理",
+      "normalized_title": "基础信息管理",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": false,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4765,
+          "line_index": 4764,
+          "level": 2,
+          "title": "基础信息管理",
+          "normalized_title": "基础信息管理",
+          "end_line": 5691,
+          "end_line_index_exclusive": 5691,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 4765,
+        "line_index": 4764,
+        "level": 2,
+        "title": "基础信息管理",
+        "normalized_title": "基础信息管理",
+        "end_line": 5691,
+        "end_line_index_exclusive": 5691,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 4764,
+        "end_line_index_exclusive": 5691,
+        "start_line": 4765,
+        "end_line": 5691
+      },
+      "source_slice_sha256": "4ccc976c81d0f97ae950ccf6c68c82640cd3b7045dd82701baf01224ab6a3eeb",
+      "link_inventory": {
+        "image_count": 24,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2027ce38-4def-4d06-a939-3907ba193991.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/vBPlNYQkZr43OdG8/img/7550d70b-9c2f-4a86-9d56-48170aa50603.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/7d8d7c8a-0adf-4602-bd67-c3578d2bdc85.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/vBPlNYQkZr43OdG8/img/a1ed046f-6bf6-4f3e-8550-60631c085562.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/42194d2b-616f-4480-b267-cd4f521217c4.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/c068b165-285c-409e-a7fd-fe501a61cf44.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/f5415346-a899-4651-9245-240d2871128a.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/aa33cfa7-ee94-4fb3-bbe5-bb9ac91a2da3.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/43808182-2ab0-42c8-8b1b-590063ee2a4a.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b942e160-f91f-4bc4-b44a-b1820d108605.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/daaec41c-23d7-4c8b-a43f-43ebf9668265.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/35e63dcf-7894-44cc-b9a8-31bfdaebf340.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/bc66328f-5eb9-4f34-b205-d29f5f0908a9.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/83c5f53e-cf15-4027-ad43-b035b26e6ab0.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/50c0a5d0-bd26-485c-b870-55ce5a15504a.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/93afc589-2988-4e58-9aa6-503bb2b11239.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0eb6141c-0962-4f4f-bfa2-fefb2e5f959b.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/73eb8b4c-9ddb-489f-bd9c-383f5072acb4.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/da974f9c-e84f-454a-89e9-f00c1062572c.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b43dea1f-91f9-41d0-94ea-48009539879d.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/85e9ef37-cbe3-4d30-8c84-8d4aa8bf6dd2.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9dd1ae7a-883a-4415-98f3-7874dc11c2f4.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2027ce38-4def-4d06-a939-3907ba193991.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/vBPlNYQkZr43OdG8/img/7550d70b-9c2f-4a86-9d56-48170aa50603.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/7d8d7c8a-0adf-4602-bd67-c3578d2bdc85.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/vBPlNYQkZr43OdG8/img/a1ed046f-6bf6-4f3e-8550-60631c085562.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/42194d2b-616f-4480-b267-cd4f521217c4.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/c068b165-285c-409e-a7fd-fe501a61cf44.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/f5415346-a899-4651-9245-240d2871128a.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/aa33cfa7-ee94-4fb3-bbe5-bb9ac91a2da3.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/43808182-2ab0-42c8-8b1b-590063ee2a4a.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b942e160-f91f-4bc4-b44a-b1820d108605.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/daaec41c-23d7-4c8b-a43f-43ebf9668265.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/35e63dcf-7894-44cc-b9a8-31bfdaebf340.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/bc66328f-5eb9-4f34-b205-d29f5f0908a9.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/83c5f53e-cf15-4027-ad43-b035b26e6ab0.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/50c0a5d0-bd26-485c-b870-55ce5a15504a.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/93afc589-2988-4e58-9aa6-503bb2b11239.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0eb6141c-0962-4f4f-bfa2-fefb2e5f959b.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/73eb8b4c-9ddb-489f-bd9c-383f5072acb4.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/da974f9c-e84f-454a-89e9-f00c1062572c.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b43dea1f-91f9-41d0-94ea-48009539879d.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/85e9ef37-cbe3-4d30-8c84-8d4aa8bf6dd2.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9dd1ae7a-883a-4415-98f3-7874dc11c2f4.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/MyQA2dXW7zQGkx4jS6Oexred8zlwrZgb?utm_scene=team_space"
+        ],
+        "links": [
+          "[球队导入模板](https://alidocs.dingtalk.com/i/nodes/MyQA2dXW7zQGkx4jS6Oexred8zlwrZgb?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    },
+    {
+      "module_id": "MOD-11-03",
+      "id_part": "11-03",
+      "prefix": "MOD",
+      "title": "竞彩赛事管理",
+      "normalized_title": "竞彩赛事管理",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理",
+      "parent_id": "MOD-11",
+      "depth": 2,
+      "is_leaf": false,
+      "ancestor_titles": [
+        "基础信息管理"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 5532,
+          "line_index": 5531,
+          "level": 3,
+          "title": "✅竞彩赛事管理（13）✅",
+          "normalized_title": "竞彩赛事管理",
+          "end_line": 5610,
+          "end_line_index_exclusive": 5610,
+          "relative_ancestors": [
+            "基础信息管理"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 5532,
+        "line_index": 5531,
+        "level": 3,
+        "title": "✅竞彩赛事管理（13）✅",
+        "normalized_title": "竞彩赛事管理",
+        "end_line": 5610,
+        "end_line_index_exclusive": 5610,
+        "relative_ancestors": [
+          "基础信息管理"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 5531,
+        "end_line_index_exclusive": 5610,
+        "start_line": 5532,
+        "end_line": 5610
+      },
+      "source_slice_sha256": "14289b288a4a15aea4ee4a39b56b409ae9caa02a1f9b15e5c9bc45c99ecd374c",
+      "link_inventory": {
+        "image_count": 2,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png",
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png)",
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    },
+    {
+      "module_id": "MOD-11-03-01",
+      "id_part": "11-03-01",
+      "prefix": "MOD",
+      "title": "赛事列表",
+      "normalized_title": "赛事列表",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理\\MOD-11-03-01-赛事列表",
+      "parent_id": "MOD-11-03",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "基础信息管理",
+        "竞彩赛事管理"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4769,
+          "line_index": 4768,
+          "level": 4,
+          "title": "（1）赛事列表",
+          "normalized_title": "赛事列表",
+          "end_line": 4812,
+          "end_line_index_exclusive": 4812,
+          "relative_ancestors": [
+            "基础信息管理",
+            "赛事管理"
+          ],
+          "source_info": {}
+        },
+        {
+          "line": 5534,
+          "line_index": 5533,
+          "level": 4,
+          "title": "✅（1）赛事列表",
+          "normalized_title": "赛事列表",
+          "end_line": 5561,
+          "end_line_index_exclusive": 5561,
+          "relative_ancestors": [
+            "基础信息管理",
+            "竞彩赛事管理"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 5534,
+        "line_index": 5533,
+        "level": 4,
+        "title": "✅（1）赛事列表",
+        "normalized_title": "赛事列表",
+        "end_line": 5561,
+        "end_line_index_exclusive": 5561,
+        "relative_ancestors": [
+          "基础信息管理",
+          "竞彩赛事管理"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 5533,
+        "end_line_index_exclusive": 5561,
+        "start_line": 5534,
+        "end_line": 5561
+      },
+      "direct_body_range": {
+        "start_line_index": 5533,
+        "end_line_index_exclusive": 5561,
+        "start_line": 5534,
+        "end_line": 5561
+      },
+      "direct_body_sha256": "de4e518ca8f8619270a9988433a9a84e61962ca2740c5086c8c851f4b8527fa8",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "de4e518ca8f8619270a9988433a9a84e61962ca2740c5086c8c851f4b8527fa8",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    },
+    {
+      "module_id": "MOD-11-03-02",
+      "id_part": "11-03-02",
+      "prefix": "MOD",
+      "title": "匹配赛事",
+      "normalized_title": "匹配赛事",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-11-基础信息管理\\MOD-11-03-竞彩赛事管理\\MOD-11-03-02-匹配赛事",
+      "parent_id": "MOD-11-03",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "基础信息管理",
+        "竞彩赛事管理"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4891,
+          "line_index": 4890,
+          "level": 4,
+          "title": "（5）匹配赛事",
+          "normalized_title": "匹配赛事",
+          "end_line": 4943,
+          "end_line_index_exclusive": 4943,
+          "relative_ancestors": [
+            "基础信息管理",
+            "赛事管理"
+          ],
+          "source_info": {}
+        },
+        {
+          "line": 5562,
+          "line_index": 5561,
+          "level": 4,
+          "title": "✅（2）匹配赛事",
+          "normalized_title": "匹配赛事",
+          "end_line": 5610,
+          "end_line_index_exclusive": 5610,
+          "relative_ancestors": [
+            "基础信息管理",
+            "竞彩赛事管理"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 5562,
+        "line_index": 5561,
+        "level": 4,
+        "title": "✅（2）匹配赛事",
+        "normalized_title": "匹配赛事",
+        "end_line": 5610,
+        "end_line_index_exclusive": 5610,
+        "relative_ancestors": [
+          "基础信息管理",
+          "竞彩赛事管理"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 5561,
+        "end_line_index_exclusive": 5610,
+        "start_line": 5562,
+        "end_line": 5610
+      },
+      "direct_body_range": {
+        "start_line_index": 5561,
+        "end_line_index_exclusive": 5610,
+        "start_line": 5562,
+        "end_line": 5610
+      },
+      "direct_body_sha256": "4c1865d81a9f1ea51981ce63a1ab211ed2086c90a9fd2a2e679106e718562f0d",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "4c1865d81a9f1ea51981ce63a1ab211ed2086c90a9fd2a2e679106e718562f0d",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png"
+        ],
+        "images": [
+          "![image.png](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "mapped": 4,
+    "agent_mapped": 0,
+    "ambiguous": 0,
+    "unmapped": 0,
+    "agent_conflict": 0
+  }
+}

@@ -36,8 +36,7 @@ description: 在模块完成接口测试设计或自动化实施后，结合原�
 3. **全链路已确认澄清结论（防预期偏差红线）**：
    - `preanalysis/03-clarification-questions.md`（若存在）
    - `interfaces/API-*/clarification-questions.md`（提取所有已确认结论，特别是推翻或修正了原需求文案的结论）
-4. **接口拆分总览与各接口测试边界/实测状态**：
-   - `interface-analysis/00-interface-overview.md`（若存在）
+4. **各接口测试边界/实测状态**（模块级 `interface-analysis/` 总览目录已废弃；接口清单直接枚举 `interfaces/API-*/` 获取）：
    - `interfaces/API-*/api-test-plan.md`：重点读取接口测试点清单与需求覆盖/职责边界
    - `interfaces/API-*/api-test-automation-plan.md`：核对自动化收敛范围、实测结果（`passed`/`failed`/`skipped`）及主动裁剪转交功能/专项层的测试点
    - *兜底规则*：仅当 `api-test-automation-plan.md` 未记录实测结果时，才去读取 `test-league-platform/testsuites/.../test_*.py` 或 `接口测试用例_*.xlsx` 的主 Sheet（`测试内容`）。
@@ -90,7 +89,6 @@ description: 在模块完成接口测试设计或自动化实施后，结合原�
 ```text
 modules/<模块路径>/
 ├── preanalysis/
-├── interface-analysis/
 ├── interfaces/
 └── functional-test/                       # 接口后剩余功能补充专属阶段子目录
     ├── 01-迭代深度分析报告.md               # 产物 1：内部功能残余深度分析报告

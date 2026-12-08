@@ -12,7 +12,7 @@
 | SRC-UPSTREAM-LIST | [比赛列表上游需求包](../MOD-06-03-01-比赛列表/00-module-requirement-pack.md) | 比赛列表原始输入 |
 | SRC-UPSTREAM-REMARK | [备注上游需求包](../MOD-06-03-02-备注/00-module-requirement-pack.md) | 备注原始输入 |
 | SRC-GLOBAL | [项目全局上下文](../../../../global/project-context.md) | 权威优先级和术语 |
-| SRC-PRD13 | [第十三轮 PRD](../../../../global/source-materials/current-requirement/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | PBL-634 原始需求 |
+| SRC-PRD13 | [第十三轮 PRD](../../../../global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | PBL-634 原始需求 |
 | SRC-API-BACKEND | [data-backend OpenAPI](../../../../global/source-materials/api-docs/league-api-definition/league-core-api/data-backend-openapi.json) | 当前接口契约 |
 | SRC-CODE-MONITOR | [当前监控服务](../../../../../../apps/league-platform/data-backend/src/main/java/com/league/backend/service/sporttery/SportteryMatchMonitorService.java) | 实现证据 |
 | SRC-CODE-RULES | [状态/比分/颜色规则](../../../../../../apps/league-platform/data-backend/src/main/java/com/league/backend/service/sporttery/SportteryMatchMonitorRules.java) | 派生规则 |
@@ -64,6 +64,8 @@
 
 ### RSU 映射
 
+#### MOD-06-03-01-比赛列表
+
 | RSU-ID | 父级条件（原文） | 原文内容 | 来源 | 来源定位 | 相关上下文 | 相关问题 | 状态 |
 |---|---|---|---|---|---|---|---|
 | RSU-001 | 无 | 1. 查询条件包括： 1. 运动项目，包含：足球、篮球；支持多选，默认全选； 2. 业务日，可选择开始日期和结束日期，默认为当前日期至当前日期+6； 3. 自动刷新，通过下拉框选择，包含：关、5s、10s、30s、1m、5m，默认为关。 | SRC-MOD | 比赛列表 > 业务规则 1 | FC-001、DC-001 | 无 | captured |
@@ -79,6 +81,11 @@
 | RSU-011 | 无 | 6. 点击列表中的比赛状态，弹出对应比赛的进程信息，具体规则同“**比赛赛程监控**”章节； | SRC-MOD | 比赛列表 > 业务规则 6 | FC-002、DC-002 | Q-003 | captured |
 | RSU-012 | 无 | 7. 点击列表中的事件，弹窗显示对应比赛的事件记录，包含：事件时间、标题、异常详情，按事件时间倒序排列； | SRC-MOD | 比赛列表 > 业务规则 7 | DC-003 | Q-003、Q-004 | captured |
 | RSU-013 | 无 | 8. 点击列表中的备注，弹出备注框，详见后续章节。✅ | SRC-MOD | 比赛列表 > 业务规则 8 | FC-003、DC-004 | Q-002 | captured |
+
+#### MOD-06-03-02-备注
+
+| RSU-ID | 父级条件（原文） | 原文内容 | 来源 | 来源定位 | 相关上下文 | 相关问题 | 状态 |
+|---|---|---|---|---|---|---|---|
 | RSU-014 | 无 | 1. 点击列表中的备注，弹出备注框，包含以下信息：标题：赛程编号当前用户的账号及备注信息，无备注时显示空；其他用户的账号及备注信息，无备注时不显示。 | SRC-MOD | 备注 > 业务规则 1 | FC-003、DC-004 | Q-002 | captured |
 | RSU-015 | 无 | 2. 当前用户的备注置顶显示，其他用户的备注按备注修改时间正序排列。 | SRC-MOD | 备注 > 业务规则 2 | FC-003、DC-004 | Q-002 | captured |
 | RSU-016 | 无 | 3. 可编辑当前用户的备注信息，最多可输入300 字符； 4. 点击【保存】，更新当前用户备注信息，关闭弹窗并刷新页面； 5. 点击【取消】，关闭弹窗，不更新数据。✅ | SRC-MOD | 备注 > 业务规则 3～5 | FC-003、DC-004 | Q-002 | captured |

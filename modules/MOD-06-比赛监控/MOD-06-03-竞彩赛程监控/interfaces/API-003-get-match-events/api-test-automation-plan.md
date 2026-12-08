@@ -1,6 +1,6 @@
 # 竞彩比赛事件查询接口自动化实施方案
 
-> API-003：`GET /sporttery/match-monitor/events`；方案范围为 1～22；当前实现回归为 `integration-passed`，详见实施进度。
+> API-003：`GET /sporttery/match-monitor/events`；方案范围为 1～22。测试仓 2026-11-07 落地的实现为 3 个处理函数 + 1 行入口（`query` 类型），用例表 24 行；2026-11-13 本机全量 24 passed。第二～六节中「拟新增」「现阶段不创建」等措辞是 2026-11-02 的设计稿，现状见文末「2026-12-01 对账」。
 
 ## 1. 范围与依据
 
@@ -13,10 +13,10 @@
 | 计划文件 | 用途 |
 | --- | --- |
 | [api-query-oracle.sql](./api-query-oracle.sql) | 本轮范围独立查询预期及只读性快照；SQL 状态 `ready`，对应查询已随自动化在开发环境执行。 |
-| `tests/test-league-platform/data/init/竞彩比赛事件查询基础数据.xlsx` | 拟新增专用共享数据 Workbook，保存比赛和事件基线。 |
-| `tests/test-league-platform/data/data-bff/接口测试用例_竞彩比赛事件查询.xlsx` | 拟新增 Excel 用例及参数，预期骨架在主 Sheet。 |
-| `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/conftest.py` | 拟新增显式 module fixture，初始化和清理共享基线。 |
-| `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/test_get_match_events.py` | 拟新增本接口 pytest 入口、业务处理函数与动态预期。 |
+| `tests/test-league-platform/data/init/竞彩赛程监控基础数据.xlsx` | 模块共享数据 Workbook（原计划为事件专用 Workbook，未采用）。 |
+| `tests/test-league-platform/data/data-bff/接口测试用例_竞彩比赛事件查询.xlsx` | Excel 用例及参数（24 行），预期骨架在主 Sheet。 |
+| `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/conftest.py` | 模块级 `package` fixture `sporttery_monitoring_base_data`，初始化和清理共享基线。 |
+| `tests/test-league-platform/testsuites/data-bff/sporttery_match_monitoring/test_get_match_events.py` | 本接口 pytest 入口、业务处理函数与动态预期。 |
 
 以上 `tests/test-league-platform/` 路径相对于外层 `sdd-league-platform` 仓库；现阶段不创建这些文件，不修改既有代码、配置或 Excel。若实施前发现目标路径已有权威文件，应复核后复用而不重复新建。不新增公共 helper、类、额外场景控制列或子级规则文件；SQL 文件用于人工复核，实施时按现有测试风格在测试脚本内使用同口径参数化查询，不依赖运行时读取此文件。
 
@@ -106,3 +106,24 @@ Workbook 依次保存足球联赛、足球球队、篮球联赛、篮球球队�
 - 2026-11-03：按用户要求取消处理函数传递 `sporttery_event_data`，名称查询改为全表严格唯一。语法、Excel 打开与项目读取、24 条收集通过；开发环境完整串行执行 `9 passed, 15 failed`，失败均为名称对应多场比赛，请求前定位失败，非接口结果失败。测试结束核查七张基础表本次主键无残留。需确认附加的业务定位字段或其他可隔离办法；上次 24 条通过属于修改前结果。
 - 2026-11-03：按用户要求将基础数据及用例定位名称改为专用 `zyd竞彩赛事1/2`、`zyd竞彩球队1～29`，保留原比赛、事件关联和两个接口参数列，不新增日期字段；仍由 fixture 按主键清理。两本 Excel 经 Microsoft Excel 与项目读取校验，24 条均可收集；开发环境完整串行执行 `24 passed`，标准比赛 ID 隔离用例独立连续两次各 `1 passed`。每次运行后检查七张基础表的本次主键及专用赛事、球队名称，均无残留。
 - 2026-11-03：移除与客户端完整 JSON 比较重复的首次响应条数和事件 ID 类型断言，保留 SQL 数据条数前提、时间等价校验及重复查询和只读性校验。模拟缺失、多余、类型和字段错误等响应，确认框架比对或时间校验能够拒绝；实际开发环境完整串行执行 `24 passed`，多事件及无事件用例连续两轮各 `2 passed`，运行后基线数据无残留。
+
+### 2026-12-01 对账：测试仓现状与本方案的差异
+
+本节由 2026-12-01 对测试仓 `develop`（HEAD `cc35465`）只读核对得出，不新增执行结果；上方记录保持原样。
+
+**测试仓已落地**（提交 `67d3ebc` 2026-11-07）：
+
+- 脚本 `testsuites/data-bff/sporttery_match_monitoring/test_get_match_events.py`（67 行）：`assert_event_get` / `assert_event_repeat` / `assert_event_read_only` 3 个处理函数 + 1 行 `test_` 入口，`query` 类型，逻辑行 57，AST 审计通过（2026-12-01 以不连库方式复跑）。
+- 用例表 `data/data-bff/接口测试用例_竞彩比赛事件查询.xlsx`：24 行，参数 Sheet 为 `sportId|int`、`matchId`。
+- 数据全部来自模块共享基线 `data/init/竞彩赛程监控基础数据.xlsx`（18 表）。第五节所述事件专用 Workbook、`sporttery_event_data` fixture、`zyd竞彩赛事/球队` 专用名称、`[赛事, 主队, 客队]` 名称定位均**未采用**。
+
+**实现要点**：
+
+- `matchId` 为非数字字符串时按 `match_no` 查对应项目的竞彩比赛表并替换为整数 ID（找不到即断言失败）。
+- 预期 SQL：`SELECT event_id AS eventId, create_time AS eventTime, reason_title AS title, reason_desc AS exceptionDetail FROM sporttery_match_event WHERE sport_id = %s AND source_id = %s ORDER BY create_time DESC, event_id DESC`。
+- **字段口径与测试方案不同**：测试方案第 13 条及第五节要求标题取 `event_name`（`event_name != reason_title` 时以 `event_name` 为准）；当前脚本预期取 `reason_title`。两者取其一，需确认后同步。
+- `assert_event_repeat` 用同一会话二次请求比对；`assert_event_read_only` 对 `source_id BETWEEN 970001001 AND 970001109 OR source_id = 2147483650` 的事件做前后快照。
+
+**执行证据**（已落盘记录，非本次新跑）：2026-11-13 本机 Allure：24 passed。
+
+**仍待处理**：标题字段口径（`event_name` vs `reason_title`）待确认；确认前，13 号「标题来源」用例的通过不能证明 `event_name` 口径。

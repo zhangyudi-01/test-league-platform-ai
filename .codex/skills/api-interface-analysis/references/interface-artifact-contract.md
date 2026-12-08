@@ -20,7 +20,7 @@ Keep the current module-level `preanalysis/` intact. Do not copy its requirement
       ADC-001-<data-path>.md
 ```
 
-The interface analysis links directly to its question file and any relevant module/API FC/DC cards. No new module manifest is required, but update an existing module index or manifest when paths change. When an analyzed operation has authoritative files under the legacy `interface-analysis/endpoints/` or `interface-analysis/artifacts/` layout, or an interface question file named `03-clarification-questions.md`, migrate or rename only that operation's files, preserving content, answers and status. Update links and retain a single authoritative copy; do not migrate unrelated operations or rename the module-level `preanalysis/03-clarification-questions.md`.
+The interface analysis links directly to its question file and any relevant module/API FC/DC cards. No module-level interface manifest or overview directory is created; the module's interface list is the enumeration of `interfaces/API-*/`. When an analyzed operation has authoritative files under a legacy module-level `interface-analysis/` directory (e.g. `endpoints/`, `artifacts/`), or an interface question file named `03-clarification-questions.md`, migrate or rename only that operation's files into `interfaces/<API-ID>-<slug>/`, preserving content, answers and status. Update links and retain a single authoritative copy; do not migrate unrelated operations, do not recreate the module-level overview directory, and do not rename the module-level `preanalysis/03-clarification-questions.md`.
 
 ### Directory Naming (`<API-ID>-<slug>`)
 
@@ -106,6 +106,8 @@ Each `ADC-xxx` card follows the module Data Closure shape where applicable, but 
 ```
 
 The relationship diagram is navigation only. Record, when applicable, exact table/field roles, complete join predicates, filters, cardinality, null/empty behavior, ordering/aggregation, relevant data profiles, independently derivable expected-result semantics, and safe preparation/cleanup boundaries. Cite the source for each important relation. Never infer a join from names alone. Do not copy the implementation query verbatim and label it an independent oracle.
+
+When defining expected write/read side effects and assertion contracts inside an `ADC` card (such as Envers `audit_*` revisions, optimistic lock `@Version` checks, or `@OperationLog` writes), strictly derive **expected** outcomes from current requirements, explicit user confirmations, and battle-tested legacy common designs (plus OpenAPI fill-ins only where requirements and legacy designs are silent). Never codify newly developed implementation bugs or omissions (e.g., disabled `@Audited`, missing `@Version`, NPE skipping log writes) as expected outcomes in `ADC` contracts; record them strictly as implementation deviations to be exposed by testing.
 
 Every `ADC` card must be linked from its API index and endpoint analysis. The endpoint analysis identifies which behavior groups use it. If it reuses a module `DC`, link that card directly instead of creating a duplicate `ADC`.
 

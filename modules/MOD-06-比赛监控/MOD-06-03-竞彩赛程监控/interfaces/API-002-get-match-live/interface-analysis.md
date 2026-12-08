@@ -9,7 +9,7 @@
 
 ## 2. 分析范围与依据
 
-管理端 BFF 路径 `/data-backend/sporttery/match-monitor/live`；调用关系见[接口总览](../../interface-analysis/00-interface-overview.md)。本接口与列表、事件、备注读写分开，不含来源选择、分页或排序参数。认证字段及失效响应未在此 operation 单独定义，不记录凭据。
+管理端 BFF 路径 `/data-backend/sporttery/match-monitor/live`。本接口与列表、事件、备注读写分开，不含来源选择、分页或排序参数；列表接口的契约见 [API-001 列表接口分析](../API-001-get-match-monitor/interface-analysis.md)。认证字段及失效响应未在此 operation 单独定义，不记录凭据。
 
 | 来源 | 定位及用途 |
 |---|---|

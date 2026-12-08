@@ -30,7 +30,7 @@
 ## 补充分析阶段
 
 - [历史比赛监控复用回顾](../reference-analysis/match-monitoring-reuse-review.md)：历史资料只作为复用参考，不取代当前需求/API 契约。
-- [竞彩接口分析](../interface-analysis/README.md)：五个当前 API 的逐 operation 契约分析；不属于本 Skill 的产物，也不修改 RSU 原文。
+- 单接口契约分析：五个当前 API 的逐 operation 分析、问题单与数据闭包统一位于 `../interfaces/API-001`～`API-005/`（一个接口一个目录）；不属于本 Skill 的产物，也不修改 RSU 原文。模块级旧的 `interface-analysis/` 总览目录已废弃删除，需要接口清单时直接枚举 `interfaces/`。
 
 ## 分析流程
 

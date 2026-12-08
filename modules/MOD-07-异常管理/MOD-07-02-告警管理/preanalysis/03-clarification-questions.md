@@ -7,7 +7,7 @@
 | SRC-MOD | [当前模块需求](./00-module-requirement-pack.md) | 告警管理 6 个子模块需求原文 |
 | CTX | [模块 Context Pack](./01-context-pack.md) | 模块背景、能力、详细逻辑和边界 |
 | RSU-INDEX | [原文需求单元映射](./02-sentence-test-point-map.md) | 受影响的 RSU 映射行 |
-| SRC-PRD13 | [第十三轮 PRD 全文](../../../../global/source-materials/current-requirement/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | 通用规则、异常原因表、操作日志与权限依据 |
+| SRC-PRD13 | [第十三轮 PRD 全文](../../../../global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-13轮冲刺.md) | 通用规则、异常原因表、操作日志与权限依据 |
 | SRC-CODE-TASK-REPO | [TaskRepository](../../../../../../apps/league-platform/coredb-repo/src/main/java/com/league/coredb/repository/TaskRepository.java) | 告警列表原生 SQL 与排序证据 |
 | SRC-CODE-MON-SVC | [MonitorService](../../../../../../apps/league-platform/data-backend/src/main/java/com/league/backend/service/monitor/MonitorService.java) | 备注与异常详情更新实码证据 |
 | SRC-CODE-CHK-SVC | [EventMatchCheckService](../../../../../../apps/league-platform/data-backend/src/main/java/com/league/backend/service/monitor/EventMatchCheckService.java) | 告警核实校验实码证据 |
