@@ -37,6 +37,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\dingtalk_wiki\wiki.p
 
 - `--mark-bg "<颜色>=<符号>"`：可重复传入，兼容 `#RRGGBB`、`rgb(...)`；省略 `=<符号>` 时默认用 `✅`（如 `--mark-bg "#E4EDDB=✅" --mark-bg "#FFF8B9=⭐"`）。自动合并相邻同色片段、跳过删除线 `~~...~~` 废弃项，并剥离冗余 `<span>` 标签。
 - `--carry-marks <旧版MD路径>`：将旧版需求中的 `✅`/`⭐` 标记按标题路径与文本对齐继承到新版，已由颜色规则覆盖的自动去重；若存在无法唯一匹配的条目，在返回 JSON 的 `carryReport.unmatched` 中明列，交给 AI/人工复核。
+- **默认自动本地化正文图片**：`adoc` 导出时会自动在临时签名过期前并发下载正文内所有远程图片到 `--dest` 下的 `assets/` 目录（可通过 `--assets-subdir` 调整，或 `--no-localize-images` 关闭），并将 Markdown 图片链接改写为永久可用的本地相对路径 `assets/<uuid>.png`（同文件名自动复用不重复下载）。
 
 ## 登录态续签
 

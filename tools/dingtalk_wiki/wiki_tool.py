@@ -25,6 +25,7 @@ if __package__ in (None, ""):
         apply_background_marks,
         carry_existing_marks,
         inspect_markdown_colors,
+        localize_markdown_images,
         normalize_color,
     )
 else:
@@ -39,6 +40,7 @@ else:
         apply_background_marks,
         carry_existing_marks,
         inspect_markdown_colors,
+        localize_markdown_images,
         normalize_color,
     )
 
@@ -314,6 +316,8 @@ def fetch_node(
     *,
     dws_config_dir: str = DEFAULT_DWS_CONFIG_DIR,
     include_media: bool = True,
+    localize_images: bool = True,
+    assets_subdir: str = "assets",
     output_name: str = "",
     mark_bg: dict[str, str] | None = None,
     carry_marks_from: Path | None = None,
@@ -364,7 +368,7 @@ def fetch_node(
                 msg, code, _ = classify_dws_error(res)
                 return {"nodeId": nid, "name": name, "status": "error", "error": msg, "errorCode": code}
 
-            if mark_bg or carry_marks_from or strip_spans:
+            if mark_bg or carry_marks_from or strip_spans or localize_images:
                 md_text = tmp_file.read_text(encoding="utf-8", errors="replace")
                 if mark_bg:
                     extra_reports["colorReport"] = inspect_markdown_colors(md_text)
@@ -373,6 +377,10 @@ def fetch_node(
                 elif strip_spans:
                     md_text, mark_stats = apply_background_marks(md_text, {}, strip_spans=True)
                     extra_reports["markStats"] = mark_stats
+                if localize_images:
+                    rel_assets = assets_subdir.replace("\\", "/").strip("/") or "assets"
+                    md_text, img_stats = localize_markdown_images(md_text, dest_path.parent / rel_assets, rel_prefix=rel_assets)
+                    extra_reports["imageStats"] = img_stats
                 if carry_marks_from is not None:
                     old_text = carry_marks_from.read_text(encoding="utf-8", errors="replace")
                     md_text, carry_report = carry_existing_marks(md_text, old_text)
@@ -480,7 +488,9 @@ def main(argv: list[str] | None = None) -> int:
     p_fetch.add_argument("--mark-bg", action="append", default=None, help="Wrap background color in marker, e.g. '#E4EDDB=✅' or '#FFF8B9=⭐' (repeatable)")
     p_fetch.add_argument("--carry-marks", default="", help="Optional path to previous MD file to preserve existing ✅/⭐ marks")
     p_fetch.add_argument("--keep-spans", action="store_true", help="Keep raw HTML <span> tags instead of stripping them")
-    p_fetch.add_argument("--no-media", action="store_true", help="Skip downloading embedded doc media for adoc files")
+    p_fetch.add_argument("--no-localize-images", action="store_true", help="Keep remote OSS image URLs instead of downloading into assets/")
+    p_fetch.add_argument("--assets-subdir", default="assets", help="Subdirectory under --dest for localized Markdown images (default: assets)")
+    p_fetch.add_argument("--no-media", action="store_true", help="Skip downloading extra doc attachments via +media-list")
 
     args = parser.parse_args(argv)
     if args.cmd == "probe":
@@ -523,6 +533,8 @@ def main(argv: list[str] | None = None) -> int:
                 dest_dir,
                 dws_config_dir=dws_dir,
                 include_media=not args.no_media,
+                localize_images=not args.no_localize_images,
+                assets_subdir=args.assets_subdir,
                 output_name=args.output_name,
                 mark_bg=color_map or None,
                 carry_marks_from=carry_path,

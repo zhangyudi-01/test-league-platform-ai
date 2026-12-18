@@ -1,4 +1,4 @@
 interface:
   display_name: "模块需求前置分析"
   short_description: "生成RSU逻辑基线、可选数据闭包与跨项目manifest"
-  default_prompt: "使用 $module-requirement-preanalysis 在模块根目录的 preanalysis 子目录中生成或维护原文保真的前置分析产物和 preanalysis/v1 manifest；先通读需求全文并核对读取完整性、建立模块逻辑，用适用共享规则消疑后再按两遍语义拆分建立 RSU，校验来源、引用、数据闭包和目录契约。"
+  default_prompt: "使用 $module-requirement-preanalysis 在模块根目录的 preanalysis 子目录中生成或维护原文保真的前置分析产物和 preanalysis/v1 manifest；第 1 步先纯读需求全文与全局规则判歧义（不看代码/旧脚本），确立需求口径后第 2 步再后置核对代码、旧脚本与实库，第 3 步对不一致坚持需求口径并按情况 A 显性硬 Bug 入偏差 / 情况 B 存量与跨表及不变量差异抛 pending Q-ID 二分处置，按两遍语义拆分建立 RSU 并完成强校验。"

@@ -7,6 +7,7 @@ from .sources import (
     DocumentSource,
     FENCE_RE,
     HEADING_RE,
+    IMAGE_RE,
     Heading,
     assign_heading_ancestors,
     assign_heading_ends,
@@ -28,11 +29,35 @@ class MarkdownSource(DocumentSource):
         self.headings = self._parse_headings()
         assign_heading_ends(self.headings, self.line_count)
         assign_heading_ancestors(self.headings)
+        self._collect_local_assets()
         self.stats = {
             "source_kind": self.kind,
             "line_count": self.line_count,
             "heading_count": len(self.headings),
         }
+
+    def _collect_local_assets(self) -> None:
+        """Collect local image files referenced by relative Markdown image links."""
+        base_dir = self.path.parent.resolve()
+        text = self.canonical_bytes.decode("utf-8")
+        for raw_target in IMAGE_RE.findall(text):
+            target = raw_target.strip()
+            if not target or target.startswith(("http://", "https://", "data:")):
+                continue
+            normalized = target.replace("\\", "/")
+            if normalized in self.assets or normalized.startswith("/") or ".." in Path(normalized).parts:
+                continue
+            candidate = (base_dir / normalized).resolve()
+            if not candidate.is_relative_to(base_dir) or not candidate.is_file():
+                continue
+            data = candidate.read_bytes()
+            self.assets[normalized] = {
+                "relative_path": normalized,
+                "data": data,
+                "sha256": sha256_bytes(data),
+                "source_name": normalized,
+                "size_bytes": len(data),
+            }
 
     def _parse_headings(self) -> list[Heading]:
         headings: list[Heading] = []

@@ -22,6 +22,11 @@ BANNED_PARAM_KEYS = {
     '参数说明', '测试内容', '描述', '场景', '场景Key', '备注',
     '说明', '字段说明', '用例说明', '预期', '期望结果',
 }
+BANNED_DESC_INTERNAL_RE = re.compile(r'§\s*\d|^\s*TP\d+[a-z]?\s*[:：]', re.IGNORECASE)
+BANNED_DESC_CODE_RE = re.compile(
+    r'\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b|\b(?:data\s*=\s*\[\s*\]|code\s*=\s*-?\d+)\b|==|!=',
+    re.IGNORECASE,
+)
 BANNED_SQL_FUNCS_RE = re.compile(r'\b(?:JSON_OBJECT|COALESCE|NULLIF|REGEXP)\b', re.IGNORECASE)
 SUBQUERY_SQL_RE = re.compile(
     r'\(\s*SELECT\b[\s\S]*?\bFROM\b[\s\S]*?\)\s+AS\b|SELECT\s+\*\s*,[\s\S]*?\bFROM\s*\(',
@@ -687,9 +692,12 @@ def audit_workbooks(
     xl_case = Excel(case_xlsx)
     api_list = xl_case.get_asdict('接口路径')
     param_sheet_keys: set[str] = set()
+    has_desc_col = False
     for api_meta in api_list:
         api_name = api_meta['接口名']
         main_rows = xl_case.get_asdict(api_name)
+        if '描述' in [str(h).strip().split('|', 1)[0] for h in xl_case.file.ws(api_name).row(1)]:
+            has_desc_col = True
         param_sheet = f'{api_name}-参数'
         if param_sheet in xl_case.file.ws_names:
             param_rows = xl_case.get_asdict(param_sheet)
@@ -777,6 +785,23 @@ def audit_workbooks(
             errors.append(
                 f'[参数Sheet混入非请求列] 第 {idx} 条用例参数中包含非契约字段 {polluted}，请移除参数Sheet中的说明列表头'
             )
+
+        if has_desc_col:
+            desc = (c.get('描述') or '').strip()
+            if len(desc) < 15:
+                errors.append(
+                    f'[描述列缺失或过短] 第 {idx} 条用例 ({c.get("测试内容")}) 描述为 {desc!r}，'
+                    '须按“前置场景 + 操作/入参 + 预期业务结果”使用通俗中文写清（不少于 15 字）'
+                )
+            else:
+                if BANNED_DESC_INTERNAL_RE.search(desc):
+                    errors.append(
+                        f'[描述列含内部编号或TP简写] 第 {idx} 条用例 ({c.get("测试内容")}) 描述 {desc!r} 含内部章节号或 TP 简写前缀，请改为非技术人员可读的业务描述'
+                    )
+                if BANNED_DESC_CODE_RE.search(desc):
+                    errors.append(
+                        f'[描述列含代码或数据库术语不直观] 第 {idx} 条用例 ({c.get("测试内容")}) 描述 {desc!r} 含数据库下划线字段或代码表达式，请改用纯中文业务表达'
+                    )
 
     if len(handler_names) > handler_limit:
         errors.append(

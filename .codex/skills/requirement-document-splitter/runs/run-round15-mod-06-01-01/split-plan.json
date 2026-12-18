@@ -1,0 +1,694 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-15T05:20:17.354973+00:00",
+  "config": {
+    "config_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\config\\split-config.local.json",
+    "source": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-15轮冲刺.md",
+    "source_format": "markdown",
+    "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+    "attachments_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments",
+    "scope_headings": [
+      "产品详细功能说明"
+    ],
+    "stop_headings": [
+      "非功能性需求"
+    ],
+    "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round15-mod-06-01-01",
+    "output_name": "00-module-requirement-pack.md",
+    "write_scope": "leaf",
+    "module_dir_pattern": "^(?P<prefix>MOD)-(?P<id>06(?:-01(?:-01)?)?)-(?P<title>(?!\\d+-).+)$",
+    "docx": {},
+    "agent": "none",
+    "agent_scope": "problems",
+    "agent_task": "review",
+    "claude_command": "",
+    "codex_command": ""
+  },
+  "source": {
+    "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-15轮冲刺.md",
+    "kind": "markdown",
+    "raw_sha256": "b7754e81c3e94aa37646d4a348e745b6671497e2a266229ae7124a8bd8b017d3",
+    "canonical_sha256": "b7754e81c3e94aa37646d4a348e745b6671497e2a266229ae7124a8bd8b017d3",
+    "sha256": "b7754e81c3e94aa37646d4a348e745b6671497e2a266229ae7124a8bd8b017d3",
+    "line_count": 4014,
+    "stats": {
+      "source_kind": "markdown",
+      "line_count": 4014,
+      "heading_count": 158
+    },
+    "warnings": [],
+    "docx_options": {}
+  },
+  "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+  "attachments_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments",
+  "scope": {
+    "scope_headings": [
+      "产品详细功能说明"
+    ],
+    "stop_headings": [
+      "非功能性需求"
+    ],
+    "ranges": [
+      {
+        "scope_heading": "**产品详细功能说明**",
+        "scope_heading_line": 56,
+        "stop_heading": null,
+        "stop_heading_line": null,
+        "start_line_index": 56,
+        "end_line_index_exclusive": 4009,
+        "start_line": 57,
+        "end_line": 4009
+      }
+    ],
+    "scope_heading": "**产品详细功能说明**",
+    "scope_heading_line": 56,
+    "stop_heading": null,
+    "stop_heading_line": null,
+    "start_line_index": 56,
+    "end_line_index_exclusive": 4009,
+    "start_line": 57,
+    "end_line": 4009
+  },
+  "write_scope": "leaf",
+  "output_name": "00-module-requirement-pack.md",
+  "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round15-mod-06-01-01",
+  "modules": [
+    {
+      "module_id": "MOD-06",
+      "id_part": "06",
+      "prefix": "MOD",
+      "title": "比赛监控",
+      "normalized_title": "比赛监控",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-06-比赛监控",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": false,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1733,
+          "line_index": 1732,
+          "level": 2,
+          "title": "**比赛监控**",
+          "normalized_title": "比赛监控",
+          "end_line": 2163,
+          "end_line_index_exclusive": 2163,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1733,
+        "line_index": 1732,
+        "level": 2,
+        "title": "**比赛监控**",
+        "normalized_title": "比赛监控",
+        "end_line": 2163,
+        "end_line_index_exclusive": 2163,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1732,
+        "end_line_index_exclusive": 2163,
+        "start_line": 1733,
+        "end_line": 2163
+      },
+      "source_slice_sha256": "86eb2c323fe28f96945c7160747bffd5562396c58a96a5fc18287e5ffb1fd2cc",
+      "link_inventory": {
+        "image_count": 22,
+        "image_targets": [
+          "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png",
+          "assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png",
+          "assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png",
+          "assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png",
+          "assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png",
+          "assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png",
+          "assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png",
+          "assets/4d7d5753-745b-499c-b129-7142cfbe204b.png",
+          "assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png",
+          "assets/b3225721-f191-4937-80e3-cf51a08999f2.png",
+          "assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png",
+          "assets/234bcfba-4d21-4acb-af43-3ac791b02115.png",
+          "assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png",
+          "assets/28b1701d-70db-4932-90a6-126546b04ff0.png",
+          "assets/256a1293-da5f-4625-bdce-6d148c5307a2.png",
+          "assets/ada24895-0941-4575-a19d-34bd86c7d339.png",
+          "assets/17508ad5-7b8c-4c93-a448-d9d4fef017f2.png",
+          "assets/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png",
+          "assets/15b8440e-d958-484e-bde7-4c77ab08c4ad.png",
+          "assets/ebb097c6-bd38-43ca-a673-e087eb92c70c.png"
+        ],
+        "images": [
+          "![image.png](assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png)",
+          "![image.png](assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png)",
+          "![image.png](assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png)",
+          "![image.png](assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png)",
+          "![image.png](assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png)",
+          "![image.png](assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png)",
+          "![image.png](assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png)",
+          "![image.png](assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png)",
+          "![image.png](assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png)",
+          "![image.png](assets/4d7d5753-745b-499c-b129-7142cfbe204b.png)",
+          "![image.png](assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png)",
+          "![image.png](assets/b3225721-f191-4937-80e3-cf51a08999f2.png)",
+          "![image.png](assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png)",
+          "![image.png](assets/234bcfba-4d21-4acb-af43-3ac791b02115.png)",
+          "![image.png](assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png)",
+          "![image.png](assets/28b1701d-70db-4932-90a6-126546b04ff0.png)",
+          "![image.png](assets/256a1293-da5f-4625-bdce-6d148c5307a2.png)",
+          "![image.png](assets/ada24895-0941-4575-a19d-34bd86c7d339.png)",
+          "![image.png](assets/17508ad5-7b8c-4c93-a448-d9d4fef017f2.png)",
+          "![image.png](assets/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png)",
+          "![image.png](assets/15b8440e-d958-484e-bde7-4c77ab08c4ad.png)",
+          "![image.png](assets/ebb097c6-bd38-43ca-a673-e087eb92c70c.png)"
+        ],
+        "link_count": 3,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia",
+          "https://alidocs.dingtalk.com/i/nodes/mweZ92PV6zLANxKqSE6ozKOxVxEKBD6p?utm_scene=team_space&iframeQuery=anchorId%3Duu_mc1pkqt4y9o5oapkl5h",
+          "https://alidocs.dingtalk.com/i/nodes/3NwLYZXWyz05jEDdSjDxb35gVkyEqBQm?utm_scene=team_space"
+        ],
+        "links": [
+          "[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia)",
+          "[数据采集系统PRD文档](https://alidocs.dingtalk.com/i/nodes/mweZ92PV6zLANxKqSE6ozKOxVxEKBD6p?utm_scene=team_space&iframeQuery=anchorId%3Duu_mc1pkqt4y9o5oapkl5h)",
+          "[赛事排序](https://alidocs.dingtalk.com/i/nodes/3NwLYZXWyz05jEDdSjDxb35gVkyEqBQm?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [
+        {
+          "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments\\赛事服务大平台数据模型设计.md",
+          "name": "赛事服务大平台数据模型设计.md",
+          "stem": "赛事服务大平台数据模型设计",
+          "sha256": "9cb24a07da577b8467bfed6e326c73db41fb6adf4bc12acb49479ab268ce2682",
+          "size_bytes": 101789,
+          "normalized_stem": "赛事服务大平台数据模型设计"
+        }
+      ],
+      "source_assets": [
+        {
+          "relative_path": "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "sha256": "03b3e2803ea59c62c90ac9ac601b9adf053036a20e9c4613cee5eeb5893b132c",
+          "source_name": "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "size_bytes": 164361
+        },
+        {
+          "relative_path": "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "sha256": "8edf48590187fdfb3c9211b1a851474d33a999c47ac7a020224226cb5299c4e0",
+          "source_name": "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "size_bytes": 63424
+        },
+        {
+          "relative_path": "assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png",
+          "sha256": "fcb7ad105fb24ca89fd889b62afe38205acc88f6b2bede6574d2ef9135d5f40f",
+          "source_name": "assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png",
+          "size_bytes": 62697
+        },
+        {
+          "relative_path": "assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png",
+          "sha256": "6218a5cea6049268a96e0ed845587e95af5d4c0fb5d1c5ca3d623dd4015c5caa",
+          "source_name": "assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png",
+          "size_bytes": 16440
+        },
+        {
+          "relative_path": "assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png",
+          "sha256": "3e795cd100315d1533b99fb273a2209cdbc49cf28cf91bf22082357cde12bd6d",
+          "source_name": "assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png",
+          "size_bytes": 16853
+        },
+        {
+          "relative_path": "assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png",
+          "sha256": "4b09c9ec5f4e380e1dcea2ca00bcf3d20dc31a13f3e77b833fa2dcc889a51caf",
+          "source_name": "assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png",
+          "size_bytes": 16806
+        },
+        {
+          "relative_path": "assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png",
+          "sha256": "5a484f3da976a2a03a0371c4bd25aa4cb20749a6151119ffcf724235a8a5e0a1",
+          "source_name": "assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png",
+          "size_bytes": 148757
+        },
+        {
+          "relative_path": "assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png",
+          "sha256": "d5c85129ed96753997b1bc6c8998661dce45d8677a770f0d667191188eae39c3",
+          "source_name": "assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png",
+          "size_bytes": 35194
+        },
+        {
+          "relative_path": "assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png",
+          "sha256": "dc84f4b0a45e38426694472aa93bbc3155c48428737a52974160c9e045a4cc0f",
+          "source_name": "assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png",
+          "size_bytes": 34997
+        },
+        {
+          "relative_path": "assets/4d7d5753-745b-499c-b129-7142cfbe204b.png",
+          "sha256": "2bc8d231af62730416762ca049508b95f28e846c82df8c426ca6e66704a63aa1",
+          "source_name": "assets/4d7d5753-745b-499c-b129-7142cfbe204b.png",
+          "size_bytes": 29003
+        },
+        {
+          "relative_path": "assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png",
+          "sha256": "530e174197669ffccec4849c8bb5fbb9ab0768f247c4f47c180bce7cb3904557",
+          "source_name": "assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png",
+          "size_bytes": 59827
+        },
+        {
+          "relative_path": "assets/b3225721-f191-4937-80e3-cf51a08999f2.png",
+          "sha256": "d121904f4af3d1c710cf4e7e3706f45f8ee1fb08c3ac6ff37d6d5f0084f2fb1b",
+          "source_name": "assets/b3225721-f191-4937-80e3-cf51a08999f2.png",
+          "size_bytes": 58271
+        },
+        {
+          "relative_path": "assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png",
+          "sha256": "c186baaa8d9044029139193a957118296a658e5f40f138a89e3ef589392cfd6a",
+          "source_name": "assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png",
+          "size_bytes": 47676
+        },
+        {
+          "relative_path": "assets/234bcfba-4d21-4acb-af43-3ac791b02115.png",
+          "sha256": "84324e92d35b4a97ab64e9955f8b4493cdc4f896c6d03f723c2f0c671bb94dc0",
+          "source_name": "assets/234bcfba-4d21-4acb-af43-3ac791b02115.png",
+          "size_bytes": 98487
+        },
+        {
+          "relative_path": "assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png",
+          "sha256": "6b982d28bbc1aad0b370929b616b5b1da7f9e01bd0cfc87fcd63a3ae724785aa",
+          "source_name": "assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png",
+          "size_bytes": 95310
+        },
+        {
+          "relative_path": "assets/28b1701d-70db-4932-90a6-126546b04ff0.png",
+          "sha256": "4327887052b11a485eb5e8edabd9e2396d142a8b53202a6d1383113d4fda9a6b",
+          "source_name": "assets/28b1701d-70db-4932-90a6-126546b04ff0.png",
+          "size_bytes": 75609
+        },
+        {
+          "relative_path": "assets/256a1293-da5f-4625-bdce-6d148c5307a2.png",
+          "sha256": "cf337df65a168f081432281abde2b09101f8b6c1e7eeb7673bc07bc926d323ea",
+          "source_name": "assets/256a1293-da5f-4625-bdce-6d148c5307a2.png",
+          "size_bytes": 25772
+        },
+        {
+          "relative_path": "assets/ada24895-0941-4575-a19d-34bd86c7d339.png",
+          "sha256": "4836b6a9a85967330384437edd4dd2d6d5d23def6eabbb644351e96dc7032312",
+          "source_name": "assets/ada24895-0941-4575-a19d-34bd86c7d339.png",
+          "size_bytes": 25178
+        },
+        {
+          "relative_path": "assets/17508ad5-7b8c-4c93-a448-d9d4fef017f2.png",
+          "sha256": "6e333ecbb4917fffed84f517557d2ccc6c7f930961467e8706638818dcc623ac",
+          "source_name": "assets/17508ad5-7b8c-4c93-a448-d9d4fef017f2.png",
+          "size_bytes": 93994
+        },
+        {
+          "relative_path": "assets/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png",
+          "sha256": "b1e4c81de79449c86b35f760133d91eda242b20d16e35102b4fd8e1fae66022a",
+          "source_name": "assets/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png",
+          "size_bytes": 68822
+        },
+        {
+          "relative_path": "assets/15b8440e-d958-484e-bde7-4c77ab08c4ad.png",
+          "sha256": "5b9c0a024d651c35502b64127c5d6653a1646f43bdf8699dab1853576fe9a912",
+          "source_name": "assets/15b8440e-d958-484e-bde7-4c77ab08c4ad.png",
+          "size_bytes": 152456
+        },
+        {
+          "relative_path": "assets/ebb097c6-bd38-43ca-a673-e087eb92c70c.png",
+          "sha256": "4a3e96ebb8ab782ec4fad584d94ec3283849e3e2632ff85ab5a14fac3639ef89",
+          "source_name": "assets/ebb097c6-bd38-43ca-a673-e087eb92c70c.png",
+          "size_bytes": 65385
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-06-01",
+      "id_part": "06-01",
+      "prefix": "MOD",
+      "title": "比赛赛程监控",
+      "normalized_title": "比赛赛程监控",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-06-比赛监控\\MOD-06-01-比赛赛程监控",
+      "parent_id": "MOD-06",
+      "depth": 2,
+      "is_leaf": false,
+      "ancestor_titles": [
+        "比赛监控"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1735,
+          "line_index": 1734,
+          "level": 3,
+          "title": "比赛赛程监控",
+          "normalized_title": "比赛赛程监控",
+          "end_line": 2072,
+          "end_line_index_exclusive": 2072,
+          "relative_ancestors": [
+            "比赛监控"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1735,
+        "line_index": 1734,
+        "level": 3,
+        "title": "比赛赛程监控",
+        "normalized_title": "比赛赛程监控",
+        "end_line": 2072,
+        "end_line_index_exclusive": 2072,
+        "relative_ancestors": [
+          "比赛监控"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1734,
+        "end_line_index_exclusive": 2072,
+        "start_line": 1735,
+        "end_line": 2072
+      },
+      "source_slice_sha256": "418cbd7a864f2d9ed99f932edd09476a7a9f945bf4f5d7f3a4739ecc8ca24fa0",
+      "link_inventory": {
+        "image_count": 18,
+        "image_targets": [
+          "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png",
+          "assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png",
+          "assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png",
+          "assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png",
+          "assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png",
+          "assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png",
+          "assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png",
+          "assets/4d7d5753-745b-499c-b129-7142cfbe204b.png",
+          "assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png",
+          "assets/b3225721-f191-4937-80e3-cf51a08999f2.png",
+          "assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png",
+          "assets/234bcfba-4d21-4acb-af43-3ac791b02115.png",
+          "assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png",
+          "assets/28b1701d-70db-4932-90a6-126546b04ff0.png",
+          "assets/256a1293-da5f-4625-bdce-6d148c5307a2.png",
+          "assets/ada24895-0941-4575-a19d-34bd86c7d339.png"
+        ],
+        "images": [
+          "![image.png](assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png)",
+          "![image.png](assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png)",
+          "![image.png](assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png)",
+          "![image.png](assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png)",
+          "![image.png](assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png)",
+          "![image.png](assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png)",
+          "![image.png](assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png)",
+          "![image.png](assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png)",
+          "![image.png](assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png)",
+          "![image.png](assets/4d7d5753-745b-499c-b129-7142cfbe204b.png)",
+          "![image.png](assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png)",
+          "![image.png](assets/b3225721-f191-4937-80e3-cf51a08999f2.png)",
+          "![image.png](assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png)",
+          "![image.png](assets/234bcfba-4d21-4acb-af43-3ac791b02115.png)",
+          "![image.png](assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png)",
+          "![image.png](assets/28b1701d-70db-4932-90a6-126546b04ff0.png)",
+          "![image.png](assets/256a1293-da5f-4625-bdce-6d148c5307a2.png)",
+          "![image.png](assets/ada24895-0941-4575-a19d-34bd86c7d339.png)"
+        ],
+        "link_count": 2,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia",
+          "https://alidocs.dingtalk.com/i/nodes/mweZ92PV6zLANxKqSE6ozKOxVxEKBD6p?utm_scene=team_space&iframeQuery=anchorId%3Duu_mc1pkqt4y9o5oapkl5h"
+        ],
+        "links": [
+          "[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia)",
+          "[数据采集系统PRD文档](https://alidocs.dingtalk.com/i/nodes/mweZ92PV6zLANxKqSE6ozKOxVxEKBD6p?utm_scene=team_space&iframeQuery=anchorId%3Duu_mc1pkqt4y9o5oapkl5h)"
+        ]
+      },
+      "attachment_candidates": [
+        {
+          "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments\\赛事服务大平台数据模型设计.md",
+          "name": "赛事服务大平台数据模型设计.md",
+          "stem": "赛事服务大平台数据模型设计",
+          "sha256": "9cb24a07da577b8467bfed6e326c73db41fb6adf4bc12acb49479ab268ce2682",
+          "size_bytes": 101789,
+          "normalized_stem": "赛事服务大平台数据模型设计"
+        }
+      ],
+      "source_assets": [
+        {
+          "relative_path": "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "sha256": "03b3e2803ea59c62c90ac9ac601b9adf053036a20e9c4613cee5eeb5893b132c",
+          "source_name": "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "size_bytes": 164361
+        },
+        {
+          "relative_path": "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "sha256": "8edf48590187fdfb3c9211b1a851474d33a999c47ac7a020224226cb5299c4e0",
+          "source_name": "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "size_bytes": 63424
+        },
+        {
+          "relative_path": "assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png",
+          "sha256": "fcb7ad105fb24ca89fd889b62afe38205acc88f6b2bede6574d2ef9135d5f40f",
+          "source_name": "assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png",
+          "size_bytes": 62697
+        },
+        {
+          "relative_path": "assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png",
+          "sha256": "6218a5cea6049268a96e0ed845587e95af5d4c0fb5d1c5ca3d623dd4015c5caa",
+          "source_name": "assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png",
+          "size_bytes": 16440
+        },
+        {
+          "relative_path": "assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png",
+          "sha256": "3e795cd100315d1533b99fb273a2209cdbc49cf28cf91bf22082357cde12bd6d",
+          "source_name": "assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png",
+          "size_bytes": 16853
+        },
+        {
+          "relative_path": "assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png",
+          "sha256": "4b09c9ec5f4e380e1dcea2ca00bcf3d20dc31a13f3e77b833fa2dcc889a51caf",
+          "source_name": "assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png",
+          "size_bytes": 16806
+        },
+        {
+          "relative_path": "assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png",
+          "sha256": "5a484f3da976a2a03a0371c4bd25aa4cb20749a6151119ffcf724235a8a5e0a1",
+          "source_name": "assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png",
+          "size_bytes": 148757
+        },
+        {
+          "relative_path": "assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png",
+          "sha256": "d5c85129ed96753997b1bc6c8998661dce45d8677a770f0d667191188eae39c3",
+          "source_name": "assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png",
+          "size_bytes": 35194
+        },
+        {
+          "relative_path": "assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png",
+          "sha256": "dc84f4b0a45e38426694472aa93bbc3155c48428737a52974160c9e045a4cc0f",
+          "source_name": "assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png",
+          "size_bytes": 34997
+        },
+        {
+          "relative_path": "assets/4d7d5753-745b-499c-b129-7142cfbe204b.png",
+          "sha256": "2bc8d231af62730416762ca049508b95f28e846c82df8c426ca6e66704a63aa1",
+          "source_name": "assets/4d7d5753-745b-499c-b129-7142cfbe204b.png",
+          "size_bytes": 29003
+        },
+        {
+          "relative_path": "assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png",
+          "sha256": "530e174197669ffccec4849c8bb5fbb9ab0768f247c4f47c180bce7cb3904557",
+          "source_name": "assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png",
+          "size_bytes": 59827
+        },
+        {
+          "relative_path": "assets/b3225721-f191-4937-80e3-cf51a08999f2.png",
+          "sha256": "d121904f4af3d1c710cf4e7e3706f45f8ee1fb08c3ac6ff37d6d5f0084f2fb1b",
+          "source_name": "assets/b3225721-f191-4937-80e3-cf51a08999f2.png",
+          "size_bytes": 58271
+        },
+        {
+          "relative_path": "assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png",
+          "sha256": "c186baaa8d9044029139193a957118296a658e5f40f138a89e3ef589392cfd6a",
+          "source_name": "assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png",
+          "size_bytes": 47676
+        },
+        {
+          "relative_path": "assets/234bcfba-4d21-4acb-af43-3ac791b02115.png",
+          "sha256": "84324e92d35b4a97ab64e9955f8b4493cdc4f896c6d03f723c2f0c671bb94dc0",
+          "source_name": "assets/234bcfba-4d21-4acb-af43-3ac791b02115.png",
+          "size_bytes": 98487
+        },
+        {
+          "relative_path": "assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png",
+          "sha256": "6b982d28bbc1aad0b370929b616b5b1da7f9e01bd0cfc87fcd63a3ae724785aa",
+          "source_name": "assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png",
+          "size_bytes": 95310
+        },
+        {
+          "relative_path": "assets/28b1701d-70db-4932-90a6-126546b04ff0.png",
+          "sha256": "4327887052b11a485eb5e8edabd9e2396d142a8b53202a6d1383113d4fda9a6b",
+          "source_name": "assets/28b1701d-70db-4932-90a6-126546b04ff0.png",
+          "size_bytes": 75609
+        },
+        {
+          "relative_path": "assets/256a1293-da5f-4625-bdce-6d148c5307a2.png",
+          "sha256": "cf337df65a168f081432281abde2b09101f8b6c1e7eeb7673bc07bc926d323ea",
+          "source_name": "assets/256a1293-da5f-4625-bdce-6d148c5307a2.png",
+          "size_bytes": 25772
+        },
+        {
+          "relative_path": "assets/ada24895-0941-4575-a19d-34bd86c7d339.png",
+          "sha256": "4836b6a9a85967330384437edd4dd2d6d5d23def6eabbb644351e96dc7032312",
+          "source_name": "assets/ada24895-0941-4575-a19d-34bd86c7d339.png",
+          "size_bytes": 25178
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-06-01-01",
+      "id_part": "06-01-01",
+      "prefix": "MOD",
+      "title": "比赛列表",
+      "normalized_title": "比赛列表",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-06-比赛监控\\MOD-06-01-比赛赛程监控\\MOD-06-01-01-比赛列表",
+      "parent_id": "MOD-06-01",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "比赛监控",
+        "比赛赛程监控"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1737,
+          "line_index": 1736,
+          "level": 4,
+          "title": "**（1）比赛列表（15）**",
+          "normalized_title": "比赛列表",
+          "end_line": 1824,
+          "end_line_index_exclusive": 1824,
+          "relative_ancestors": [
+            "比赛监控",
+            "比赛赛程监控"
+          ],
+          "source_info": {}
+        },
+        {
+          "line": 2097,
+          "line_index": 2096,
+          "level": 4,
+          "title": "**（1）比赛列表**",
+          "normalized_title": "比赛列表",
+          "end_line": 2144,
+          "end_line_index_exclusive": 2144,
+          "relative_ancestors": [
+            "比赛监控",
+            "竞彩赛程监控"
+          ],
+          "source_info": {}
+        },
+        {
+          "line": 3528,
+          "line_index": 3527,
+          "level": 4,
+          "title": "**（1）比赛列表**",
+          "normalized_title": "比赛列表",
+          "end_line": 3552,
+          "end_line_index_exclusive": 3552,
+          "relative_ancestors": [
+            "比赛数据维护",
+            "比赛信息管理"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1737,
+        "line_index": 1736,
+        "level": 4,
+        "title": "**（1）比赛列表（15）**",
+        "normalized_title": "比赛列表",
+        "end_line": 1824,
+        "end_line_index_exclusive": 1824,
+        "relative_ancestors": [
+          "比赛监控",
+          "比赛赛程监控"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1736,
+        "end_line_index_exclusive": 1824,
+        "start_line": 1737,
+        "end_line": 1824
+      },
+      "direct_body_range": {
+        "start_line_index": 1736,
+        "end_line_index_exclusive": 1824,
+        "start_line": 1737,
+        "end_line": 1824
+      },
+      "direct_body_sha256": "6e09468c25d0baca9fc8cb7f33ebe8645b1e469cee45a30d2935499377f7c65a",
+      "direct_link_inventory": {
+        "image_count": 2,
+        "image_targets": [
+          "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png"
+        ],
+        "images": [
+          "![image.png](assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png)",
+          "![image.png](assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "6e09468c25d0baca9fc8cb7f33ebe8645b1e469cee45a30d2935499377f7c65a",
+      "link_inventory": {
+        "image_count": 2,
+        "image_targets": [
+          "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png"
+        ],
+        "images": [
+          "![image.png](assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png)",
+          "![image.png](assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "sha256": "03b3e2803ea59c62c90ac9ac601b9adf053036a20e9c4613cee5eeb5893b132c",
+          "source_name": "assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png",
+          "size_bytes": 164361
+        },
+        {
+          "relative_path": "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "sha256": "8edf48590187fdfb3c9211b1a851474d33a999c47ac7a020224226cb5299c4e0",
+          "source_name": "assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png",
+          "size_bytes": 63424
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "mapped": 3,
+    "agent_mapped": 0,
+    "ambiguous": 0,
+    "unmapped": 0,
+    "agent_conflict": 0
+  }
+}

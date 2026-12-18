@@ -6,7 +6,7 @@
 > 1. 本文 —— 业务是什么（背景、术语、数据模型、接口、需求资料权威顺序、测试工程红线）。
 > 2. [`workflow-and-collaboration.md`](./workflow-and-collaboration.md) —— **工程怎么协作**：`test-league-platform-ai`（上游分析/审核）与 `test-league-platform`（下游 pytest 自动化）双仓关系、两条 Skill 链（功能测试链 / 接口测试四件套）、模块目录与 ID 体系、测试工程的 `liuyi` 极简架构约束、常用命令、当前模块进度与新会话接手清单。
 >
-> **形成与更新时间**：2026-10-26（基于全量架构分析报告 V1.0 + 第 12 轮冲刺沉淀 + **第 13 轮冲刺 PRD/PBL/竞彩数据库设计**生成）；2026-12-01 增补双仓协作入口（见上）。
+> **形成与更新时间**：2026-10-26（基于全量架构分析报告 V1.0 + 第 12 轮冲刺沉淀 + **第 13 轮冲刺 PRD/PBL/竞彩数据库设计**生成）；2026-12-01 增补双仓协作入口（见上）；2026-12-18 增补北单赛程「编辑赛事/赛季」后 `manual_season_id` 与赛季球队北单全称统一口径及北单主客队调换与赛果审核方向不变量（§2.3、§7）。
 >
 > **当前迭代主题（第 13 轮冲刺）**：
 > 1. **中国竞彩（Sporttery）全链路接入**：竞彩足球/篮球赛事、球队、赛程、赛果、最新赔率（9 表）、足球历史赔率（5 表）采集与审计（S619/S620/S621）；**竞彩赛事管理**（PBL-632）、**竞彩球队管理**（PBL-633）、**竞彩赛程监控与备注**（PBL-634）。
@@ -191,6 +191,7 @@ global/
   ─▶ 新建赛程批次(bd_batch, batch_type=0)
   ─▶ 个人草稿会话式实时编辑(data-bff real-time/* 维护会话, 6个滑签节点 draftProcessNodes 0~5)
        ├─ 添加比赛(过滤非北单赛事/replace_id非空/主源已删/他奖期正式版禁选)
+       ├─ 编辑赛事(可调整草稿 manual_competition_id / manual_season_id，不回写 s_match；生成正式版前强校验主客队按 manual_season_id 完成 r_season_team 关联)
        ├─ 快速关联赛季球队(r_season_team + 13轮新增【匹配纳米数据源】一键跳转)
        ├─ 让球配置(单场|5|整数, 胜负|99.5|以.5结尾, 联动SportRadar欧赔亚盘)
        ├─ 赛程变更旁路处理(schedule-change: 更新至草稿/不更新/删除)
@@ -476,3 +477,14 @@ sporttery_football_match / sporttery_basketball_match (官方 match_id)
    - 竞彩赛程监控列表中，**未开奖**（`sell_status in (0,1,2,3)`，对应 0待开售/1已开售/2暂停销售/3已停售）显示标准化比赛 `s_match` 的开奖用比分；**已开奖**（`sell_status = 4`）切换为显示竞彩赛程表自身的比分（`half_score`/`full_score` 或篮球 `part_end`）。这一切换点是极高价值的测试点。
 4. **文档滞后与四类依据纪律**：
    - 历史数据库设计 Markdown 与实库存在多处演进差异，遇到文档未明文规定或实库存在例外的场景，严格遵循《必读-测试点编写规范.md》，通过「待确认问题」清单向用户暴露并确认，绝不自行脑补断言。
+5. **北单赛程「编辑赛事/赛季」后 `manual_season_id != s_match.season_id` 的权威口径与造数约束（已确认业务规则）**：
+   - **真实业务前提**：北单赛程草稿管理页从 `s_match` 添加比赛后，可通过【编辑赛事】修改比赛归属的赛事与赛季（同赛事改赛季年，或跨赛事同时改赛事与赛季）；修改仅保存于 `bd_batch_matchup_draft` 并固化到 `bd_batch_matchup.manual_competition_id` / `manual_season_id`，**不会回写** `s_match` 的 `competition_id` / `season_id`。因此，`bd_batch_matchup.manual_season_id != s_match.season_id`（或赛事不同）属于真实合法的业务场景。
+   - **前置强校验与造数约束**：生成正式赛程时的强校验（`BDBatchMatchupFormalValidationService.validateRelationSeasonTeam`）要求主、客队必须在 `r_season_team` 中与赛程 `manual_season_id` 完成赛季关联（否则阻断生成正式赛程）。无论是自动化造数还是功能造数，模拟该场景时都必须保证 `(manual_season_id, home/away_team_id)` 的 `r_season_team` 关联存在。
+   - **分模块展示口径（经产品确认）**：
+     - **草稿列表、正式赛程详情、告警列表、预警列表**：赛事简称与主/客队赛季北单全称均统一按赛程 `manual_season_id` 关联 `m_season` 与 `r_season_team`（`BDBatchMatchupDraftService.initMatchExpansion` 与 `BatchMatchupService.getBDBatchMatchupResponseList` 均按此实现）。
+     - **比赛赛程监控列表（`GET /s-match`）与需关注比赛弹窗（`GET /s-match/attention`）**：因「编辑赛事」为后期新增功能，监控模块仅将**赛事级别、赛事简称**切换为取正式赛程 `bd_batch_matchup.manual_season_id` / `manual_competition_id`，**主/客队赛季北单全称沿用 `s_match.season_id` 关联 `r_season_team`**（即 `BDBatchMatchupDraftService.listDraftMatchExpansionByMatchId` 与 `matchInfoByMatchId` 现行行为；经产品确认监控侧需求不大、暂不改造，**不作为接口缺陷**）。当 `s_match.season_id` 下无关联记录时，接口返回 `null`，前端回退展示 `m_team.name_zh`。
+6. **北单主客队调换与赛果审核方向不变量（已确认业务规则）**：
+   - **两种合法主客队互换来源**：① 创建正式赛程时主动互换主客队（`bd_batch_matchup.team_reverse = 1`），固化正式赛程时将 `s_match.bd_matchup_home_team_id` 设为赛程主队 ID（等于 `s_match.away_team_id`）；② 生成正式赛程后数据源推送主客队交换事件，数据采集/标准化更新 `s_match.home_team_id` / `away_team_id`，同样使得 `s_match.bd_matchup_home_team_id == bd_batch_matchup.home_team_id == s_match.away_team_id`。
+   - **后端判定依据**：后端通过 `s_match.bd_matchup_home_team_id`（`SMatchEntity.buildMatchRelationMatchupTeam()`）识别主客队交换，上述两类合法场景均恒满足 `s_match.bd_matchup_home_team_id == bd_batch_matchup.home_team_id`。
+   - **赛果审核方向与唯一性约束**：监控列表执行赛果审核（`EventMatchCheckService`）时，审核记录 `event_match_check.bd_matchup_home_team_id`（`check_type = 2`）必须与正式赛程 `bd_batch_matchup.home_team_id` 一致（不一致不允许审核），且同一审核人对同一比赛仅维护单条 `check_type = 2` 记录。
+   - **测试造数红线**：构造主客队互换或赛果审核场景时必须同时满足上述不变量，不得构造 `s_match.bd_matchup_home_team_id != bd_batch_matchup.home_team_id`、审核主队与正式赛程主队相反或同账号同比赛多条 `check_type = 2` 记录的伪场景。

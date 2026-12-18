@@ -13,6 +13,7 @@ from dingtalk_wiki.md_highlighter import (
     apply_background_marks,
     carry_existing_marks,
     inspect_markdown_colors,
+    localize_markdown_images,
     normalize_color,
 )
 from dingtalk_wiki.wiki_tool import fetch_node, parse_mark_bg_specs, probe_wiki, resolve_dest_dir, search_wiki
@@ -81,6 +82,39 @@ class TestMarkdownHighlighter(unittest.TestCase):
         self.assertIn("5. ✅【匹配纳米数据源】（十三）✅", out)
         self.assertNotIn("✅✅", out)
         self.assertIn("| ✅基础信息管理✅ | ✅竞彩赛事匹配✅ |", out)
+
+        # Newly struck-out line in newer PRD must NOT have ✅ carried back onto it
+        out_strike, rep_strike = carry_existing_marks("14. ~~已废弃需求~~\n", "14. ✅已废弃需求✅\n")
+        self.assertEqual(out_strike, "14. ~~已废弃需求~~\n")
+        self.assertEqual(rep_strike["unmatchedCount"], 0)
+
+    def test_localize_markdown_images_downloads_reuses_and_rewrites(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            assets_dir = Path(td) / "assets"
+            url1 = "https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/abc/img/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png?Expires=123&Signature=xyz"
+            md = f'原型图：\n![image.png]({url1} "")\n重复引用：![img]({url1})\n'
+            calls: list[str] = []
+
+            def fake_fetch(u: str) -> tuple[bytes, str]:
+                calls.append(u)
+                return b"\x89PNG\r\n\x1a\nfake", "image/png"
+
+            out1, st1 = localize_markdown_images(md, assets_dir, fetcher=fake_fetch)
+            self.assertEqual(st1["totalRefs"], 2)
+            self.assertEqual(st1["uniqueUrls"], 1)
+            self.assertEqual(st1["downloaded"], 1)
+            self.assertEqual(st1["failed"], 0)
+            self.assertEqual(len(calls), 1)
+            self.assertIn("![image.png](assets/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png)", out1)
+            self.assertNotIn("Expires=", out1)
+            self.assertTrue((assets_dir / "12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png").is_file())
+
+            # Second run reuses existing file without re-downloading
+            out2, st2 = localize_markdown_images(md, assets_dir, fetcher=fake_fetch)
+            self.assertEqual(st2["reused"], 1)
+            self.assertEqual(st2["downloaded"], 0)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(out1, out2)
 
 
 class TestDingTalkWikiTool(unittest.TestCase):

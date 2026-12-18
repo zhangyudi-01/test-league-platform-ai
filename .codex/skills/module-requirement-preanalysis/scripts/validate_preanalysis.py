@@ -1118,6 +1118,57 @@ def has_unresolved_dc_wording(card_text: str) -> bool:
     return re.search(r"待确认|未知|未提供", body) is not None
 
 
+CODE_AUTHORITY_PHRASE_RE = re.compile(
+    r"(?:以|按)[^。；;，,（）()\n|]{0,24}(?:代码|源码|实现|SQL|Repository|Service|Controller|后端|旧脚本|测试脚本)[^。；;，,（）()\n|]{0,12}为准",
+    re.IGNORECASE,
+)
+CODE_AUTHORITY_NEGATION_RE = re.compile(
+    r"(?:不得|禁止|严禁|不要|切勿|勿|并非|而非|不能|不会|不可|不应|不(?:仅仅?|单|再|直接|单纯|宜)?$)"
+)
+CODE_AUTHORITY_CONFIRMED_RE = re.compile(r"用户确认|人工确认|需求方确认|产品确认")
+
+
+def find_code_authority_wording(text: str) -> list[tuple[int, str]]:
+    """Return ``(line_no, matched_phrase)`` pairs where prose defers authority to code/SQL."""
+    findings: list[tuple[int, str]] = []
+    fence_char: str | None = None
+    in_resource_index = False
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        fence = re.match(r"^\s*([\x60~]{3,})", raw_line)
+        if fence:
+            current_char = fence.group(1)[0]
+            if fence_char is None:
+                fence_char = current_char
+            elif current_char == fence_char:
+                fence_char = None
+            continue
+        if fence_char is not None:
+            continue
+
+        stripped = raw_line.strip()
+        if re.match(r"^##\s+(?:引用入口|资源索引)\s*$", stripped):
+            in_resource_index = True
+            continue
+        if re.match(r"^##\s+", stripped):
+            in_resource_index = False
+            continue
+        if in_resource_index or stripped.startswith("#"):
+            continue
+
+        cleaned = re.sub(r"“[^”\n]+”|\"[^\"\n]+\"|'[^'\n]+'|「[^」\n]+」", "", raw_line)
+        cleaned = re.sub(r"`([^`\n]+)`", r"\1", cleaned)
+        for clause in re.split(r"[。；;！？!|]", cleaned):
+            if CODE_AUTHORITY_CONFIRMED_RE.search(clause):
+                continue
+            for match in CODE_AUTHORITY_PHRASE_RE.finditer(clause):
+                leading = clause[: match.start()].rstrip()
+                local_leading = re.split(r"[,，]", leading)[-1].rstrip()
+                if CODE_AUTHORITY_NEGATION_RE.search(local_leading):
+                    continue
+                findings.append((line_no, match.group(0)))
+    return findings
+
+
 def extract_section(text: str, heading: str) -> str:
     pattern = re.compile(rf"(?ms)^##\s+{re.escape(heading)}\s*$\n(.*?)(?=^##\s+|\Z)")
     match = pattern.search(text)
@@ -1616,6 +1667,17 @@ def validate_data_closures(
                 )
             if not any(q_status.get(q_id) == "pending" for q_id in card_qs):
                 issues.append(Issue("ERROR", f"{dc_id} blocked status requires at least one pending Q-ID", card_path))
+
+        for warn_line, phrase in find_code_authority_wording(card_text):
+            issues.append(
+                Issue(
+                    "WARN",
+                    f"possible code-as-authority wording '{phrase}'; requirements and confirmed rules "
+                    "must be authoritative, with code differences isolated as 实现观察 or confirmed via Q-ID",
+                    card_path,
+                    warn_line,
+                )
+            )
 
     return len(indexed_ids)
 
@@ -2250,11 +2312,31 @@ def main() -> int:
         for dc_id in expand_ids(text, "DC"):
             if dc_id not in resource_ids:
                 issues.append(Issue("ERROR", f"Context Card references undefined {dc_id}", path))
+        for warn_line, phrase in find_code_authority_wording(text):
+            issues.append(
+                Issue(
+                    "WARN",
+                    f"possible code-as-authority wording '{phrase}'; requirements and confirmed rules "
+                    "must be authoritative, with code differences isolated as 实现观察 or confirmed via Q-ID",
+                    path,
+                    warn_line,
+                )
+            )
 
     for path_key in ("README.md", "01-context-pack.md", "02-sentence-test-point-map.md"):
         validate_fixed_inputs(issues, paths[path_key], texts[path_key], layout.resource_roles)
 
     context_text = texts["01-context-pack.md"]
+    for warn_line, phrase in find_code_authority_wording(context_text):
+        issues.append(
+            Issue(
+                "WARN",
+                f"possible code-as-authority wording '{phrase}'; requirements and confirmed rules "
+                "must be authoritative, with code differences isolated as 实现观察 or confirmed via Q-ID",
+                paths["01-context-pack.md"],
+                warn_line,
+            )
+        )
     if "### 主链路" not in context_text or "### 逻辑说明" not in context_text:
         issues.append(Issue("ERROR", "detailed logic must contain main flow and numbered explanation", paths["01-context-pack.md"]))
 

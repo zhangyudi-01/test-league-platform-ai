@@ -20,7 +20,7 @@
 | V3.3 | 余庶捷<br>李梦童 | 20260915 | M | 默认开奖时间规则调整；<br>监控列表支持切换数据源查看比分；<br>草稿数据源状态过滤 | 第十二轮 |
 | V3.4 | 余庶捷<br>李梦童 | 20261009 | M | 操作日志与系统权限扩展<br>竞彩赛程监控；<br>球队管理流程调整和规则算法优化<br>快捷匹配纳米数据源<br>调整“添加比赛”的展示内容和默认筛选条件； | 第十三轮、第十五轮 |
 | V3.5 | 李梦童 | 20261023 | M | 支持合并导出变更单和变更公告；<br>优化监控列表； | 第十四轮 |
-| V3.6 | 李梦童 |  | M |  | 第十五轮 |
+| V3.6 | 李梦童 | 20261202 | M | 增加提交赛事球队文件的内容展示<br>增加监控的提示弹窗和通知音效<br>增加导出正式赛程校验提示<br>优化赛程比赛列表交互操作 | 第十五轮 |
 
 **注：**修订类别：C=创建，A=新增，M=修改，D=删除。
 
@@ -156,7 +156,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 ### **登录**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b6f192fd-4530-48dd-b5e4-7a07e3199cdf.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=y3v84bBCUlK9wL%2BBRr1zmV%2FfGMc%3D "")![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/5338dad6-50c1-4a91-a48e-8b4b2e5f8c17.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=UUs8dspEC6E9RPtzusdfnhh%2B6Jk%3D "")
+![image.png](assets/b6f192fd-4530-48dd-b5e4-7a07e3199cdf.png)![image.png](assets/5338dad6-50c1-4a91-a48e-8b4b2e5f8c17.png)
 
 
 - **业务规则**
@@ -199,15 +199,20 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 
 - **登录失效操作说明：**
-    1. 用户点击某一操作需要请求接口时，判断此时请求接口的时间减去上次请求接口的时间是否大于配置的时长，若大于，回到登录页面，登录窗口提示“检测到长时间未进行操作，登录失效，请重新登录”；若小于，则请求接口成功。此操作说明不考虑浏览器刷新。![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/MNpQlKpXob4enDvL/img/dc508f10-872a-4927-bfe6-ecaedc1cf062.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=sj4%2FCEDBvxQOd0e5Qwf%2BSfBGbyA%3D "")
+    1. 用户点击某一操作需要请求接口时，判断此时请求接口的时间减去上次请求接口的时间是否大于配置的时长，若大于，回到登录页面，登录窗口提示“检测到长时间未进行操作，登录失效，请重新登录”；若小于，则请求接口成功。此操作说明不考虑浏览器刷新。![image.png](assets/dc508f10-872a-4927-bfe6-ecaedc1cf062.png)
 
 
 
-### 修改密码
+### 修改密码（15）
+- **PBL索引**
+
+PBL656 修改密码
+
+
 - **修改密码**
     1. 强制修改密码&主动修改密码
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/MNpQlKpXob4enDvL/img/604df519-21a6-48ba-91e1-7f6b89ac8c41.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=2nuwAcG7IKropuU3c%2Bk1sxahqto%3D "")
+![image.png](assets/604df519-21a6-48ba-91e1-7f6b89ac8c41.png)
     2. 原密码与系统中的密码不一致时，提示“原密码错误”；
     3. 新密码需由 8-40 个字符组成，否则提示“新密码长度不符”；
     4. 新密码须包含数字、大写字母、小写字母和特殊字符，否则提示“新密码过于简单”；
@@ -219,6 +224,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
     10. 令牌：
         1. 最多输入 6 位数字；
         2. 校验对应的令牌是否正确，不正确时提示“令牌错误”；
+    11. ✅修改密码弹窗支持回车确认；✅
 
 
 
@@ -232,7 +238,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 #### **（1）球队黑名单列表**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6b580062-b720-4526-bb17-d8f6cc5aa825.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=AuoCTOChMsFatwe8mh9%2FICqSjfo%3D "")
+![image.png](assets/6b580062-b720-4526-bb17-d8f6cc5aa825.png)
 
 
 - **查询条件规则**
@@ -246,7 +252,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
     1. 【添加黑名单】点击后弹出弹窗，见下文（2）说明；
     2. 【移除黑名单】选中列表项后按钮可用，未选中列表项按钮置灰禁用；点击弹出弹窗：
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/1a9ae078-8090-4a40-a9ba-8d9fc00db244.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=reyEY0X22KwdAvFA0m47qD9uxc8%3D "")
+![image.png](assets/1a9ae078-8090-4a40-a9ba-8d9fc00db244.png)
         1. 需在输入移除原因点击【确认移除】后将球队移除黑名单；点击取消关闭弹窗；
         2. 移除原因**必填**，未填写时【确认移除】按钮置灰禁用；
         3. 原因最多可输入100个字，超出部分不可输入；
@@ -267,7 +273,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 #### **（2）添加球队黑名单弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/1179e6bb-2aa8-410a-8242-69ef1f01db1c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=dH%2B6U2xFyNnjviHMdYODgZXGpl4%3D "")
+![image.png](assets/1179e6bb-2aa8-410a-8242-69ef1f01db1c.png)
 
 
 - **查询规则**
@@ -288,8 +294,8 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
         7. 设置快捷输入标签，点击标签后标签内容填入输入框，并带分号，可继续手动输入原因；支持点击填入多个标签原因；
         8. 若同时添加多个球队，多个球队黑名单添加原因相同；
         9. 添加原因固定在弹窗下方不随列表滚动
-    3. 未选中列表项按钮置灰禁用，选择列表项后显示当前选中列表项数量，样式如下：![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0727b8e8-c580-4a06-bef3-8a98bc5bc8e5.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=q67xCezIMz4uBaqIybCrDSQbgA8%3D "")
-    4. 点击【添加】判断选择添加的球队是否存在；球队存在完成黑名单添加，关闭弹窗，刷新列表页；球队不存在，完整校验所有选择球队后，添加失败，展示不存在球队信息，添加弹窗不刷新显示用户选择内容：![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/17f708fb-b138-4a47-a35c-bbf0f0275088.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=BVglCDU7Yls7PybxNfNPZnVkrIo%3D "")
+    3. 未选中列表项按钮置灰禁用，选择列表项后显示当前选中列表项数量，样式如下：![image.png](assets/0727b8e8-c580-4a06-bef3-8a98bc5bc8e5.png)
+    4. 点击【添加】判断选择添加的球队是否存在；球队存在完成黑名单添加，关闭弹窗，刷新列表页；球队不存在，完整校验所有选择球队后，添加失败，展示不存在球队信息，添加弹窗不刷新显示用户选择内容：![image.png](assets/17f708fb-b138-4a47-a35c-bbf0f0275088.png)
     5. 点击【取消】关闭弹窗，内容不保存；
 
 
@@ -298,7 +304,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 #### **（1）赛事黑名单列表**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/ef8a31c4-d979-48c8-b406-1c8dd1fdfbdc.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=xO3xm0kCS2a98IzPBXown7qXfI0%3D "")
+![image.png](assets/ef8a31c4-d979-48c8-b406-1c8dd1fdfbdc.png)
 
 
 - **查询条件规则**
@@ -318,7 +324,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 #### **（2）添加赛事黑名单弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/d19b6a60-d1d7-401f-aea8-1544922d5fc1.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Yj9jIfDq6PVutkFsabRK9xWH4Kk%3D "")
+![image.png](assets/d19b6a60-d1d7-401f-aea8-1544922d5fc1.png)
 - **业务规则**
     1. 赛事查询：支持通过输入赛事全称、赛事简称关键字搜索；
     2. 运动查询：支持单选多选全选；选项内容为12种球类；
@@ -329,13 +335,13 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
         4. 列表支持单选、多选、全选，不设分页，滚动展示全部筛选结果；
         5. 已添加为黑名单的赛事选项框置灰禁用；
     4. 添加原因：原因必填，最多可输入50个字，超出部分不可输入；若同时添加多个赛事，多个赛事黑名单添加原因相同；
-    5. 点击【添加】判断选择添加的赛事是否存在；赛事存在完成黑名单添加，关闭弹窗，刷新列表页；赛事不存在，完整校验所有选择赛事后，添加失败，展示不存在赛事信息，添加弹窗不刷新显示用户选择内容：：![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/00b455ae-44a2-4e51-a0a6-03e824ca5df2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Xjoph1eYjb16AftcaS4YeyrJ9Q4%3D "")
+    5. 点击【添加】判断选择添加的赛事是否存在；赛事存在完成黑名单添加，关闭弹窗，刷新列表页；赛事不存在，完整校验所有选择赛事后，添加失败，展示不存在赛事信息，添加弹窗不刷新显示用户选择内容：：![image.png](assets/00b455ae-44a2-4e51-a0a6-03e824ca5df2.png)
 
 
 
 ### **操作记录**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e5ea8213-df50-4db6-b781-9f372dfa8ffa.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=31bfvAGwZvXugYt5jlCywL3vuVE%3D "")
+![image.png](assets/e5ea8213-df50-4db6-b781-9f372dfa8ffa.png)
 
 
 - **查询条件规则**
@@ -353,7 +359,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
     3. 【运动项目】取对应球队或赛事的运动项目；
     4. 【全称】【简称】分别取赛事全称、球队的北单全称，赛事简称、球队北单简称；
     5. 【国家】仅球队黑名单有国家项，赛事黑名单国家列-占位；
-    6. 操作原因：点击【查看】弹出弹窗，弹窗展示内容为该记录的操作类型（移除/添加）及移除/添加原因；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/bd2736bf-614d-4eda-9545-8855503754f6.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2BXUA%2FFMwAE%2FiZVUqOLh3Pr2JU6g%3D "")
+    6. 操作原因：点击【查看】弹出弹窗，弹窗展示内容为该记录的操作类型（移除/添加）及移除/添加原因；![image.png](assets/bd2736bf-614d-4eda-9545-8855503754f6.png)
 
 
 
@@ -362,13 +368,13 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 
 
-![drawio (1).png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/ed8856a5-964e-4b15-89e6-b4367a16f413.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=rnJHBrKW3Cw6VBSYtTjiM7qNNKA%3D "")
+![drawio (1).png](assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png)
 
 
 
 ### **赛程批次管理列表**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/8d2ad84c-9a81-4bb7-8820-1029048ba3e2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=3SRf9x%2BSMnNepxy7dnCXhgBBOt4%3D "")
+![image.png](assets/8d2ad84c-9a81-4bb7-8820-1029048ba3e2.png)
 
 
 - **查询条件规则**
@@ -408,7 +414,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 ### **新建奖期弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9d555476-6bab-4d46-8393-70efe08db1cb.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=D8lWgPTZYEXuK3FD09PbghcOhyk%3D "")![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/YdgOkxRzZdQ2l4BX/img/821db607-c0b1-450d-844d-8ef7745c1b76.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=6lnsR9clU6eW%2Fy9BxNB8fVjbRdQ%3D "")
+![image.png](assets/9d555476-6bab-4d46-8393-70efe08db1cb.png)![image.png](assets/821db607-c0b1-450d-844d-8ef7745c1b76.png)
 - **业务规则**
     1. 奖期号：非必填，默认为空，输入框提示见原型，仅可输入5位数字，超出部分不可输入；不可与同彩票年下同游戏下的已有奖期号重复，弹窗提示：奖期号与同彩票年下同游戏奖期号重复；
     2. 开售时间：必填项，默认为空，点击展开日期时间选择器，选择时间需精确到**分**；选择器日期为空，时间默认显示10:00，支持用户手动修改；
@@ -433,7 +439,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 ### **编辑奖期**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b56ff79f-3456-4e77-a6b1-232f222f97c4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=sRDc1v%2FrD6Lhp%2Bsb%2BoH36vQhFqQ%3D "")![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/YdgOkxRzZdQ2l4BX/img/821db607-c0b1-450d-844d-8ef7745c1b76.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=6lnsR9clU6eW%2Fy9BxNB8fVjbRdQ%3D "")
+![image.png](assets/b56ff79f-3456-4e77-a6b1-232f222f97c4.png)![image.png](assets/821db607-c0b1-450d-844d-8ef7745c1b76.png)
 - **业务规则**
     1. 弹窗内各配置项回显，配置项规则逻辑同新建奖期弹窗；
     2. 开售游戏：
@@ -446,7 +452,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 ### **批次管理**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3d84a30f-4b28-4655-9c00-69d2111f54e9.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=isMhWnL1N%2B2EHqYoOV7ixc%2FK%2BN4%3D "")
+![image.png](assets/3d84a30f-4b28-4655-9c00-69d2111f54e9.png)
 - **操作按钮规则**
     1. 点击【新建批次】弹出弹窗，具体逻辑见后文；
     2. 【调整批次序号】点击后进入批次序号编辑状态：
@@ -454,7 +460,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
         2. 支持拖拽批次序号调整顺序，调整后批次序号更新按正序排列；
         3. 点击保存后调整顺序生效，点击返回弹出二次确认弹出；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9119edd2-e495-4bd5-b247-be4ed6a899c0.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=HmMCUjZBvRWoMApIBmh%2FYuzGwGk%3D "")
+![image.png](assets/9119edd2-e495-4bd5-b247-be4ed6a899c0.png)
 
 
     3. 【导出初版草稿】【导出正式赛程】见后文；
@@ -480,7 +486,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
     2. 【批次编辑】点击弹出编辑批次弹窗；批次开售后不可修改，按钮置灰禁用；
     3. 【草稿】点击跳转至个草稿管理页；
     4. 【草稿比对】拥有权限的用户可见此按钮，点击后弹出弹窗，选择需要比对的草稿点击【比对】后跳转草稿比对页；批次开售后不可比对，按钮置灰禁用；
-    5. 选择比对草稿弹窗：展示包括当前用户的所有在此批次下创建的草稿的账号（暂定）、草稿内比赛数量、草稿内比赛复核状态（若草稿内比赛有未复核比赛，则展示未复核状态），列表支持单选多选全选，仅可选择已复核状态的草稿，未复核状态草稿选项框置灰禁用；若发起比对用户有已复核状态草稿，默认选中；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/97f1f563-3839-4618-9d17-ba0d651d9b7a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=bkCmwWNtHTuHN8TQ%2B0L%2BS1tibi8%3D "")
+    5. 选择比对草稿弹窗：展示包括当前用户的所有在此批次下创建的草稿的账号（暂定）、草稿内比赛数量、草稿内比赛复核状态（若草稿内比赛有未复核比赛，则展示未复核状态），列表支持单选多选全选，仅可选择已复核状态的草稿，未复核状态草稿选项框置灰禁用；若发起比对用户有已复核状态草稿，默认选中；![image.png](assets/97f1f563-3839-4618-9d17-ba0d651d9b7a.png)
     6. 操作锁：
         1. 选择比对弹窗点击【比对】后上锁，同批次下的草稿保存（包括草稿保存和让球配置保存）、草稿比对、开奖时间草稿保存、开奖时间草稿比对功能均不可用；
         2. 解锁：在退出比对页面后解锁当前批次状态，包括手动结束比对状态（取消比对、保存草稿、生成正式版）、在比对页退出登录、比对页关闭页面；若同时存在多个批次比对，可不取消其他批次的操作锁；
@@ -493,8 +499,13 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 
 ### **批次管理页导出功能（15）**
+- **PBL 索引**
 
-列表中未选中批次时各导出按钮置灰禁用；
+PBL657 导出正式版赛程
+
+
+- **业务规则：**
+- 列表中未选中批次时各导出按钮置灰禁用；
 - 统一表格字号、时间格式；
     1. 初版草稿、正式赛程导出文件的表头，单场\+胜负、全游戏、单场\+下半场、单场 四个模板中的单场五个游戏及下方的“不在售”字号暂定为6.5；
     2. 所有导出文件中日期左侧去0，如9月9日，（时间格式保持现状不作调整）
@@ -538,7 +549,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
         2. 判断各批次开奖时间是否配置；未配置弹出提示弹窗“批次\{批次序号\}未配置开奖时间，是否继续导出？”【是】继续导出，【否】关闭弹窗，全部批次均不导出；
         3. 判断各批次的批次内的计划开售时间是否配置；未配置弹出提示弹窗“批次\{批次序号\}未配置批次内计划开售时间，是否继续导出？”【是】继续导出，【否】关闭弹窗，全部批次均不导出；
         4. 判断选中的批次中，各游戏的首场场次编号是否与同奖期内，批次序号小于当前批次的正式批次中 同游戏场次编号连贯；不连贯弹出提示弹窗“当前赛程的首场场次编号与同奖期内之前正式版赛程不连贯，是否继续导出？”【是】继续导出，【否】关闭弹窗，全部批次均不导出；
-        5. ✅判断选中的批次中，是否存在让球为空的比赛，存在提示“批次\{批次序号\}存在让球为空的比赛，是否继续导出？”【是】继续导出，【否】关闭弹窗，全部批次均不导出；（15）✅
+        5. ✅判断选中的批次中，是否存在让球为空的比赛，存在提示“批次\{批次序号\}存在让球为空的比赛，是否继续导出？”【是】继续导出，【否】关闭弹窗，全部批次均不导出；多批次存在让球为空时，仅提示一次，弹窗内批次号按照正序排列，批次号之间“、”分隔；（15）✅
         6. 判断是否有未确认的赛程变更；（本期不考虑）
     3. 表格文件模板：[正式赛程导出模板-含表格尺寸.xlsx](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=pYLaezmVN6aYBbpQSaKEKK7lVrMqPxX6&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)
 需按 选中批次内，比赛的开售游戏 对应游戏模板导出，批次内比赛均未开售的游戏，不展示在导出文件中；
@@ -584,7 +595,7 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
 
 ### 新建/编辑批次
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/f19c7b60-a3ae-491f-8365-b2fd556c689d.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=F%2BmphtRhlZNEQOqmYVSpi2ED7XI%3D "")
+![image.png](assets/f19c7b60-a3ae-491f-8365-b2fd556c689d.png)
 - **业务规则**
     1. 计划开售时间：非必填，默认为空，时间可选择年月日时分；
     2. 运动项目：必选项，默认为空，选项内容为15种球类；
@@ -599,21 +610,23 @@ FTP 设置 3 个文件夹：V2比赛文件、V2赛果文件、V2赛事球队文�
         5. 运动项目：不可取消勾选草稿内已有比赛的运动，取消勾选后点击【保存】弹出提示“不可取消已添加比赛的运动项目”并保留弹窗各配置项；
         6. 新增和编辑运动，奖期未开售胜负过关时，仅可选择足球，其他运动项目置灰不可选择；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/26008fee-662f-4722-8cd9-6ea8b2df9ad2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=04oWZodow2UVaswakEJYMtqRhiM%3D "")
+![image.png](assets/26008fee-662f-4722-8cd9-6ea8b2df9ad2.png)
 
 
 
 
 
-### **草稿管理列表页（十三）**
+### **草稿管理列表页**
 - **PBL 索引**
 
 PBL599 数据源比赛-保存、生成正式版校验
 
 PBL618 快速关联球队--匹配纳米数据源
+
+
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6563b611-dab6-4b5e-ba2d-b96cc6a59080.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=OcnpX8NhbfJ1dMdQ6j4xigTKH6U%3D "")
+![image.png](assets/6563b611-dab6-4b5e-ba2d-b96cc6a59080.png)
 
 
 - **页面展示规则**
@@ -702,15 +715,15 @@ PBL618 快速关联球队--匹配纳米数据源
         18. 点击标识可关联该球队至比赛的赛事的赛季下；点击后判断是否完成匹配：
             5. 若已完成提示“球队已完成匹配，无需继续关联”后取消标识；
             6. 若未匹配，点击弹出弹窗：
-                1. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e0da0c3b-856d-4657-9b73-2bdac755def2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Kp4HZYJMtczpxCZ1MX4FvhYvpMQ%3D "")
+                1. ![image.png](assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png)
                 2. 北单简称，必填，回显m\_team的球队~~简称~~（因暂无简称接口，因此显示球队全称），可输入汉字、字母、数字、字符，简称的字符宽度不超过 16；
                 3. 北单全称，必填，回显m\_team的球队全称，可输入汉字、字母、数字、字符，全称的字符宽度不超过 20；
                 4. 命名类型，非必填，可输入汉字、字母、数字、字符，不超过 20 个字符数；
-                5. ✅【匹配纳米数据源】（十三）✅
-                    1. ✅判断当前球队是否已匹配纳米数据源，未匹配展示按钮，匹配按钮隐藏；✅
-                    2. ✅点击后打开新标签页球队管理--当前球队的匹配球队页；✅
-                    3. ✅匹配球队页默认显示“纳米数据”标签页，球队名称筛选默认填入当前选中球队的球队简称；✅
-                    4. ✅该功能不影响正常关联赛季球队的流程；✅
+                5. 【匹配纳米数据源】
+                    1. 判断当前球队是否已匹配纳米数据源，未匹配展示按钮，匹配按钮隐藏；
+                    2. 点击后打开新标签页球队管理--当前球队的匹配球队页；
+                    3. 匹配球队页默认显示“纳米数据”标签页，球队名称筛选默认填入当前选中球队的球队简称；
+                    4. 该功能不影响正常关联赛季球队的流程；
                 6. 点击【确定】判断球队是否已完成赛季匹配：
                     5. 若已匹配，提示“(本赛季)北单全称为\{球队赛季下北单全称\}的信息已存在”；
                     6. 若未匹配：
@@ -723,7 +736,7 @@ PBL618 快速关联球队--匹配纳米数据源
                         4. 关闭编辑框，提示关联成功，列表页更新取消标识显示；
     13. **补充说明：**用户刷新、调整比赛顺序、添加比赛等操作后（列表需重新渲染的操作），更新球队标识至最新状态；
     14. **官媒外链：**列表中比赛的赛事简称、主队全称、客队全称在基础信息中配置了官方或媒体网站时，显示为超链接的样式；
-        19. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=NxYCUqWAGzAoJgq4zqDtfy5NrGw%3D "")
+        19. ![image.png](assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png)
         20. 赛事链接：通过下拉框选择**当前比赛所在赛季**的赛事官方网站及媒体网站，点击时，系统在新标签页中打开对应网站；优先展示官网链接，后按基础信息配置顺序展示；选项内容：官网链接展示“官方网站”，其他媒体连接取媒体网站名称；
         21. 点击主队全称、客队全称时，系统在新标签页中打开对应球队的官方网站；
         22. 若基础信息未配置网站，赛事、球队展示普通文本样式，不可点击；
@@ -750,11 +763,11 @@ PBL618 快速关联球队--匹配纳米数据源
 - **列表表头筛选规则**
     1. 点击列表标题的【赛事】、【审核】、【复核】、【备注】进行列表的筛选，支持组合筛选：
         1. 【赛事】默认选择全部，按赛事筛选内容排序，支持单选，多选，全选，反选；黑名单赛事展示标识；点击后弹出弹窗，弹窗内容为草稿比赛的全部赛事；赛事筛选排序参考：[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)
-点击弹窗外的区域和【确定】按钮，关闭弹窗，刷新比赛列表，仅显示所选赛事相关的比赛；仅点击【取消】不做筛选，再次进入弹窗选项不变；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/68a7724a-58ec-467b-b475-84af57e1e607.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=4n9fzMUMfsMcxJ7QdVvWFWBc6Jk%3D "")
+点击弹窗外的区域和【确定】按钮，关闭弹窗，刷新比赛列表，仅显示所选赛事相关的比赛；仅点击【取消】不做筛选，再次进入弹窗选项不变；![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)
 
 
         2. 【审核】已审核、未审核；
-        3. 【复核】已复核、未复核；![09dd97e29d127954b53a79103ac9d99.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/562e0566-fe5a-4196-a853-7ed4f7624d00.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=rOAcBVOc5MGqKmzdBL5MGbznFCQ%3D "")
+        3. 【复核】已复核、未复核；![09dd97e29d127954b53a79103ac9d99.png](assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png)
         4. 【备注】有备注、无备注；
 - **操作规则**
     1. 点击【添加比赛】弹出弹窗，具体逻辑见后文；
@@ -826,7 +839,7 @@ PBL618 快速关联球队--匹配纳米数据源
 
 ### **转移赛程弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b07181bf-2ec3-4c7b-9396-0c90c4bd2669.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2BR952wlBMI22GKMvyfhCorRppIs%3D "")
+![image.png](assets/b07181bf-2ec3-4c7b-9396-0c90c4bd2669.png)
 - **业务规则**
     1. 奖期：默认选择当前奖期；下拉选项为当前奖期及奖期开售时间在此之后的奖期：
         1. 奖期展示：奖期号（为空-占位）、奖期开售时间、奖期开售游戏简称（多游戏之间“、”分隔）；
@@ -869,19 +882,21 @@ PBL618 快速关联球队--匹配纳米数据源
 | 15 |  | 判断比赛是否在其他奖期（ID）的正式版中已存在 | 比赛已存在在其他奖期正式版中 |
 |  |  |  |  |
 
-### **添加比赛弹窗（十三）**
+### **添加比赛弹窗（15）**
 - **PBL 索引**
 
-PBL600 数据源比赛-添加比赛列表过滤
+PBL663 赛事筛选调整
+
+
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e4f59946-8cad-40f3-b729-e61576ed0e76.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=jiqPUA3pyrDJJHiOrkzO5JRgJ9w%3D "")
+![image.png](assets/e4f59946-8cad-40f3-b729-e61576ed0e76.png)
 
 
 - **业务规则**
     1. 草稿添加比赛仅支持添加当前批次选中的运动项目；
     2. 列表按默认时间和全部批次选中运动展示比赛；
-    3. ✅列表不显示非北单赛事的比赛；✅
+    3. 列表不显示非北单赛事的比赛；
     4. 选择日期时间：对比赛时间进行筛选，点击展开时间选择器：
         1. 时间精确到分；
         2. 需要根据批次的运动项目判断默认时间：
@@ -898,7 +913,7 @@ PBL600 数据源比赛-添加比赛列表过滤
         4. 不包括足球：默认选中当天12.00至第二天18.00；
         5. 查询的时间跨度不超过15天，超出15天点击【查询】提示“查询时间跨度不超过15天”
     5. 运动项目：支持下拉多选，**选项内容为批次内可添加的运动；**
-    6. **比赛状态：**支持支持下拉多选，选项内容为~~列表中的~~全部比赛状态，✅默认选择**未开赛**；✅
+    6. **比赛状态：**支持支持下拉多选，选项内容为~~列表中的~~全部比赛状态，默认选择**未开赛**；
     7. 点击查询后需查询数据中心符合筛选条件的比赛及黑名单；
     1. 查询结果比赛排序规则：按开赛时间、赛事排序、比赛 ID 顺序排列；赛事排序参考：[比赛列表赛事排序](https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space)
 
@@ -919,15 +934,15 @@ PBL600 数据源比赛-添加比赛列表过滤
     6. **轮次**：默认展示比赛轮次；默认轮次：先取轮次值，轮次为0或空时则取阶段的值；
     7. **比赛状态：**展示查询比赛时间的比赛状态，状态为：待开赛，比赛中，完场，推迟，中断，腰斩，取消，待定；全部状态均可添加至草稿中；
     8. 弹窗不设分页器，支持滚动展示展示全部筛选结果；
-    9. 【赛事筛选】：默认选择全部，按赛事筛选内容排序，支持单选，多选，全选，反选；黑名单赛事展示标识；点击后弹出弹窗，弹窗内容为筛选结果中的所有赛事；赛事筛选排序参考：[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)
-；点击弹窗外的区域和【确定】按钮，关闭弹窗，刷新比赛列表，仅显示所选赛事相关的比赛；仅点击【取消】不做筛选，再次进入弹窗选项不变；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/68a7724a-58ec-467b-b475-84af57e1e607.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=4n9fzMUMfsMcxJ7QdVvWFWBc6Jk%3D "")
+    9. 【赛事筛选】：默认选择全部，按赛事筛选内容排序，支持单选，多选，全选，反选；黑名单赛事展示标识；✅点击后弹出弹窗，弹窗内容为筛选结果中的所有赛事；✅赛事筛选排序参考：[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)
+；点击弹窗外的区域和【确定】按钮，关闭弹窗，刷新比赛列表，仅显示所选赛事相关的比赛；仅点击【取消】不做筛选，再次进入弹窗选项不变；![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)
 
 
     10. 弹窗设置吸底按钮：
         1. 【取消】点击后关闭弹窗；
         2. 【添加】未选择比赛时按钮置灰禁用，选择比赛后按钮可用并显示选中项数量，点击后将选中的比赛添加到个人草稿内，关闭弹窗；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6f35b30d-7c1b-4b46-8304-9be7c9a34429.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=tOn%2BmEDiBpi3v6tzbLrjXGla9mQ%3D "")
+![image.png](assets/6f35b30d-7c1b-4b46-8304-9be7c9a34429.png)
 
 
 
@@ -955,7 +970,7 @@ PBL600 数据源比赛-添加比赛列表过滤
     18. 文件中**不存在**运动项目、赛事简称、开赛时间、球队（不限主客队顺序）相同的比赛；
     19. 系统中**不存在**与文件中运动项目、赛事简称、开赛时间、球队（不限主客队顺序）相同的比赛。（暂只校验 m\_match 表）
 3. 未通过时提示所有未通过项；
-    20. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2665408f-249b-465f-bf36-fa19d584a172.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=pXFapqrrMB475peq5X209Ux%2BDhQ%3D "")
+    20. ![image.png](assets/2665408f-249b-465f-bf36-fa19d584a172.png)
 
 | **分类** | **提示信息** | ~~**展示内容**~~ |
 |----------------------------------------|----------------------------------------------|--------------------------------------------------|
@@ -969,7 +984,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 | 文件内比赛重复 | 比赛在文件内重复 | ~~行数、~~~~赛事简称、开赛时间、主队全称、客队全称~~ |
 | 比赛在系统中已存在 | 比赛在系统中已存在 | ~~行数、~~~~赛事简称、开赛时间、主队全称、客队全称~~ |
 4. 文件解析校验通过后，生成预览界面：
-    21. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/ebc466f2-320f-4523-a805-2856b8a6aa3b.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=ckpTnc7CxPc9Vdm3axhptQpuhzA%3D "")
+    21. ![image.png](assets/ebc466f2-320f-4523-a805-2856b8a6aa3b.png)
 
 
     22. 包含运动项目、赛事简称、赛季年（**赛事下的最新赛季**）、轮次、开赛时间（**补充年份信息**，月份大于等于当前月份时取当前年份，否则取当前年份加一；导入历史比赛可能出错，暂不处理）、主队全称、客队全称、让球和比赛数量，排序同导入文件。
@@ -982,7 +997,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 ### **创建比赛**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/af4adf2a-8f68-46fa-8f23-606d966a8e22.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=04sZi1srW0Rf3LArwEhmm6dEh7o%3D "")
+![image.png](assets/af4adf2a-8f68-46fa-8f23-606d966a8e22.png)
 - **业务规则**
 1. 点击【创建比赛】，弹出比赛信息输入框；
 2. 信息项、校验规则、数据存储同[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m40oglugprsdj0bmwg)
@@ -994,7 +1009,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **修改场次编号弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/28c30653-ab90-47e1-bd69-c76e6b7d86de.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=GqR7IVULeLzG7Cxui4Q0JrLk5u0%3D "")
+![image.png](assets/28c30653-ab90-47e1-bd69-c76e6b7d86de.png)
 - **业务规则**
     1. 根据奖期开售游戏展示可编辑的游戏场次编号，奖期不开售、当前草稿无比赛开售的游戏的游戏隐藏；
     2. 需展示当前批次草稿下，各游戏的起始场次编号；
@@ -1011,7 +1026,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **备注弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/a9bcc834-6f75-4b1c-be16-1ebda2c517b9.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=5oNEq7VJyf8UUCc662RKlNoP2NE%3D "")
+![image.png](assets/a9bcc834-6f75-4b1c-be16-1ebda2c517b9.png)
 - **业务规则**
     1. 标题：比赛的单场场次编号、胜负过关场次编号、下半场场次编号  备注，如原型所示；奖期开售比赛未开售游戏编号-占位；奖期未开售游戏不展示；随开售游戏、比赛顺序调整及时跟新标题内容；
     2. 赛程备注、让球备注：支持展示其他用户备注、编辑当前用户备注：   
@@ -1025,7 +1040,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **编辑赛事**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b88c0d64-a746-4023-8e77-3421407d17d7.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=ZGTftL4dCdkBz5tCgF4lr3C%2BDDI%3D "")
+![image.png](assets/b88c0d64-a746-4023-8e77-3421407d17d7.png)
 - **列表展示规则**
     1. 列表展示所点击的比赛信息，包括：赛事、赛季年、主队、客队；球队名称根据赛事和赛季，显示对应主客队名称：
         1. 选中的赛季，已关联的球队，显示赛季下球队北单全称；
@@ -1046,7 +1061,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **开售游戏**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e061fc47-1bc3-45b4-bb66-19efa66c5dda.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=a6Xpuo61gZoTGY6R9BBC2ZWGXLs%3D "")
+![image.png](assets/e061fc47-1bc3-45b4-bb66-19efa66c5dda.png)
 - **业务规则**
     1. 弹窗展示所有游戏选项，弹窗内选项按比赛默认开售回显；
     2. **奖期未开售的游戏弹窗置灰禁用不可选择；**
@@ -1068,7 +1083,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **让球配置**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/be3a4204-4bd5-4b6f-b4a6-aa0e08035df0.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=jMn47g%2FE7iufZmByaqm9lbaJoFM%3D "")
+![image.png](assets/be3a4204-4bd5-4b6f-b4a6-aa0e08035df0.png)
 
 
 - **展示规则：**
@@ -1138,7 +1153,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **欧赔、亚盘**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/r4mlQ51zDxE7Mlxo/img/f3564d3f-45a1-4395-9f35-fa70891df2e0.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=NsqlksNoCT%2B5iU%2B9PEb7bXstOpc%3D "")
+![image.png](assets/f3564d3f-45a1-4395-9f35-fa70891df2e0.png)
 - **通用业务规则：**
     - 欧赔和亚盘两页中**所有的数据展示顺序均与当前用户草稿的主客队顺序相同**，若草稿主客队顺序调整，则所有数据均需调序转换，具体规则见对应字段要求；
     - 页面显示选中比赛的主客队名称、赛季简称、轮次、全场比分、半场比分、开赛时间；
@@ -1163,13 +1178,13 @@ PBL600 数据源比赛-添加比赛列表过滤
         - 计算公式：赔付率=1/（1/p1\+1/p2\+1/p3)；P分别为三个赔率值；
         - 取原值计算，后四舍五入取小数点后四位，前端显示转为百分比显示，保留小数点后两位；
     - **即时欧赔：**列表展示最新欧赔数据，点击欧赔任意即时数据展示弹窗：
-        - ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/r4mlQ51zDxE7Mlxo/img/b697cc84-513f-43c7-bce6-a73d023dcbc7.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=m59Eqo0xbM3R8v0LdlqRbVG1i%2Bs%3D "")
+        - ![image.png](assets/b697cc84-513f-43c7-bce6-a73d023dcbc7.png)
         - 按变化时间倒序展示；支持手动滚动查看全部指数变化；
         - 弹窗标题：\{公司名称\}指数变化；
         - 数值变化颜色：比上一时间赔率：下降为绿色，上升为红色，不变为默认黑色；上升和下降需要有同颜色箭头“↑”“↓”；
         - 点击弹窗外关闭弹窗；
 - **亚盘规则：**
-    - ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/r4mlQ51zDxE7Mlxo/img/550e193d-c3ea-4786-9dc5-3d93d1f76c35.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=c%2BEsxjTRjAcdwznXIVMEo3eOMdI%3D "")
+    - ![image.png](assets/550e193d-c3ea-4786-9dc5-3d93d1f76c35.png)
     - 展示各赔率公司的初始亚盘和即时亚盘，即时亚盘展示最新的数据；若公司没有亚盘值，不显示在列表中；
     - 列表排序：
         - 默认按序号排列（公司默认顺序）；
@@ -1179,7 +1194,7 @@ PBL600 数据源比赛-添加比赛列表过滤
     - 无亚盘数据时，列表进现实一行，公司名称、亚盘数据均用“-”占位；
     - 当主客队出现顺序交换时，主客队水位交换；盘口原数值前增加负号，在增加负号之后，再做盘口中文转换；
     - **即时盘口：**列表展示最新亚盘数据，点击任意即时数据展示弹窗（包括盘口）：逻辑同欧赔弹窗；
-        - ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/r4mlQ51zDxE7Mlxo/img/31afaac0-767e-4f53-889e-28c8ea092d01.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=9W8B%2FUpCeGxr7JbAYDkdkrhSa5s%3D "")
+        - ![image.png](assets/31afaac0-767e-4f53-889e-28c8ea092d01.png)
     - 盘口转换规则：[亚盘盘口数字转中文盘口名称 — 系统转换规则](https://alidocs.dingtalk.com/i/nodes/ndMj49yWjjgZOEdpcbr4d4PmW3pmz5aA?corpId=ding996055794e6a1c2624f2f5cc6abecb85&iframeQuery=utm_source=portal&utm_medium=portal_move_jump_to_view)
 
 
@@ -1187,7 +1202,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **赛程变更提示及赛程变更操作**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/5ab2cac2-4023-4c9f-9fa7-2dd3c36c70a8.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2BGLcb3pa2PEyL2j4rnDKF%2B8Quj4%3D "")
+![image.png](assets/5ab2cac2-4023-4c9f-9fa7-2dd3c36c70a8.png)
 - **提示弹窗业务规则：**
     1. 点击【赛程变更提示】按钮后弹出弹窗并刷新变更信息，展示当前用户最新的所有未处理变更信息；
     2. 弹窗展示所有未处理的变更信息，按场次编号正序排列（同草稿内赛程顺序）；
@@ -1201,7 +1216,7 @@ PBL600 数据源比赛-添加比赛列表过滤
             3. 早于入稿时间前的变更不计入提示和展示；
     5. 点击“关闭”仅关闭弹窗。
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/876622b1-7125-463b-8146-54aacfe3c0f8.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=jA0BtHDXYMz4e1dmFECPH4epUnY%3D "")
+![image.png](assets/876622b1-7125-463b-8146-54aacfe3c0f8.png)
 - **赛程变更业务规则：**
     1. 点击【赛程变更】后弹出弹窗并刷新变更信息，展示该赛程最新变更信息；
     2. 标题、赛程变动前和变动后信息，同赛程变更提示弹窗；
@@ -1220,7 +1235,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 
 ### **赛程信息变更详情弹窗（作废）**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/57c645fb-5c6f-4884-b581-a2b3f03434e9.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=lr9A7BhihXTXdTXZlQeP1goUJrs%3D "")
+![image.png](assets/57c645fb-5c6f-4884-b581-a2b3f03434e9.png)
 - **业务规则：**
     1. 当前用户草稿下没有赛程变更信息和没有待执行变更时，点击按钮后提示弹窗“草稿暂无赛程信息变更”；
     2. 当有信息变更时点击弹出变更信息弹窗；展示草稿下全部信息变更的异常比赛信息，同比赛的异常展示在一起，比赛之间按场次编号正序排列，比赛下异常之间按照告警时间正序展示；支持按比赛为分类折叠异常信息；
@@ -1265,7 +1280,7 @@ PBL600 数据源比赛-添加比赛列表过滤
 PBL599 数据源比赛-保存、生成正式版校验 
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/97fd572c-6f22-4f5a-9286-6261f5b4f224.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=ygG0RfTzMb63hK%2BYQL0NCKyeLHY%3D "")
+![image.png](assets/97fd572c-6f22-4f5a-9286-6261f5b4f224.png)
 - **比对规则：**
     1. 若选择了发起人的草稿，以发起草稿比对的用户的草稿作为主草稿，若发起人无草稿或未勾选自己的草稿，则取参与比对的最晚保存的草稿为主草稿，按主草稿的比赛顺序展示，同时并取各草稿的比赛并集进行展示；主草稿缺少比赛均按照规则添加至默认位置；
     2. 比对内容：比对所有参与草稿中添加比赛、比赛顺序（各比赛的游戏场次编号）、草稿内游戏起始场次编号、轮次、开赛时间、主客队ID、比赛停售时间、下半场停售时间、让球值、开售游戏、比赛赛事；
@@ -1274,19 +1289,19 @@ PBL599 数据源比赛-保存、生成正式版校验
         1. 赛事、球队黑名单标识在列表、下拉内容、黑三角完整详情中全部正常展示；
         2. 比赛顺序相同，但某项数据不同：~~此数据对应位置输入框标红为空~~；点击后展示比对用户的填写内容，可选择某用户数据填入到比对结果红框内，填入后输入框仍标红示意；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=u88XgOVsqy4lzU%2BrS5wae3uxiw8%3D "")![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2209eab0-c526-4225-a484-70fafcc364bb.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=D25ZTBa%2FC0QUvAyYNPoXLT1Z9aE%3D "")
-        3. 草稿中缺少的比赛整行标红，点击三角查看比对用户的填写内容，缺少比赛的用户用“-”占位；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=fC68qYB6MRVx9QumP%2FysctYrp2k%3D "")
+![image.png](assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png)![image.png](assets/2209eab0-c526-4225-a484-70fafcc364bb.png)
+        3. 草稿中缺少的比赛整行标红，点击三角查看比对用户的填写内容，缺少比赛的用户用“-”占位；![image.png](assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png)
 
 
         4. 场次编号不同（包含比赛在各草稿内顺序不同、开售游戏不同）：仅对应不一致的场次编号标红；**开售游戏不一致**对应游戏场次编号按主草稿开售的游戏状态展示，后续场次编号接之前的场次编号排序；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=31YfCUJERk%2FboqdDf1SgzGSrJfw%3D "")
+![image.png](assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png)
         5. **比对不一致的选线内容排序规则：**第一个展示主草稿用户，剩下的按用户保存草稿时间倒序排；
 
 
         6. 当开赛时间可以下拉选择时，用户在选择开赛时间填入后，停售时间和下半场停售时间改为对应用户的时间；~~开售时间下拉选项内增加停售时间列/下半场停售时间（待定）~~
         7. 仅手动修改停售时间时，不调整开赛时间；
-        8. 比对赛事赛季信息时，比对不一致后赛事标红，展示icon，点击展示用户草稿的赛事和赛季年；不可进行选择；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/898c2750-f292-4b95-a284-3dfb82b9dfca.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Gk1Yhr41LUOcKYCfN%2BXQFNoZ9Lw%3D "")
+        8. 比对赛事赛季信息时，比对不一致后赛事标红，展示icon，点击展示用户草稿的赛事和赛季年；不可进行选择；![image.png](assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png)
 - **页面展示规则：**
     1. 判断：比对批次下所有用户的草稿中存在未确认的信息变更时，展示页面上方提示信息；（暂不实现）
     2. 页面左上方展示当前奖期号、批次序号、比对结果比赛总数（所有比对草稿并集比赛数），若无奖期号-占位；若起始编号重新选择填入，列表中对应游戏场次编号按新编号更新整列编号；
@@ -1314,7 +1329,7 @@ PBL599 数据源比赛-保存、生成正式版校验
                 3. 判断是否出现未开售单场和胜负游戏，但有停售时间；
                 4. 弹出提示弹窗，展示不匹配的比赛信息，点击【返回】关闭弹窗，停留在比对结果页；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6975db99-f065-4732-951a-6aa1cceada60.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=DggCiZTxWOeUqpA06xtn9yeDBM8%3D "")
+![image.png](assets/6975db99-f065-4732-951a-6aa1cceada60.png)
             5. **比对停售时间和下半场停售时间**是否一致，同比赛的两个停售时间不一致给出确认弹窗，列表展示具体不一致的比赛的场次编号，并提示“以下赛程停售时间与下半场停售时间不一致，是否继续保存”；
             6. ✅**检查当前草稿中的比赛主数据源是否发生删除或置换；**存在异常弹窗提示“以下赛程主数据源比赛已删除，是否继续操作?”弹窗中列表展示；弹窗支持用户点击【继续保存】；（在完整校验前进行判断）✅
             7. 校验无误，点击后将比对及调整后的结果覆盖至所有参与比对的个人草稿中，提示“保存成功”后返回批次列表页；未参与比对的草稿不被覆盖；一个人、多个人比对结果无异常没有修改也可保存草稿；覆盖草稿时，赛程均为已审核已复核状态；
@@ -1375,7 +1390,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 
 ### **正式详情**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e2265528-5863-4598-bb3f-935af8a52d53.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=zX8weOYCcJuC8a3wxkjEtlvBwMY%3D "")
+![image.png](assets/e2265528-5863-4598-bb3f-935af8a52d53.png)
 
 
 - **业务规则：**
@@ -1404,7 +1419,7 @@ PBL599 数据源比赛-保存、生成正式版校验
         4. 点击比对判断当前批次是否已开售，否则提示“批次开售后不能进行比对”；
         5. 点击比对判断当前批次是否上锁（赛程草稿比对、开奖草稿比对），若上锁提示“当前批次草稿比对中，不可发起比对”
         6. 当正式赛程和用户草稿不一致时，不可发起比对，发起比对弹窗中需展示用户账号及对应草稿状态“一致/不一致”，不一致选项框禁用
-        7. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9f3204a4-3426-4dfd-a8ef-23fe714065ae.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=bfWyc%2FgZkCqd4%2Bu3Wx2%2BdBxbtyc%3D "")
+        7. ![image.png](assets/9f3204a4-3426-4dfd-a8ef-23fe714065ae.png)
     3. 【导出正式赛程】【导出公告表】同批次管理页对应按钮；[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m9jrabnio0yyqplwdvp)
 
     4. 【上传回执】待定；
@@ -1415,7 +1430,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 
 ### **开奖时间草稿**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2703e587-a03c-4013-ae04-c85e4983afcb.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=f81NMyKJh0HMZ1k3vlJ%2Bo3%2BuvvA%3D "")
+![image.png](assets/2703e587-a03c-4013-ae04-c85e4983afcb.png)
 
 
 - **业务规则：**
@@ -1467,15 +1482,15 @@ PBL599 数据源比赛-保存、生成正式版校验
         20. 左侧节点列表：当开奖时间草稿内有比赛开售下半场游戏时，在勾选全部节点的比赛未开售下半场：
             18. 自动选中当前比赛之前，上一时间全选节点之后的，（暂为实现，后根据使用反馈调整）的场次编号最大的未勾选下半场的节点，且未选择其他游戏时间节点的一场下半场的时间节点；且给出的下半场默认时间同全选节点的比赛默认时间；
             19. 当全部节点取消勾选时，同步取消当前比赛之前最近一场，上一时间全选节点之后，与当前节点开奖时间相同、且未选择其他游戏时间节点的下半场时间节点；
-            20. 例：![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/ac8f544c-774e-4901-a53d-ab46008967a6.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=I4t2xLBozG%2FqzGMw2tJeN0P%2B1pU%3D "")
+            20. 例：![image.png](assets/ac8f544c-774e-4901-a53d-ab46008967a6.png)
         21. 右侧节点列表同之前逻辑；
     10. （二轮冲刺问题3）当存在比赛游戏开奖时间不一致，但无节点展示时，进入开奖时间草稿时提示弹出列表提示：比赛开奖时间有误，请重新配置： “单场\*、胜负\*、下半场\*开奖时间与节点不匹配”；对应比赛赛程列表整行标红；点击【保存】判断是否仍存在该问题，若存在再次展示提示信息；
 - **节点例1**
-    - ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/ebb557ea-3b74-434e-b3a4-5ea62a67eb00.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=1b5O7pF%2Fiz7VvUkEJCqLJXBIgWM%3D "")
+    - ![image.png](assets/ebb557ea-3b74-434e-b3a4-5ea62a67eb00.png)
     - 前4场比赛均为同比赛的游戏开奖时间不同；
     - 第7场比赛（主客队为G g）为比赛时间节点全选，之前比赛无特殊情况，则两个游戏开奖时间相同；
 - **节点例2**
-    - ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3144bd03-cb23-431f-9df6-2d4f77a26243.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=vQneHO%2FWHC3iSiBZsZQrFdRC20g%3D "")
+    - ![image.png](assets/3144bd03-cb23-431f-9df6-2d4f77a26243.png)
     - 前置条件：
         - 1\. 同奖期上个批次（批次1）中单场游戏最后一开奖时间为10:00；胜负最后一开奖时间为13:30
         - 2\. 当前批次第一场（主客队为Aa）的默认开奖时间应为10:00
@@ -1486,7 +1501,7 @@ PBL599 数据源比赛-保存、生成正式版校验
         - 当前批次第三场（主客队为Cc）同上，草稿中同时间，但多节点右侧列表不做合并；开售三个游戏选中两个游戏，则全选节点为不选中状态；
         - 当前批次第四场（主客队为Dd）不受之前比赛开奖时间影响，正常给默认时间14:00；
 - **节点例3**
-    - ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/5b7b09fd-09ba-4573-af92-6460acae1bab.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=OwKr0CCjM%2FKX66bbLr5nF7G2LvE%3D "")
+    - ![image.png](assets/5b7b09fd-09ba-4573-af92-6460acae1bab.png)
     - 前置条件：（同例2）
         - 1\. 同奖期上个批次（批次1）中单场游戏最后一开奖时间为10:00；胜负最后一开奖时间为13:30
         - 2\. 当前批次第一场（主客队为Aa）的默认开奖时间应为10:00
@@ -1515,7 +1530,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 
 ### **开奖时间草稿比对**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/fbfeda65-9063-4ba8-9c53-5b74b2383e73.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=1lA4D%2BrMOQV83g%2F%2B5HnxqFvgmIk%3D "")
+![image.png](assets/fbfeda65-9063-4ba8-9c53-5b74b2383e73.png)
 
 
 - **业务规则：**
@@ -1528,8 +1543,8 @@ PBL599 数据源比赛-保存、生成正式版校验
     5. 草稿不一致详情：
         3. 展示用户账号及用户草稿内 包含不一致时间的完整节点内容，包括个游戏场次编号范围、开奖时间；
         4. 比对不一致的选线内容排序规则：第一个展示主草稿用户，其余按用户保存草稿时间倒序排；
-        5. 当某草稿未配置某开奖时间，其他草稿配置时，未配置的用户各场次编号及开奖时间/占位；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9aEkb5pylapY/img/4ac97799-ade5-4b2e-84f0-b1c9ea54d04a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=dvxZBUyOb5Fk93YwBj%2BBIz22wts%3D "")
-        6. 当开奖时间对应比赛未开售某游戏时，场次编号-占位；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9aEkb5pylapY/img/7dfa3555-9e04-45b6-b095-278d78ef7208.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=pFScvtkDti8JQ6OmjjllHV9BPNo%3D "")
+        5. 当某草稿未配置某开奖时间，其他草稿配置时，未配置的用户各场次编号及开奖时间/占位；![image.png](assets/4ac97799-ade5-4b2e-84f0-b1c9ea54d04a.png)
+        6. 当开奖时间对应比赛未开售某游戏时，场次编号-占位；![image.png](assets/7dfa3555-9e04-45b6-b095-278d78ef7208.png)
     6. 比对一致可保存至正式版，【保存至正式版】按钮可用；
     7. 比对不一致用户需回到个人草稿中修改调整后再次比对，保存按钮置灰禁用；
     8. 保存至正式版后，正式版开奖时间覆盖至每个用户的开奖时间草稿中，返回正式详情页，刷新正式批次列表；
@@ -1538,7 +1553,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 ### **提交比赛文件**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/8e13d950-7cd8-405f-b493-34c6eed175c1.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=l6vrIXdnHMwlaXIxmovn0uOUcPw%3D "")
+![image.png](assets/8e13d950-7cd8-405f-b493-34c6eed175c1.png)
 
 
 - **业务规则**
@@ -1605,7 +1620,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 ### **提交赛事文件**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/fff00f00-33d4-47e0-b687-6f339e30808f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Fp%2BNoBSiv%2FovspvrH%2FwG%2F5k18SQ%3D "")
+![image.png](assets/fff00f00-33d4-47e0-b687-6f339e30808f.png)
 
 
 - **业务规则**
@@ -1628,7 +1643,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 4. 赛事级别为空的赛季，不可勾选；
 5. 勾选的赛季数量不大于 200 条；
 6. 点击【下一步】，展示已选择的赛季列表；
-    14. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dca66a66-91d1-4c42-9f8a-98b6921aa523.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=nqfXgfxrmu8RnaeGxLJMNvXWR1Q%3D "")
+    14. ![image.png](assets/dca66a66-91d1-4c42-9f8a-98b6921aa523.png)
     15. 做以下数据映射：**赛事级别为“无”时，转换成赛事级别“D”**（北单系统不支持级别“无”）。
     16. 点击【下载】/【提交】，生成该批次对应的 json 文件；
         1. json 文件命名方式：league\_\{批次号\}，如：league\_3001.json；
@@ -1661,7 +1676,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 ### **提交球队文件**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/17267246-4e4f-4fad-b3d0-51add3ab56d3.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=URtDYNZU3oDdRPSTDXh0KT8xUOk%3D "")
+![image.png](assets/17267246-4e4f-4fad-b3d0-51add3ab56d3.png)
 
 
 - **业务规则**
@@ -1685,7 +1700,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 3. 未勾选球队时，【下一步】不可点击；
 4. 勾选的球队数量不大于 1000 条；
 5. 勾选赛季，点击【下一步】，展示已选择的球队列表；
-    16. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/27ee1de0-94eb-49db-aa27-37aec96bde6a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=MRWV2a%2BnchAOt0Zsmtlw3R85%2B0Y%3D "")
+    16. ![image.png](assets/27ee1de0-94eb-49db-aa27-37aec96bde6a.png)
     17. 点击【下载】/【提交】，生成该批次对应的 json 文件；
         1. json 文件命名方式：team\_\{批次号\}，如：team\_4001.json；
         2. 批次号为当前系统内最大批次号加 1；
@@ -1719,14 +1734,17 @@ PBL599 数据源比赛-保存、生成正式版校验
 
 ### 比赛赛程监控
 
-#### **（1）比赛列表（十四）（15）**
+#### **（1）比赛列表（15）**
+- **PBL 索引**
+
+PBL658 监控列表提示
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=VMWmraz4tpwzIe3uSvu3qPtLJsQ%3D "")
+![image.png](assets/a8c4814d-9129-4a19-9147-c2f6cdd453c7.png)
 - **业务规则**
 1. 查询条件包括：
     1. 奖期，通过下拉框选择，包含系统中所有的奖期编号及其开售的游戏，按奖期 ID 倒序排列，默认选中当前用户之前选择的奖期，未选择时默认选中 ID 最大的奖期；
-    2. 自动刷新，通过下拉框选择，包含：关、5s、10s、30s、1m、5m，默认为关；✅自动刷新时保留页面勾选的比赛；✅
+    2. 自动刷新，通过下拉框选择，包含：关、5s、10s、30s、1m、5m，默认为关；自动刷新时保留页面勾选的比赛；
     3. 运动项目，支持多选，默认选择全部；
     4. 编号范围，仅可输入数字，最多可输入4位，默认为空，范围支持输入相同编号；
     5. 开赛时间，可选择开始时间和结束时间，显示到分，默认为空，选择日期后默认时间为 00:00:00-23:59:59；
@@ -1794,21 +1812,20 @@ PBL599 数据源比赛-保存、生成正式版校验
 21. 点击列表中的备注，弹出备注框，详见后续章节；
 22. ~~点击列表中的置顶图标，可切换比赛的置顶状态，置顶状态仅对当前用户生效；切换置顶状态后刷新当前列表的排序，页面定位不变。~~
 23. ✅关注比赛统计：（15）✅
-    41. ✅用户进入监控列表（含进入、手动刷新页面，切换奖期）时，系统统计当前奖期内 比赛状态为“未开赛”，且告警、变更、预警、事件、备注五类内容中任意一类计数大于 0 的比赛（后文简称为“关注比赛”）；统计范围为当前奖期的全部比赛，与列表的查询、筛选条件无关；五类内容的统计口径与比赛列表中对应列的口径一致；✅
+    41. ✅用户进入监控列表（含进入、手动刷新页面，切换奖期）时，系统统计当前奖期内 比赛状态为“未开奖”，且告警、变更、预警、事件、备注五类内容中任意一类计数大于 0 的比赛（后文简称为“关注比赛”）；统计范围为当前奖期的全部比赛，与列表的查询、筛选条件无关；五类内容的统计口径与比赛列表中对应列的口径一致；✅
     42. ✅存在“关注比赛”时，比赛列表上方展示按钮，文案为“有 \{N\} 场比赛需关注”，N 为关注的比赛场数，按钮样式见原型；不存在关注的比赛时，不展示该按钮；✅
-    43. ✅点击该按钮，弹出弹窗，标题为“\{奖期号\}期需关注比赛”；弹窗内展示关注的比赛列表，不分页，包括：编号、运动项目、赛事简称、轮次、开赛时间、主队全称、客队全称、告警、变更、预警、事件、备注，各项信息的显示规则与比赛列表一致，按比赛编号正序排列；✅
-    44. ✅五类内容显示对应条数，条数为 0 时显示“0”；✅![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/c1712f78-2c3d-49d1-9d90-5f025539e2f3.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=BNGIctGp9XwSlBsa0XUngRH1qOw%3D "")
-    45. ✅点击【关闭】按钮，关闭弹窗并视为已读，按钮隐藏；已读状态仅对当前用户本次进入有效，不做保存；✅
-    46. ✅已读后不再重新统计计算、不再展示按钮；自动刷新不重新统计；✅
-    47. ✅切换奖期、刷新页面时，重新统计计算，存在关注的比赛时重新展示按钮；✅
-    48. ✅关闭弹窗后，保留监控列表的查询、筛选结果，及滚动条位置。✅
+    43. ✅点击该按钮，弹出弹窗，标题为“\{奖期号\}期需关注比赛”；弹窗内展示关注的比赛列表，不分页，包括：编号、运动项目、赛事简称、轮次、开赛时间、主队全称、客队全称、告警、变更、预警、事件、备注，各项信息的显示规则与比赛列表一致，按比赛编号正序排列；✅![image.png](assets/d5f4fcf7-c839-4d43-9ca4-c723d4a1e1f5.png)
+    44. ✅点击【关闭】按钮，关闭弹窗并视为已读，按钮隐藏；已读状态仅对当前用户本次进入有效，不做保存；✅
+    45. ✅已读后不再重新统计计算、不再展示按钮；自动刷新不重新统计；✅
+    46. ✅切换奖期、刷新页面时，重新统计计算，存在关注的比赛时重新展示按钮；✅
+    47. ✅关闭弹窗后，保留监控列表的查询、筛选结果，及滚动条位置。✅
 
 
 
 #### **（2）填写监控记录**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=hpFy7Wew6A73v9%2BcI6JZ2ARHn2M%3D "")
+![image.png](assets/5b2649d7-d488-4e98-b32d-c8ea7f4bd54d.png)
 
 
 - **业务规则**
@@ -1824,13 +1841,13 @@ PBL599 数据源比赛-保存、生成正式版校验
     7. 变动后开赛时间
         1. 异常类型选择“比赛提前”时显示，支持编辑到分；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Js4bGVZbQ8gZTTbbp3oSOzwmNCE%3D "")
+![image.png](assets/0c3f6a4f-0e4a-4496-9e11-f29f3fd0e610.png)
         2. 异常类型选择“比赛推迟”、“比赛延期”时显示，可选择“待定”，或输入具体时间（必填），支持编辑到分；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=8mZyAT45QEmieofKGV4LLGpAgMM%3D "")
+![image.png](assets/bb8692e5-ebdb-4907-ab74-8cb2776b258a.png)
     8. 变动后比分，异常类型选择“赛果争议”时显示，足球项目可输入半场比分和全场比分，全场比分需大于等于半场比分，非足球项目可输入全场比分，比分需输入数字，范围为\[0,999\]；比分顺序与主客队一致；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=MVCWWdg2oR2qgZqcq%2BYXWm5I30Y%3D "")
+![image.png](assets/5c2070c0-efd3-4d2f-9692-f4722e5fdeb4.png)
 4. 选择新增预警时，展开显示其他输入项，具体包括：
     9. 异常原因，通过级联下拉框选择，~~包括：请选择、天气、球员、球迷、裁判、伤病、健康、交通、政治、战争、其它、赛程、比赛设施、未知，~~默认为请选择，具体内容及排序见[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_mnzvnlj9xgeun19eoia)
 ；
@@ -1849,7 +1866,7 @@ PBL599 数据源比赛-保存、生成正式版校验
 PBL-611，赛果审核支持辅数据源
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=He3gjZy83Gf1s%2FZdQ1VjQCNGjm0%3D "")
+![image.png](assets/3e2f1d31-197d-4372-a98f-c5fd9f0034e8.png)
 
 
 - **业务规则**
@@ -1887,11 +1904,11 @@ PBL-611，赛果审核支持辅数据源
 PBL-611，赛果审核支持辅数据源
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/d0ce076e-13fa-490b-be98-fbeaaee039aa.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=0z91nDC8YlUKNR1G3eHPQKEH7mM%3D "")
+![image.png](assets/d0ce076e-13fa-490b-be98-fbeaaee039aa.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/16f01708-0aec-43b3-b432-91a26e19a4f6.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=o298IkF3%2F4Bh91k8EUS6wv40CPI%3D "")
+![image.png](assets/16f01708-0aec-43b3-b432-91a26e19a4f6.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/4d7d5753-745b-499c-b129-7142cfbe204b.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=HdG7FvZcTo92gGw%2BQbYTGzzgAh8%3D "")
+![image.png](assets/4d7d5753-745b-499c-b129-7142cfbe204b.png)
 - **业务规则**
 1. 勾选比赛，点击【赛果确认】，弹窗显示确认界面，包含所选比赛中编号最小的比赛的赛果确认结果；
     1. 编号、运动项目、赛事简称、轮次、开赛时间、主客队全称显示规则同赛果审核页；~~主客队顺序与北单赛程一致~~~~。~~
@@ -1924,9 +1941,9 @@ PBL-611，赛果审核支持辅数据源
 PBL-611，赛果审核支持辅数据源
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2Bzt6MO0AC6Br%2FBv5EHamFgwiR9Y%3D "")
+![image.png](assets/7c9685d7-2468-4c5f-ae55-3f9f6117f6e8.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b3225721-f191-4937-80e3-cf51a08999f2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=y6vPbNEVLfKx2i6L7SBM8TNyxtE%3D "")
+![image.png](assets/b3225721-f191-4937-80e3-cf51a08999f2.png)
 
 
 - **业务规则**
@@ -1952,7 +1969,7 @@ PBL-611，赛果审核支持辅数据源
 #### **（6）赛果回退**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=QEuGtQYeYUvEivYY%2BegLiVsawtw%3D "")
+![image.png](assets/0f9f1ab6-78f1-44a8-a19b-c45e5adf0686.png)
 
 
 - **业务规则**
@@ -1975,9 +1992,9 @@ PBL-611，赛果审核支持辅数据源
 #### **（9）比赛进程信息**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/234bcfba-4d21-4acb-af43-3ac791b02115.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=L8uHSmPQq5KeB3LtEhDGm92NldM%3D "")
+![image.png](assets/234bcfba-4d21-4acb-af43-3ac791b02115.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/f07668a8-0ae8-4683-af33-52bd879f3ec7.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=4rqjWDBuSxkjAg%2BZxCEme0OkuFA%3D "")
+![image.png](assets/f07668a8-0ae8-4683-af33-52bd879f3ec7.png)
 
 
 
@@ -2021,7 +2038,7 @@ PBL-611，赛果审核支持辅数据源
 #### **（10）备注**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/28b1701d-70db-4932-90a6-126546b04ff0.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=K0SjvQmblVsXUWy9YnQdKiPNsxw%3D "")
+![image.png](assets/28b1701d-70db-4932-90a6-126546b04ff0.png)
 
 
 - **业务规则**
@@ -2037,7 +2054,7 @@ PBL-611，赛果审核支持辅数据源
 #### **（11）赛果表区间段**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/256a1293-da5f-4625-bdce-6d148c5307a2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=DWsL%2Bcoh6dsiZYpSedGyZdZePYE%3D "")![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/ada24895-0941-4575-a19d-34bd86c7d339.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=kfrbqZ8nj1AyLrnQQjCPbaTU8Gk%3D "")
+![image.png](assets/256a1293-da5f-4625-bdce-6d148c5307a2.png)![image.png](assets/ada24895-0941-4575-a19d-34bd86c7d339.png)
 
 
 - **业务规则**
@@ -2056,7 +2073,7 @@ PBL-611，赛果审核支持辅数据源
 ### **赛果确认记录**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/17508ad5-7b8c-4c93-a448-d9d4fef017f2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=s5dStnzHV9gJINrt9F5ot9aK8lI%3D "")
+![image.png](assets/17508ad5-7b8c-4c93-a448-d9d4fef017f2.png)
 
 
 - **业务规则**
@@ -2075,15 +2092,15 @@ PBL-611，赛果审核支持辅数据源
     11. 来源，包括：赛果确认、异常变更；（暂定存在未作废的“退票”、“按实际结果开奖”的异常处理时，来源为“异常变更”，存在多条记录时取最新，否则为“赛果确认”）。
 3. ~~点击列表中的“查看”，显示对应比赛的赛果截图，无截图时不可点击。~~
 
-### ✅竞彩**赛程监控(13)**✅
+### 竞彩**赛程监控**
 
-#### ✅**（1）比赛列表**
+#### **（1）比赛列表**
 - **PBL 索引**
 
 PBL-634，竞彩赛程监控
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=b5SnOr0Slv8REd1gLzFRrUwGUoo%3D "")
+![image.png](assets/12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png)
 
 
 - **业务规则**
@@ -2120,18 +2137,18 @@ PBL-634，竞彩赛程监控
     25. “开奖状态”，包含：未开奖、已开奖，默认全选。
 6. 点击列表中的比赛状态，弹出对应比赛的进程信息，具体规则同“**比赛赛程监控**”章节；
 7. 点击列表中的事件，弹窗显示对应比赛的事件记录，包含：事件时间、标题、异常详情，按事件时间倒序排列；
-    26. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/15b8440e-d958-484e-bde7-4c77ab08c4ad.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=a%2B26EBrnqCbXCTXNDxqxWhbZ%2Fzo%3D "")
+    26. ![image.png](assets/15b8440e-d958-484e-bde7-4c77ab08c4ad.png)
 
 
-8. 点击列表中的备注，弹出备注框，详见后续章节。✅
+8. 点击列表中的备注，弹出备注框，详见后续章节。
 
-#### ✅**（2）备注**
+#### **（2）备注**
 - **PBL 索引**
 
 PBL-634，竞彩赛程监控
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/ebb097c6-bd38-43ca-a673-e087eb92c70c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2B5gA30ES5H20F%2BZXb38nQ10tQ3c%3D "")
+![image.png](assets/ebb097c6-bd38-43ca-a673-e087eb92c70c.png)
 
 
 - **业务规则**
@@ -2142,7 +2159,7 @@ PBL-634，竞彩赛程监控
 2. 当前用户的备注置顶显示，其他用户的备注按备注修改时间正序排列。
 3. 可编辑当前用户的备注信息，最多可输入300 字符；
 4. 点击【保存】，更新当前用户备注信息，关闭弹窗并刷新页面；
-5. 点击【取消】，关闭弹窗，不更新数据。✅
+5. 点击【取消】，关闭弹窗，不更新数据。
 
 ## **异常管理**
 
@@ -2151,7 +2168,7 @@ PBL-634，竞彩赛程监控
 #### **（1）事件列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2fac1759-2282-4221-948b-3d9934daa97c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=1lvQG1h5cPzgB2ptXaDt17JtfSE%3D "")
+![image.png](assets/2fac1759-2282-4221-948b-3d9934daa97c.png)
 
 
 - **业务规则**
@@ -2175,20 +2192,20 @@ PBL-634，竞彩赛程监控
     14. 异常渠道；
     15. 异常详情。
 3. 点击【查看】，显示对应事件的异常详情；
-    16. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/2d395df6-1735-47ba-a87b-30e34b221612.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=XjZE9mqTeCvOZBPIkaG0OQeQmk8%3D "")
+    16. ![image.png](assets/2d395df6-1735-47ba-a87b-30e34b221612.png)
 
 
 4. 点击【重置】按钮，将查询条件重置为默认值，不刷新查询结果。
 
 ### 告警管理
 
-#### **（1）告警列表（13）**
+#### **（1）告警列表**
 - **PBL 索引**
 
-✅PBL-638，异常详情修改✅
+PBL-638，异常详情修改
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/a1b5bbee-9a36-4d99-baaa-b0fe4a1e03f5.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=dYok%2FXijK%2B6p%2BX7i0Z3%2FzhmUBt4%3D "")
+![image.png](assets/a1b5bbee-9a36-4d99-baaa-b0fe4a1e03f5.png)
 
 
 - **业务规则**
@@ -2213,13 +2230,13 @@ PBL-634，竞彩赛程监控
     17. 更新时间，优先显示异常确认的时间，其次为当前用户异常核实的时间，然后是当前记录的更新时间。
 3. 点击【详情】，弹出详情框，详见后续章节；
 4. 未确认状态时，【核实】、【确认】按钮可用，点击时弹出对应的操作框，详见后续章节；
-5. 已确认、已解除时，【备注】、✅【修改】✅按钮可用，点击时弹出备注框，详见后续章节。
+5. 已确认、已解除时，【备注】、【修改】按钮可用，点击时弹出备注框，详见后续章节。
 6. 点击【重置】按钮，则将查询条件重置为默认值，不刷新查询结果。
 
 #### **（2）告警核实**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9e96d9f6-42ef-491f-a7c2-246b1098d0ee.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=izIsk7KKTstZe9jDslukEleG%2B0Y%3D "")
+![image.png](assets/9e96d9f6-42ef-491f-a7c2-246b1098d0ee.png)
 
 
 - **业务规则**
@@ -2245,7 +2262,7 @@ PBL-634，竞彩赛程监控
 #### **（3）异常确认**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/3769c715-2ee0-4e6a-9d5e-6df0160c562b.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=DOBMzEda5lt%2FFs9Ombh84U7UthA%3D "")
+![image.png](assets/3769c715-2ee0-4e6a-9d5e-6df0160c562b.png)
 
 
 - **业务规则**
@@ -2276,7 +2293,7 @@ PBL-634，竞彩赛程监控
 #### **（4）告警详情**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b8071d98-8fc5-4e6c-b638-2360335870a4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=tCkKcDvS0oc8yX3CeFYk8d17X%2BM%3D "")
+![image.png](assets/b8071d98-8fc5-4e6c-b638-2360335870a4.png)
 
 
 - **业务规则**
@@ -2289,7 +2306,7 @@ PBL-634，竞彩赛程监控
 #### **（5）备注**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6f84278f-3af9-4d5d-95b1-dd6eb0713bba.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=fjg2%2BCbBVe2s3BvgX9LkbY84CEw%3D "")
+![image.png](assets/6f84278f-3af9-4d5d-95b1-dd6eb0713bba.png)
 
 
 - **业务规则**
@@ -2298,22 +2315,22 @@ PBL-634，竞彩赛程监控
 3. 点击【保存】，更新备注信息，关闭弹窗并刷新页面；
 4. 点击【取消】，关闭弹窗，不更新数据。
 
-#### ✅**（6）修改详情（13）**✅
+#### **（6）修改详情**
 - **PBL 索引**
 
-✅PBL-638，异常详情修改
+PBL-638，异常详情修改
 - **业务规则**
 1. 点击列表中的【修改】，弹出修改详情框，包含的信息同告警详情；
 2. 异常详情可编辑，支持汉字、字母、数字和字符，长度小于等于 300 个字符数；
 3. 点击【保存】，更新异常详情，关闭弹窗并刷新页面；
-4. 点击【取消】，关闭弹窗，不更新数据。✅
+4. 点击【取消】，关闭弹窗，不更新数据。
 
 ### 预警管理
 
 #### **（1）预警列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/ccd41712-5b6a-44a8-997c-c793a0978337.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=IkWHcw%2Fpc5uXqVMyQ%2Foi47oLs4U%3D "")
+![image.png](assets/ccd41712-5b6a-44a8-997c-c793a0978337.png)
 
 
 - **业务规则**
@@ -2335,7 +2352,7 @@ PBL-634，竞彩赛程监控
 #### **（2）预警详情**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/f61c6dd0-71e6-446d-b236-dac893817c6a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=7i6KJX2QS9EM2BCmgv0JukQtR%2Bc%3D "")
+![image.png](assets/f61c6dd0-71e6-446d-b236-dac893817c6a.png)
 
 
 - **业务规则**
@@ -2345,7 +2362,7 @@ PBL-634，竞彩赛程监控
 #### **（3）备注**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/1e0617c3-535b-4550-9843-70c74b4f6d13.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=xVMfYBW8lGA3xi%2BpZn6oUqwVsrE%3D "")
+![image.png](assets/1e0617c3-535b-4550-9843-70c74b4f6d13.png)
 
 
 - **业务规则**
@@ -2356,13 +2373,13 @@ PBL-634，竞彩赛程监控
 
 ## **变更管理**
 
-### **异常变更（十四）**
+### **异常变更**
 
 [我的流程图]
 
 #### **（1）异常变更列表**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/4e7580d1-14a3-439d-bc28-a7daa620524d.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=twoI8HooWLbQpqWYdLKGFzrZdBk%3D "")
+![image.png](assets/4e7580d1-14a3-439d-bc28-a7daa620524d.png)
 - **查询条件规则**
     1. 奖期号：支持通过奖期号关键字模糊查询，默认为空；
     2. 比赛编号：支持通过比赛编号关键字模糊查询，默认为空（奖期号-流水号-开售游戏-比赛id）；
@@ -2374,7 +2391,7 @@ PBL-634，竞彩赛程监控
     2. 比赛编号：展示该异常比赛涉及的全部已开售的奖期\+流水（10位），多个编号之间按流水号正序排列，比赛编号之间逗号分隔；
     3. 场次编号：展示比赛开售游戏的场次编号，未开售游戏-占位；（上线前下半场场次编号和下半场停售时间列隐藏）
     4. 赛事、开赛时间、主客队、停售时间、下半场停售时间同正式版赛程；
-    5. 停售时间：当比赛存在多个停售时间时，展示样式如图![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e60f4954-c055-4665-8b86-170fb9f9bd38.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=B7f2UL%2FpIelBT5sJaqu6uhNv1pU%3D "")
+    5. 停售时间：当比赛存在多个停售时间时，展示样式如图![image.png](assets/e60f4954-c055-4665-8b86-170fb9f9bd38.png)
     6. 异常类型、异常确认时间取确认为异常时的对应的类型和时间，时间展示截止至分；
     7. 处理操作：展示每个变更记录对应的操作，未处理展示待处理；
     8. 操作时间：取用户进行处理操作的时间，展示时间精确到分，待处理的操作时间-占位；
@@ -2401,40 +2418,40 @@ PBL-634，竞彩赛程监控
         4. 选中变更状态为待执行、已完成的异常时点击后提示“确认失败，待执行或已完成确认的异常不可确认”
         5. 选中执行中的异常，点击按钮后弹出二次确认弹窗“确认完成后不可对异常进行任何修改，是否确认完成变更？”确认后将选中异常的变更状态调整为已完成；
         6. 异常下最新一条处理为作废状态时，该异常不可确认完成确认，提示“确认失败，异常最新处理作废时不可确认”
-    2. 【导出变更单】✅（长边页边距预留1cm装订位置）✅未选择比赛时按钮禁用，选择后点击导出；在已有处理操作时，根据异常类型和变更内容导出变更单或争议赛果确认单，在未处理异常时，异常类型导出对应变更单~~或异常赛果处理单~~（赛果争议类型的异常也导出为变更单）；支持在未做变更处理时导出变更单；
+    2. 【导出变更单】（长边页边距预留1cm装订位置）未选择比赛时按钮禁用，选择后点击导出；在已有处理操作时，根据异常类型和变更内容导出变更单或争议赛果确认单，在未处理异常时，异常类型导出对应变更单~~或异常赛果处理单~~（赛果争议类型的异常也导出为变更单）；支持在未做变更处理时导出变更单；
         7. 判断比赛是否执行处理操作或已作废，若作废全部变更单不可导出，提示“导出失败，选中项存在已作废操作~~”~~
         8. 判断选中的异常中处理操作为“记录在案”， 若存在，提示“记录在案的比赛不可导出”
         9. 判断无误后，导出选中比赛的变更单为同一文件；
         10. 文件命名规则：变更单\+导出日期，如：变更单20250101；
-        11. ✅需要判断选中的比赛中是否存在满足合并条件，满足合并条件的比赛合并导出，单页最多合并6场比赛，超出后另起新表导出，不满足合并条件的比赛单独导为一张表（同现有规则，单独一个sheet）；✅
-        12. ✅合并条件和规则：✅
-            1. ✅同奖期号（draw\_no）、同类型异常、同赛事、同赛季支持合并；✅
-            2. ✅同一场比赛有多个相同异常，且都选中后导出，变更单需要对比赛去重，保留最晚的操作（记录操作时间）；✅
+        11. 需要判断选中的比赛中是否存在满足合并条件，满足合并条件的比赛合并导出，单页最多合并6场比赛，超出后另起新表导出，不满足合并条件的比赛单独导为一张表（同现有规则，单独一个sheet）；
+        12. 合并条件和规则：
+            1. 同奖期号（draw\_no）、同类型异常、同赛事、同赛季支持合并；
+            2. 同一场比赛有多个相同异常，且都选中后导出，变更单需要对比赛去重，保留最晚的操作（记录操作时间）；
         13. sheet页命名规则：
-            3. ✅合并比赛表：奖期号-北单赛季简称\{比赛场数\}场（sheet页页码），如：25063-西甲3场（1）✅
+            3. 合并比赛表：奖期号-北单赛季简称\{比赛场数\}场（sheet页页码），如：25063-西甲3场（1）
             4. 单比赛表：奖期号-编号（流水号左侧去0）（sheet页页码），如：25063-342、25063-42（1），比赛有多个比赛编号时奖期号流水号之间“、”分隔；
-            5. ✅sheet页排序：合并表按赛事id正序排列，同赛事间按比赛编号流水号正序排列；✅单比赛表按异常确认时间倒序排列，相同确认时间时无排序要求；合并表排列在单比赛表前
+            5. sheet页排序：合并表按赛事id正序排列，同赛事间按比赛编号流水号正序排列；单比赛表按异常确认时间倒序排列，相同确认时间时无排序要求；合并表排列在单比赛表前
         14. 文件模板：除争议赛果外，其余变更的标出模板为：[比赛变更模版 (带宽高).xlsx](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=yQod3RxJKM2R57YAtP1LEnAEWkb4Mw9r&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)
 的变更单页；争议赛果导出模板为模板中的争议赛果处理单页
         15. 变更单说明：
             6. 接收时间、处理完成时间：取导出时间的年份；
-            7. 制单日期取处理当前异常的操作时间的日期单比赛，✅合并比赛取最后合并比赛中最晚的一条<u>操作时间</u>✅，仅为年月日，若确认日期为空此处为空；
+            7. 制单日期取处理当前异常的操作时间的日期单比赛，合并比赛取最后合并比赛中最晚的一条<u>操作时间</u>，仅为年月日，若确认日期为空此处为空；
             8. NO.\*：~~具体\*为当日导出的变更单序号，每日由1开始排序，同时导出多份变更单为一个文件时，需按sheet页顺序升序给出序号；~~
             9. 销售期号：比赛的奖期号；比赛有多个奖期号时去重展示，奖期号之间正序排列逗号分隔；（261028备注：目前无比赛有多奖期号的情况；）
-            10. 赛事变动种类：取比赛异常类型：比赛提前、赛事延期、比赛中断、比赛腰斩、比赛取消、球队变更、赛果争议；✅其中比赛推迟的异常，导出为赛事延迟，比赛延期导出为赛事延期；✅
+            10. 赛事变动种类：取比赛异常类型：比赛提前、赛事延期、比赛中断、比赛腰斩、比赛取消、球队变更、赛果争议；其中比赛推迟的异常，导出为赛事延迟，比赛延期导出为赛事延期；
             11. 赛程信息：
                 1. 比赛编号：展示比赛完整比赛编号，如25051-0004-A101107；若多比赛编号，比赛编号之间“，”分隔，按流水号升序排列；
                 2. 场次编号：展示比赛开售游戏的场次编号，未开售游戏编号/占位；
                 3. 运动项目：取比赛的运动；
                 4. 赛事名称：取赛事关联赛季的北单简称；
                 5. 对阵球队：主队VS客队，主客队名称取正式赛称中关联赛季球队的北单全称；
-                6. ✅合并比赛赛程排序：单页最多合并6场比赛，合并的比赛按比赛编号流水号最小值正序顺序排列；✅
+                6. 合并比赛赛程排序：单页最多合并6场比赛，合并的比赛按比赛编号流水号最小值正序顺序排列；
             12. 原因：
-                7. ✅合并比赛：合并的同一张表格内全部比赛的异常详情去重，后按比赛编号流水号最小值正序顺序排列，每个原因单起一行；✅
+                7. 合并比赛：合并的同一张表格内全部比赛的异常详情去重，后按比赛编号流水号最小值正序顺序排列，每个原因单起一行；
                 8. 单独比赛： 导出内容为异常详情的全部内容；
             13. 确认时间：
                 9. 单比赛：取处理当前异常的操作时间；未处理导出时时间为空；
-                10. ✅合并比赛：取最后合并比赛中最晚的一条<u>操作时间</u>；未处理导出时时间为空；✅
+                10. 合并比赛：取最后合并比赛中最晚的一条<u>操作时间</u>；未处理导出时时间为空；
             14. 文件需横版打印；
         16. 争议赛果处理单说明：
             15. 期号取奖期号；比赛有多个奖期号时去重展示，奖期号之间正序排列逗号分隔；
@@ -2462,56 +2479,56 @@ PBL-634，竞彩赛程监控
             24. 开售三个游戏：足球单场、胜负过关与下半场比分\*\*\*\*\*\*\*通知
         28. 【复赛时间】填写监控记录中-变动后开赛时间 ”选择“待定”时，时间XX占位，填入了具体时间时，取具体的时间
         29. 当选中多条异常导出时，文件名后增加“（压缩包内文件序号）”，如“足球单场与胜负过关25104期竞猜阿职联延期通知（1）”，~~导出单条异常不加序号；~~
-        30. ✅当多选异常导出时，按合并条件对选中异常分组处理导出：✅
-            25. ✅满足全部合并条件的异常，合并导出为一条变更公告（一个txt文件）；✅
-            26. ✅选中异常可能形成多个合并组，各合并组分别导出为各自的公告文件，组与组之间不再合并；✅
-            27. ✅不满足合并条件的异常，不参与合并，仍按单条异常分别导出为多个txt文件；✅
-            28. ✅合并导出的文件与单条导出的文件可以共存，本次导出的全部txt文件统一打包为一个压缩包，压缩包命名规则不变；✅
-            29. ✅各文件命名及文件序号规则同原需求；✅
-        31. ✅**合并条件：**✅**（8个条件）**
-            30. ✅**同奖期号（draw\_no）；**✅
-            31. ✅**同赛事赛季；**✅
-            32. ✅**同运动项目；**✅
-            33. ✅**同异常类型；**✅
-            34. ✅**同“其他数据情况”（有无新开赛时间、复赛时间）**✅
-            35. ✅**同处理操作及同具体操作内容**：✅
-                11. ✅处理操作为**调整停售时间**时，比赛原✅**各游戏**✅停售时间、变更后开赛时间、具体操作内容为变更后的✅**各游戏**✅停售时间，需各比赛一致；✅
-                12. ✅处理操作为**开奖延后**时，具体操作内容为变更后的开奖时间，需各比赛一致（开售多个游戏类型时，各比赛的同一游戏开奖时间一致即可，不要求各游戏之间时间一致）；多比赛相同变更后开奖时间的可以合并；✅
-                13. ✅处理操作为**退票**时，无具体操作内容，处理操作一致即视为具体操作内容一致；✅
-                14. ✅**异常类型比赛延期/推迟、执行操作为开奖延后/退票时**：公告模板中体现复赛时间的，复赛时间不一致的比赛可以参与合并，合并组内各比赛复赛时间取系统录入的具体时间，逐场列示；公告模板中不体现复赛时间的，不限制复赛时间一致性；✅
-                15. ✅比赛腰斩/中断的异常的公告，本期不做合并，涉及模板7、14、15✅
+        30. 当多选异常导出时，按合并条件对选中异常分组处理导出：
+            25. 满足全部合并条件的异常，合并导出为一条变更公告（一个txt文件）；
+            26. 选中异常可能形成多个合并组，各合并组分别导出为各自的公告文件，组与组之间不再合并；
+            27. 不满足合并条件的异常，不参与合并，仍按单条异常分别导出为多个txt文件；
+            28. 合并导出的文件与单条导出的文件可以共存，本次导出的全部txt文件统一打包为一个压缩包，压缩包命名规则不变；
+            29. 各文件命名及文件序号规则同原需求；
+        31. **合并条件：（8个条件）**
+            30. **同奖期号（draw\_no）；**
+            31. **同赛事赛季；**
+            32. **同运动项目；**
+            33. **同异常类型；**
+            34. **同“其他数据情况”（有无新开赛时间、复赛时间）**
+            35. **同处理操作及同具体操作内容**：
+                11. 处理操作为**调整停售时间**时，比赛原**各游戏**停售时间、变更后开赛时间、具体操作内容为变更后的**各游戏**停售时间，需各比赛一致；
+                12. 处理操作为**开奖延后**时，具体操作内容为变更后的开奖时间，需各比赛一致（开售多个游戏类型时，各比赛的同一游戏开奖时间一致即可，不要求各游戏之间时间一致）；多比赛相同变更后开奖时间的可以合并；
+                13. 处理操作为**退票**时，无具体操作内容，处理操作一致即视为具体操作内容一致；
+                14. **异常类型比赛延期/推迟、执行操作为开奖延后/退票时**：公告模板中体现复赛时间的，复赛时间不一致的比赛可以参与合并，合并组内各比赛复赛时间取系统录入的具体时间，逐场列示；公告模板中不体现复赛时间的，不限制复赛时间一致性；
+                15. 比赛腰斩/中断的异常的公告，本期不做合并，涉及模板7、14、15
             36. **同开售游戏：**各比赛开售的游戏需完全一致，开售游戏不同的比赛不合并；（开售游戏相同，计划开奖时间为空时不与其他比赛合并）
-            37. ✅**同游戏计划开奖时间：**✅
-                16. ✅取各比赛赛程原定的开奖计划时间进行比较，不比较变更后的开奖时间；✅
-                17. ✅需选中比赛之间同游戏开奖时间完全一致才可合并（例：两比赛单场一致胜负不一致不做合并）✅
+            37. **同游戏计划开奖时间：**
+                16. 取各比赛赛程原定的开奖计划时间进行比较，不比较变更后的开奖时间；
+                17. 需选中比赛之间同游戏开奖时间完全一致才可合并（例：两比赛单场一致胜负不一致不做合并）
                 18. ~~游戏开奖时间为空时忽略不做比较（例1：比赛a开售单场胜负，b开售单场，单场开奖时间一致忽略胜负，可以合并；例2：比赛a开售单场，b开售胜负，可以合并）~~
-        32. ✅**去重：**✅
-            38. ✅**多选时，若同一场比赛存在多条相同异常且执行了相同处理操作的记录（如同一比赛多条相同告警均被确认并处理），且均满足合并条件，合并组内该比赛去重，公告中仅展示一次，场数按去重后的实际比赛数计算。**✅
-            39. ✅**异常二级原因、复赛时间不一致时，取变更操作时间最晚的异常的信息；**✅
-        33. ✅**合并公告标题规则**：按现有标题规则✅~~，取公告内合并比赛的游戏并集~~；
-        34. ✅**合并公告内容的规则说明：**（适用范围：模板1、2、4、5、8、9、10、11；模板3合并时取一致的原停售时间，不适用下文1按原开赛时间的分支判断；）✅
-            40. ✅**开赛时间合并展示方式：**（具体示例见模板16、17、18）✅
-                19. ✅公告内有展示原开赛时间时：原开赛时间相同的比赛合并为一组，组内各场比赛按比赛编号流水号正序排列，各分组（各场比赛）之间用“、”分隔；✅
-                20. ✅原开赛时间相同的分组，开赛时间、赛事简称组内仅展示一次，展示为“原定北京时间XX进行的XX【赛事简称】”，各场比赛展示为“主队与客队”，主客队之间用“与”连接；✅
-                21. ✅原开赛时间不同的比赛，单独展示为“原定北京时间XX进行的XX【赛事简称】主队与客队”；✅
-            41. ✅**模板文字**中（多场合并后的公告）：✅
-                22. ✅“本场”（含“本场比赛”等组合词形）替换为【上述\*场】，如：本场→上述五场、本场比赛→上述五场比赛；✅
-                23. ✅“此场”（含“此场比赛”等组合词形）替换为此【\*】场，如：此场比赛→此五场比赛；✅
-                24. ✅场数为小写中文数字（一、两、三…十、十一、十二…）；✅
-                25. ✅合并后以下表述补“均”字：（其余表述不做调整）✅
-                    1. ✅“因XX取消/延期/推迟”→“均因XX取消/延期/推迟”；✅
-                    2.  ✅“复赛时间待定”→“复赛时间均待定”（模板4）；✅
-                    3. ✅“复赛时间未超过原定开奖时间12小时”→“复赛时间均未超过原定开奖时间12小时”（模板5）；✅
-                    4.  ✅“未在原定开奖时间12小时内复赛”→“均未在原定开奖时间12小时内复赛”（模板8、9）；✅
-                    5.  ✅“已超过原定开奖时间12小时”→“均已超过原定开奖时间12小时”（模板10、11）；✅
-                    6. ✅复赛时间一致时的“复赛时间均为北京时间XX”；✅
-            42. ✅**合异常原因取二级内容**；各比赛的异常原因不一致时，原因去重后按比赛编号流水号最小值正序排列，多个原因之间“、”分隔；✅
-            43. ✅**复赛时间的合并展示**（模板5、10、11，“据XX联赛官方消息”引出的复赛时间/推迟进行时间一句）：✅
-                26. ✅**各比赛复赛时间一致时**，合并展示为“此X场比赛复赛时间均为北京时间XX”（模板5为“上述X 场比赛将推迟至北京时间XX进行”）✅
-                27. ✅**各比赛复赛时间不一致时**，“据XX联赛官方消息”仅展示一次，各比赛按公告中的比赛罗列顺序逐场列示（按原开赛时间正序，同开赛时间的组内按比赛编号流水号正序），展示为“主队与客队复赛时间为北京时间XX”（模板5为“主队与客队将推迟至北京时间XX”），各场之间用“、”分隔；若出现部分重复部分不一致的情况，均平铺展示，不做部分合并；✅
-                28. ✅**复赛不一致时示例**：✅
-                    7. ✅据比乙联赛官方消息，安德莱赫特预备队与利尔斯复赛时间为北京时间2026年11月5日03:00、布瑞恩斯与登德尔复赛时间为北京时间2026年11月6日03:00；✅
-                    8. ✅（模板5）据比乙联赛官方消息，安德莱赫特预备队与利尔斯将推迟至北京时间2026年11月5日03:00进行、布瑞恩斯与登德尔将推迟至北京时间2026年11月5日03:10进行。✅
+        32. **去重：**
+            38. **多选时，若同一场比赛存在多条相同异常且执行了相同处理操作的记录（如同一比赛多条相同告警均被确认并处理），且均满足合并条件，合并组内该比赛去重，公告中仅展示一次，场数按去重后的实际比赛数计算。**
+            39. **异常二级原因、复赛时间不一致时，取变更操作时间最晚的异常的信息；**
+        33. **合并公告标题规则**：按现有标题规则~~，取公告内合并比赛的游戏并集~~；
+        34. **合并公告内容的规则说明：**（适用范围：模板1、2、4、5、8、9、10、11；模板3合并时取一致的原停售时间，不适用下文1按原开赛时间的分支判断；）
+            40. **开赛时间合并展示方式：**（具体示例见模板16、17、18）
+                19. 公告内有展示原开赛时间时：原开赛时间相同的比赛合并为一组，组内各场比赛按比赛编号流水号正序排列，各分组（各场比赛）之间用“、”分隔；
+                20. 原开赛时间相同的分组，开赛时间、赛事简称组内仅展示一次，展示为“原定北京时间XX进行的XX【赛事简称】”，各场比赛展示为“主队与客队”，主客队之间用“与”连接；
+                21. 原开赛时间不同的比赛，单独展示为“原定北京时间XX进行的XX【赛事简称】主队与客队”；
+            41. **模板文字**中（多场合并后的公告）：
+                22. “本场”（含“本场比赛”等组合词形）替换为【上述\*场】，如：本场→上述五场、本场比赛→上述五场比赛；
+                23. “此场”（含“此场比赛”等组合词形）替换为此【\*】场，如：此场比赛→此五场比赛；
+                24. 场数为小写中文数字（一、两、三…十、十一、十二…）；
+                25. 合并后以下表述补“均”字：（其余表述不做调整）
+                    1. “因XX取消/延期/推迟”→“均因XX取消/延期/推迟”；
+                    2.  “复赛时间待定”→“复赛时间均待定”（模板4）；
+                    3. “复赛时间未超过原定开奖时间12小时”→“复赛时间均未超过原定开奖时间12小时”（模板5）；
+                    4.  “未在原定开奖时间12小时内复赛”→“均未在原定开奖时间12小时内复赛”（模板8、9）；
+                    5.  “已超过原定开奖时间12小时”→“均已超过原定开奖时间12小时”（模板10、11）；
+                    6. 复赛时间一致时的“复赛时间均为北京时间XX”；
+            42. **合异常原因取二级内容**；各比赛的异常原因不一致时，原因去重后按比赛编号流水号最小值正序排列，多个原因之间“、”分隔；
+            43. **复赛时间的合并展示**（模板5、10、11，“据XX联赛官方消息”引出的复赛时间/推迟进行时间一句）：
+                26. **各比赛复赛时间一致时**，合并展示为“此X场比赛复赛时间均为北京时间XX”（模板5为“上述X 场比赛将推迟至北京时间XX进行”）
+                27. **各比赛复赛时间不一致时**，“据XX联赛官方消息”仅展示一次，各比赛按公告中的比赛罗列顺序逐场列示（按原开赛时间正序，同开赛时间的组内按比赛编号流水号正序），展示为“主队与客队复赛时间为北京时间XX”（模板5为“主队与客队将推迟至北京时间XX”），各场之间用“、”分隔；若出现部分重复部分不一致的情况，均平铺展示，不做部分合并；
+                28. **复赛不一致时示例**：
+                    7. 据比乙联赛官方消息，安德莱赫特预备队与利尔斯复赛时间为北京时间2026年11月5日03:00、布瑞恩斯与登德尔复赛时间为北京时间2026年11月6日03:00；
+                    8. （模板5）据比乙联赛官方消息，安德莱赫特预备队与利尔斯将推迟至北京时间2026年11月5日03:00进行、布瑞恩斯与登德尔将推迟至北京时间2026年11月5日03:10进行。
     4. 【取消完成状态】
         35. 支持单选、批量选择列表中异常进行取消完成操作；异常有多条变更记录时，选中任意一条记录取消完成状态，则异常视为已取消；成功取消后选中异常变为“执行中”状态；
         36. 列表未选中时按钮置灰禁用；
@@ -2522,7 +2539,7 @@ PBL-634，竞彩赛程监控
 
 #### **（2）处理操作页**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/842b9ac0-8e39-4281-b109-b9fac59bea59.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=G4TBKhU6V09NaSX6AMMxr2Cc%2BxM%3D "")
+![image.png](assets/842b9ac0-8e39-4281-b109-b9fac59bea59.png)
 - **业务规则**
     1. 异常信息：展示异常类型、告警时间（时间精确到秒）、异常原因，一级原因和二级原因通过“-”分隔。、异常确认时间（时间精确到秒）、异常详情；异常详情展示全量内容，支持换行展示；
     2. 异常比赛详情：~~展示对应异常比赛详情，分别展示变动前和变动后比赛信息，异常项标红展示；~~
@@ -2532,10 +2549,10 @@ PBL-634，竞彩赛程监控
         4. ~~比赛主客队顺序：除异常类型为球队变更外，其余异常的比赛信息，变更前后的主客队顺序均取正式赛程的顺序；异常类型为球队变更时，变更前显示正式赛程信息，变更后显示最新球队信息~~
         5. **同告警详情弹窗的比赛详情部分；**
     3. 处理操作：下拉单选，共6个选项；支持根据不同选项内容，展示不同操作配置项：
-        6. 选择**【记录在案】时**，不关联其他选项；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0e374e09-5cbc-4f90-92e2-18b35e93332c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=7VzRPCcWL1jswIhceHEyeYxAHmU%3D "")
+        6. 选择**【记录在案】时**，不关联其他选项；![image.png](assets/0e374e09-5cbc-4f90-92e2-18b35e93332c.png)
         7. 选择**【调整停售时间】**，根据比赛开售游戏，展示变更停售时间或下半场停售时间的选择器，时间精确至分；变更后的停售时间，需小于等于新的开赛时间；变更后的下半场停售时间不做限制；默认展示停售时间，当存在多个停售时间时，取最大停售时间；
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/bc656667-b984-4308-9186-45241b8f6982.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2FctbDVK9Z6vNGyBT9r9CIDoLCv8%3D "")
+![image.png](assets/bc656667-b984-4308-9186-45241b8f6982.png)
         8. **选择【开奖延后】时**，展示变更开奖时间的选择器，根据该比赛开售的游戏，展示对应的开奖时间选项，以选项时间精确至分；
             1. 变更开奖计划时：
                 1. 若赛程均有开奖时间，同奖期内同游戏比赛编号或场次编号大于该比赛，且其原定开奖时间小于该比赛变更后的开奖时间的所有比赛，其开奖时间也同步变更为新开奖时间；
@@ -2553,14 +2570,14 @@ PBL-634，竞彩赛程监控
             5. 点击提交时判断：不可为空，至少有一个开奖时间需要与原开奖时间不一致；若原开奖时间为空，变更时提交了开奖时间，视为该游戏开奖时间变更；
             6. 变更的开奖时间不可覆盖和修改原赛程正式版的开奖时间，需要单独记录；
             7. 配置项下方展示固定提示信息；
-            8. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/23afa5c1-f41b-4ccb-a6e6-601c0e60a84d.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=oUDxpSR6ikq21nUmuXPuXehCY64%3D "")
-        9. 选择退票，无其他配置项；执行退票操作的比赛，赛果固定为-1:-1，赛果为已确认状态；执行后数据更新至正式赛程表；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/d84f9440-6d0f-4380-9e6f-807072303fa4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=vW926X1pyzn6TnNyrP4JvW7eMRI%3D "")
+            8. ![image.png](assets/23afa5c1-f41b-4ccb-a6e6-601c0e60a84d.png)
+        9. 选择退票，无其他配置项；执行退票操作的比赛，赛果固定为-1:-1，赛果为已确认状态；执行后数据更新至正式赛程表；![image.png](assets/d84f9440-6d0f-4380-9e6f-807072303fa4.png)
         10. 选择争议赛果时，展示配置项如下：
             9. 竞彩是否竞猜：单选，默认为空；
             10. 官方信息、潜在影响、处理建议为多行文本，官方信息最多500字，其余两类最多可以输入300个字，超出部分不可输入，
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6f69136e-75b8-4fb4-89b9-d5c9e76b335b.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=jPm0V2UaBTAX52FzdNxVWZAuS74%3D "")
-        11. 按实际结果开奖，选中后显示赛果输入框（比赛运动为足球时展示半场、全场比分两配置项，非足球仅展示全场比分）默认取最新的赛果，支持用户再次修改，无最新赛果时为空；该比赛赛果在执行操作后，赛果为已确认状态，将变更后赛果更新标准化比赛的比赛比分；输入框最多可输入 5 位数字，不可为空；主客队比分按正式赛程的主客队顺序展示（四）执行后数据更新至正式赛程表和s\_match表；![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/c5577227-683b-44ae-94dc-56d6683c2986.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=9okTfIcPkKgQil4Zu4boMzDHi3o%3D "")
+![image.png](assets/6f69136e-75b8-4fb4-89b9-d5c9e76b335b.png)
+        11. 按实际结果开奖，选中后显示赛果输入框（比赛运动为足球时展示半场、全场比分两配置项，非足球仅展示全场比分）默认取最新的赛果，支持用户再次修改，无最新赛果时为空；该比赛赛果在执行操作后，赛果为已确认状态，将变更后赛果更新标准化比赛的比赛比分；输入框最多可输入 5 位数字，不可为空；主客队比分按正式赛程的主客队顺序展示（四）执行后数据更新至正式赛程表和s\_match表；![image.png](assets/c5577227-683b-44ae-94dc-56d6683c2986.png)
         12. 按实际结果开奖和退票在赛果变为已确认状态后，需记录确认人（当前操作人）和确认时间（操作时间）
         13. 各类异常及对应可执行操作间下表：
 
@@ -2598,14 +2615,14 @@ PBL-634，竞彩赛程监控
 
 #### **（3）异常变更详情**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/f6f1d80b-eca6-4713-9e1c-422052d501f1.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=kk5%2FETd5zlNEO4duw8OsVN8uSBM%3D "")
+![image.png](assets/f6f1d80b-eca6-4713-9e1c-422052d501f1.png)
 - **业务规则**
     1. 页面展示的已采样信息和异常比赛详情同处理操作页；
     2. 当前处理操作：展示最后执行的具体处理操作；待处理变更展示无；
     3. 变更记录：列表展示对此异常展示的所有执行的变更操作：包括执行操作、作废标识、操作人、操作时间（精确至秒）；列表按时间倒序展示；待处理变更展示表头，列表为空；
     4. 变更记录操作列：点击【详情】弹出弹窗，弹窗展示内容为对应操作记录的具体配置详情；当操作被作废时，需展示作废执行人和作废时间，时间精确至秒。
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/d4a77da5-f46d-4e74-bf19-6a2fa0bb13cf.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=EuncmUg67Pm0RfTm65aMvgxurVY%3D "")![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/4771fb63-1387-4406-9cd5-c53235380f31.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Bp8YNzwwWNaPzx1NThxU6ZJkC84%3D "")
+![image.png](assets/d4a77da5-f46d-4e74-bf19-6a2fa0bb13cf.png)![image.png](assets/4771fb63-1387-4406-9cd5-c53235380f31.png)
 
 
 
@@ -2618,7 +2635,7 @@ PBL-634，竞彩赛程监控
 
 ###  **奖期赛果管理**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/8dbfd5ff-1ac5-4622-84bc-23f752c863a7.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=DgMdd5%2F5fbbUY19Q%2FWbd4uucEqQ%3D "")
+![image.png](assets/8dbfd5ff-1ac5-4622-84bc-23f752c863a7.png)
 
 
 - **查询条件规则**
@@ -2637,7 +2654,7 @@ PBL-634，竞彩赛程监控
 
 ### **赛果批次管理**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/77154f29-286b-4b37-a0db-a74a4d41c372.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=F9ZOh8Gxu6TJtiBya2Sf3V4p9%2Fs%3D "")
+![image.png](assets/77154f29-286b-4b37-a0db-a74a4d41c372.png)
 - **业务规则**
     1. 页面上方展示当前奖期号；
     2. 【调整批次序号】同赛程批次页逻辑，点击后进入批次序号编辑状态：
@@ -2645,7 +2662,7 @@ PBL-634，竞彩赛程监控
         2. 支持拖拽批次序号调整顺序，调整后批次序号更新按正序排列；
     3. 【查看开奖计划】点击后跳转开奖计划详情页；
     4. 【新建赛果批次】点击后弹出弹窗：
-        3. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/Lk3lbmNyM9YYJOm9/img/afa228eb-5b85-475e-917f-5ca5b0af4513.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=EgHK2S9rjJuC9TGousL4AiMm3h0%3D "")
+        3. ![image.png](assets/afa228eb-5b85-475e-917f-5ca5b0af4513.png)
         4. 计划开奖时间：非必填，时间精确至分；时间不可早于奖期开售时间；
         5. 批次开奖游戏：必填，默认选中奖期开售的游戏；奖期未开售游戏，选项置灰禁用；
         6. 点击【创建】判断是否选择开奖游戏，未选择展示提示或创建按钮禁用，校验无误创建新赛果批次，提示创建成功，并跳转至批次详情页；
@@ -2662,12 +2679,12 @@ PBL-634，竞彩赛程监控
         7. 赛果批次提交状态：未提交、已提交；提交赛果后，更新为已提交状态；
     3. 操作列：
         8. 【开奖游戏编辑】点击后弹出弹窗，已开奖状态批次按钮置灰禁用；
-            1. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/af7b7d05-e749-4454-a647-4432a55ea2c4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=LzIiol7k%2FXqHFqbo2T33a5y%2BEv0%3D "")
+            1. ![image.png](assets/af7b7d05-e749-4454-a647-4432a55ea2c4.png)
             2. 配置项回显，可编辑当前赛果批次的计划开奖时间（支持清空后保存）和开奖游戏；
             3. 批次下添加比赛后，批次下比赛开奖的游戏不可取消选择否则点击保存提示“不可取消已添加比赛的开奖游戏”并保留弹窗各配置项；
         9. 【批次详情】点击跳转赛果批次详情页；
         10. 【导出赛果】批次内无比赛时按钮置灰禁用；添加比赛后可用，点击后弹出弹窗：
-        11. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/Lk3lbmNyM9YYJOm9/img/b28d7216-b403-47db-979b-bed1ebf7c437.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=jItZBm89x0DiwDuGB4UfY6sVkTs%3D "")
+        11. ![image.png](assets/b28d7216-b403-47db-979b-bed1ebf7c437.png)
         12. 弹窗规则：
             4. 输入内容为比赛编号（流水号）
             5. 输入框仅可输入数字，最多可输入4位数字，不可为空；
@@ -2715,7 +2732,7 @@ PBL-634，竞彩赛程监控
 
 ### **范围添加比赛弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/Lk3lbmNyM9YYJOm9/img/7e9c89a2-0e0d-416c-a36c-11e582489b5e.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=soywqB0ruR3Vqv3qT9KZxbTkBWc%3D "")
+![image.png](assets/7e9c89a2-0e0d-416c-a36c-11e582489b5e.png)
 
 
 - **查询条件规则**
@@ -2738,7 +2755,7 @@ PBL-634，竞彩赛程监控
 
 ### **计划添加比赛弹窗**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/Lk3lbmNyM9YYJOm9/img/ed7350f7-1825-4cc9-9f25-bae7746e892f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=j6xHi3ZMzeljMF5OZNHlxCB9WDw%3D "")
+![image.png](assets/ed7350f7-1825-4cc9-9f25-bae7746e892f.png)
 - **业务规则**
     1. 列表按计划开奖时间正序排列，列表顺序同正式版赛程的开奖时间；
     2. 列表按奖期下比赛的开售游戏展示游戏场次号，比赛均未开售的游戏场次号列隐藏；
@@ -2752,7 +2769,7 @@ PBL-634，竞彩赛程监控
 
 ### **赛果批次详情**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/a01e0f4b-ead9-4ddc-a66b-e373d615d93f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=4ZGak8MsHTMMk58nN2MOzA1zs9Q%3D "")
+![image.png](assets/a01e0f4b-ead9-4ddc-a66b-e373d615d93f.png)
 - **操作按钮规则**
     1. 完成审核/取消审核：
         1. 记录批次下用户审核状态，默认为“未审核”状态，当前用户未审核时页面按钮为“完成审核”，点击后当前用户的该赛果批次为“已审核”状态，按钮变为“取消审核”；
@@ -2796,7 +2813,7 @@ PBL-634，竞彩赛程监控
     14. **页面下方展示底色标黄的提示“\*黄色比分为审核结果，非最终确认的比分”；**
     15. **异常标识：**当比赛下的异常存在变更状态为待执行和执行中时，展示异常标识；比赛下全部异常的变更状态为已完成标识取消展示；仅人工创建的任务为待执行和执行中时展示标识，非人工创建的任务不应阻塞开奖操作；
     16. **修改开奖游戏：**点击后弹出弹窗
-        1. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/e61fa037-d424-4252-ba46-c86b57cea7fd.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=UoSP5bnZuuZVxYbyodQG6atf%2FPk%3D "")
+        1. ![image.png](assets/e61fa037-d424-4252-ba46-c86b57cea7fd.png)
         2. 弹窗展示当前选中比赛的主客队
         3. 开奖游戏：配置项回显，若未修改过则回显默认开奖的游戏，支持修改选项：
             1. 赛果批次下不开奖的游戏选项框置灰；
@@ -2820,7 +2837,7 @@ PBL-634，竞彩赛程监控
 
 ### ~~**更新赛果提示**~~**（本期不做）**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/Lk3lbmNyM9YYJOm9/img/c80235ee-3a73-4fa9-9cb3-326b1ae9872a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=rlnPwXn4d%2FN40vlIrD5yI%2FesNJk%3D "")
+![image.png](assets/c80235ee-3a73-4fa9-9cb3-326b1ae9872a.png)
 - **列表规则**
     1. 展示当前批次下有更新赛果的比赛；列表游戏编号流水号正序排列；列表赛事、比分取最新信息；场次编号同批次内开奖游戏展示；
     2. 点击【取消】关闭弹窗；
@@ -2828,7 +2845,7 @@ PBL-634，竞彩赛程监控
 
 ### **开奖计划详情页**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/Lk3lbmNyM9YYJOm9/img/9531346e-1204-44a8-a252-90d8ae56439f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=lpqkopz6Sy9LxEevYf8qPQV2F4E%3D "")
+![image.png](assets/9531346e-1204-44a8-a252-90d8ae56439f.png)
 - **业务规则**
     1. 列表上方展示当前奖期奖期号；
     2. 两列表展示已开售比赛的开奖计划；
@@ -2841,7 +2858,7 @@ PBL-634，竞彩赛程监控
 ### **提交赛果文件**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/f5f479a1-8879-453b-ad4b-e58909df53d3.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=YcNJtZq5fovJZhEwhF%2FrVyHx2sY%3D "")
+![image.png](assets/f5f479a1-8879-453b-ad4b-e58909df53d3.png)
 - **业务规则**
 1. 点击【提交赛果文件】
     1. 判断当前批次状态是否为“已开奖”，是则提示“当前批次已开奖，可能无法导入北单系统，是否继续？”，用户确认后继续；
@@ -2904,7 +2921,7 @@ PBL-634，竞彩赛程监控
 #### **（1）提交记录列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/95375af2-6e4e-48a2-9608-65cadcb457f4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=R6RU041ZLEB2Ykl%2FSPVN4YZY9LU%3D "")
+![image.png](assets/95375af2-6e4e-48a2-9608-65cadcb457f4.png)
 
 
 - **业务规则**
@@ -2925,15 +2942,20 @@ PBL-634，竞彩赛程监控
 5. 点击列表中的“作废”，弹窗进行文件作废，详见后续章节，已作废状态以及线下提交方式不可点击。
 
 #### **（2）提交记录详情（15）**
+- **PBL索引**
+
+PBL659 提交文件详情
+
+
 - **原型**
+    - **赛事详情**![image.png](assets/a874de97-4a1e-487e-bec9-858a6c7da6d9.png)
+    - **球队详情**![image.png](assets/7af331bb-ced2-4a9e-8f58-10bed4d5d13e.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/b902a74e-10c6-45e7-9dc7-5e6a5974c8e6.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=r%2Fd9WSEBEzgz1ub5mAFpkaRjMVM%3D "")
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9865f930-0901-4cce-a5a9-73b56d47b860.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=L9sn591hONxtK6wYww5NzUcFuEE%3D "")
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/bba646aa-1085-4bdf-ae3b-913d9f642694.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=AXY263ivwNG9Pg70TLkuMA4q30k%3D "")
+![image.png](assets/bba646aa-1085-4bdf-ae3b-913d9f642694.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/90624181-4fc2-4458-8d53-485e492b8bca.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=VaDKwEhbUqG%2Bwdvod7sCGSzO7pU%3D "")
+![image.png](assets/90624181-4fc2-4458-8d53-485e492b8bca.png)
 
 
 - **业务规则**
@@ -2942,6 +2964,7 @@ PBL-634，竞彩赛程监控
     1. ✅支持对列表内容进行筛选，具体需求同提交文件时筛选要求；✅
     2. ✅赛事筛选为表头筛选弹窗，同草稿页赛事筛选需求✅
     3. ✅提交赛事详情；✅
+    4. ✅黑名单需显示，获取最新黑名单即可；✅
 3. 各信息项的显示规则同对应类型文件提交时的显示要求。
 
 #### **（3）文件作废**
@@ -2968,7 +2991,7 @@ PBL-634，竞彩赛程监控
 #### **（1）**赛事列表
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/2027ce38-4def-4d06-a939-3907ba193991.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Qq%2FUr4Bi3Vbpfch1R%2BspcxDHGrM%3D "")
+![image.png](assets/2027ce38-4def-4d06-a939-3907ba193991.png)
 
 
 - **业务规则**
@@ -2993,7 +3016,7 @@ PBL-634，竞彩赛程监控
 #### **（2）新建赛事**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/vBPlNYQkZr43OdG8/img/7550d70b-9c2f-4a86-9d56-48170aa50603.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=svnpNvq9efpEaaLSaGM27QZsunQ%3D "")
+![image.png](assets/7550d70b-9c2f-4a86-9d56-48170aa50603.png)
 - **业务规则**
 1. 赛事信息包括：
     1. 运动项目，必填，通过下拉框选择，包含请选择、足球、篮球、网球、橄榄球、排球、羽毛球、乒乓球、沙滩排球、冰球、曲棍球、手球、水球、乒乓球团体、羽毛球团体、网球团体，默认为请选择；
@@ -3014,7 +3037,7 @@ PBL-634，竞彩赛程监控
 #### **（3）赛事详情**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/7d8d7c8a-0adf-4602-bd67-c3578d2bdc85.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=85TWAmBLfZ%2FlxcHWCIB%2FHFsMvBg%3D "")
+![image.png](assets/7d8d7c8a-0adf-4602-bd67-c3578d2bdc85.png)
 
 
 - **业务规则**
@@ -3026,7 +3049,7 @@ PBL-634，竞彩赛程监控
 #### **（4）修改赛事**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/vBPlNYQkZr43OdG8/img/a1ed046f-6bf6-4f3e-8550-60631c085562.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=vMlODzmKqPu1BqDSgyEw%2FHwMeTo%3D "")
+![image.png](assets/a1ed046f-6bf6-4f3e-8550-60631c085562.png)
 - **业务规则**
 1. 显示所选赛事的具体信息；
 2. 运动项目、赛事类型，不可修改；
@@ -3036,7 +3059,7 @@ PBL-634，竞彩赛程监控
 #### **（5）匹配赛事**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/42194d2b-616f-4480-b267-cd4f521217c4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=w70p%2FJakFMoW3jiW69NJUD4o9oA%3D "")
+![image.png](assets/42194d2b-616f-4480-b267-cd4f521217c4.png)
 
 
 - **业务规则**
@@ -3065,7 +3088,7 @@ PBL-634，竞彩赛程监控
 #### **（6）赛季详情**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/c068b165-285c-409e-a7fd-fe501a61cf44.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=BRQJi%2F5B4H9a7HzFvqwvoxBH%2Fl4%3D "")
+![image.png](assets/c068b165-285c-409e-a7fd-fe501a61cf44.png)
 
 
 - **业务规则**
@@ -3080,13 +3103,13 @@ PBL-634，竞彩赛程监控
 6. 点击赛季标题中的赛季年，显示当前赛事下所有未删除的赛季年列表，按赛季年倒序排列；选中某一赛季年，则页面显示该赛季相关信息；
 7. 点击【返回】，跳转之前查询结果所在的赛事列表页。按钮持续显示在页面底部；
 
-#### **（7）新建赛季（13）**
+#### **（7）新建赛季**
 - **PBL 索引**
 
-✅PBL-636，新建赛季流程调整✅
+PBL-636，新建赛季流程调整
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/f5415346-a899-4651-9245-240d2871128a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=4WVlp7jUb%2FzNUA5AZA1vjYt7qGM%3D "")
+![image.png](assets/f5415346-a899-4651-9245-240d2871128a.png)
 - **业务规则**
 1. 赛季信息包括：
     1. 赛季年，必填，可输入数字、字符，不超过 10 个字符数，默认为空；
@@ -3121,10 +3144,10 @@ PBL-634，竞彩赛程监控
     23. 媒体网站同一行的网站名称和网站链接，均已填写，或均未填写；
     24. 运营综合评分和赛事级别可匹配，否则提示“运营综合评分和赛事级别不匹配”。
 7. 校验通过，创建赛季信息，提示创建成功，并展示该赛季的匹配页面；校验未通过，提示创建失败和校验未通过信息，停留在当前页；
-    25. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/aa33cfa7-ee94-4fb3-bbe5-bb9ac91a2da3.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=hEscLfEq1APcl9JibZKn2HMAjyA%3D "")
+    25. ![image.png](assets/aa33cfa7-ee94-4fb3-bbe5-bb9ac91a2da3.png)
     26. 匹配页面内容同“匹配赛季”章节；
     27. 点击【匹配~~并继续~~】，校验内容同“匹配赛季”章节；
-    28. 校验通过后，提示“是否确认与以下赛季进行匹配：纳米-\{赛事简称\}-\{赛季年\}-\{阶段名称\}、\{阶段名称\}？”，依次显示所勾选的赛季及阶段信息，用户确认后，将相关赛季进行匹配，~~跳转至当前赛季的关联球队页面~~✅刷新并停留在当前页面；✅
+    28. 校验通过后，提示“是否确认与以下赛季进行匹配：纳米-\{赛事简称\}-\{赛季年\}-\{阶段名称\}、\{阶段名称\}？”，依次显示所勾选的赛季及阶段信息，用户确认后，将相关赛季进行匹配，~~跳转至当前赛季的关联球队页面~~刷新并停留在当前页面；
     29. 点击“返回”按钮，则返回赛季详情页，不修改匹配信息。
 
 
@@ -3132,7 +3155,7 @@ PBL-634，竞彩赛程监控
 #### **（8）修改赛季**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/43808182-2ab0-42c8-8b1b-590063ee2a4a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=RvJoaC%2BZJP8LAyHNP0C5CmybA54%3D "")
+![image.png](assets/43808182-2ab0-42c8-8b1b-590063ee2a4a.png)
 
 
 - **业务规则**
@@ -3141,13 +3164,13 @@ PBL-634，竞彩赛程监控
 3. 其他项的输入规则同“新建赛季”；
 4. 保存时校验的内容同“新建赛季”。
 
-#### **（9）关联球队（13）**
+#### **（9）关联球队**
 - **PBL 索引**
 
-✅PBL-637，关联球队后名称回填规则优化✅
+PBL-637，关联球队后名称回填规则优化
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b942e160-f91f-4bc4-b44a-b1820d108605.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=gAl%2FIk%2Bhcc5G6DLAi04VmhLIuSE%3D "")
+![image.png](assets/b942e160-f91f-4bc4-b44a-b1820d108605.png)
 
 
 - **业务规则**
@@ -3180,14 +3203,14 @@ PBL-634，竞彩赛程监控
 12. 点击“关联”按钮，提示“是否确认与以下球队进行关联：\{北单全称\}、\{北单全称\}？”，依次显示关联列表中的球队信息；
 13. 用户确认后，校验（本赛季）北单全称、（本赛季）北单简称不为空，且在当前赛季下均唯一，校验通过后，
     14. 将相关球队关联至当前赛季，并保存球队在当前赛季使用的别名信息；
-    15. ✅若数据中心球队的**北单全称**或**北单简称**为空，且（本赛季）北单全称在当前运动项目下（不含当前球队）的球队全称、北单全称均唯一，（本赛季）北单简称在当前运动项目下（不含当前球队）的球队简称、北单简称均唯一，则用（本赛季）北单全称更新球队全称和北单全称，用（本赛季）北单简称更新球队简称和北单简称；✅
+    15. 若数据中心球队的**北单全称**或**北单简称**为空，且（本赛季）北单全称在当前运动项目下（不含当前球队）的球队全称、北单全称均唯一，（本赛季）北单简称在当前运动项目下（不含当前球队）的球队简称、北单简称均唯一，则用（本赛季）北单全称更新球队全称和北单全称，用（本赛季）北单简称更新球队简称和北单简称；
     16. 刷新并停留在当前页面；
 14. 点击“返回”按钮，则返回赛季详情页，不修改关联信息。
 
 #### **（9）匹配赛季**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/daaec41c-23d7-4c8b-a43f-43ebf9668265.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=MI7NJCWnQ636oNjVAqiJWifj5fc%3D "")
+![image.png](assets/daaec41c-23d7-4c8b-a43f-43ebf9668265.png)
 
 
 - **业务规则**
@@ -3215,7 +3238,7 @@ PBL-634，竞彩赛程监控
 #### **（1）球队列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/35e63dcf-7894-44cc-b9a8-31bfdaebf340.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=n8DCGnRH0YyWANKDeLHPA8Tjeb8%3D "")
+![image.png](assets/35e63dcf-7894-44cc-b9a8-31bfdaebf340.png)
 
 
 - **业务规则**
@@ -3238,7 +3261,7 @@ PBL-634，竞彩赛程监控
 #### **（2）新建球队**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/bc66328f-5eb9-4f34-b205-d29f5f0908a9.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=0rmRQ4XH5%2BYbtCpKJHTkYLFJAKQ%3D "")
+![image.png](assets/bc66328f-5eb9-4f34-b205-d29f5f0908a9.png)
 
 
 - **业务规则**
@@ -3271,7 +3294,7 @@ PBL-634，竞彩赛程监控
 #### **（3）球队详情**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/83c5f53e-cf15-4027-ad43-b035b26e6ab0.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=q%2Fswvi%2FMsLt%2BoOGPA5QgRTe4r44%3D "")
+![image.png](assets/83c5f53e-cf15-4027-ad43-b035b26e6ab0.png)
 
 
 - **业务规则**
@@ -3282,7 +3305,7 @@ PBL-634，竞彩赛程监控
 #### **（4）修改球队**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/50c0a5d0-bd26-485c-b870-55ce5a15504a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Fhw8RRGTiMfYc8Yi7q3qUVkNpR8%3D "")
+![image.png](assets/50c0a5d0-bd26-485c-b870-55ce5a15504a.png)
 
 
 - **业务规则**
@@ -3291,13 +3314,13 @@ PBL-634，竞彩赛程监控
 3. 其他项的输入规则同“新建球队”；
 4. 保存时校验的内容同“新建球队”。
 
-#### **（5）匹配球队（13）**
+#### **（5）匹配球队**
 - **PBL 索引**
 
-✅PBL-635，匹配球队智能推荐算法优化✅
+PBL-635，匹配球队智能推荐算法优化
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/93afc589-2988-4e58-9aa6-503bb2b11239.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=iXHOHJCUNbsL19c4Du3DJC04uTo%3D "")
+![image.png](assets/93afc589-2988-4e58-9aa6-503bb2b11239.png)
 
 
 - **业务规则**
@@ -3317,14 +3340,14 @@ PBL-634，竞彩赛程监控
 6. 点击“重置”按钮，则将查询条件重置为默认值，不刷新查询结果；
 7. 当球队的 A 数据源为“已匹配”、B 数据源为“未匹配”状态，且当前处于【B 数据】标签页时，显示【智能推荐】按钮；
 8. 点击【智能推荐】按钮，在查询结果中列出系统推荐的球队信息，无推荐球队时显示“未查询到合适的球队”，推荐算法如下：
-    9. 获取 A 数据源中✅已匹配的赛季下✅该球队~~最新的 10 场比赛~~✅当前时间前后各 5 场比赛；✅
+    9. 获取 A 数据源中已匹配的赛季下该球队~~最新的 10 场比赛~~当前时间前后各 5 场比赛；
     10. 记录上述比赛的开赛时间、赛季，以及该球队当时的角色（主队或者客队）；
     11. 获取 B 数据源中同一开赛时间、同一赛季的比赛；
     12. 统计 B 数据源比赛中角色与 A 数据源中该球队角色一致的球队出现次数，示例如下；
-        1. 当前球队为“曼城”，A 数据源中最新的比赛为英超，角色为主队![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/0eb6141c-0962-4f4f-bfa2-fefb2e5f959b.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=FIigSN3XaWUVmKq%2BzjKKhsq9RXo%3D "")
+        1. 当前球队为“曼城”，A 数据源中最新的比赛为英超，角色为主队![image.png](assets/0eb6141c-0962-4f4f-bfa2-fefb2e5f959b.png)
         2. B 数据源英超同一时间的比赛如下
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/73eb8b4c-9ddb-489f-bd9c-383f5072acb4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=xcSzWrw3vouiSOrlaGkxggFyqGw%3D "")
+![image.png](assets/73eb8b4c-9ddb-489f-bd9c-383f5072acb4.png)
         3. 则上述红框中对应的 B 数据源球队的出现次数均加 1
     13. 列出出现次数最多的所有球队，按简称正序排列。
 9. 点击查询结果中的任一记录时，高亮显示该记录，并显示从对应数据源采集的该球队当前时间前后各 5 场比赛信息，按开赛时间顺序排列；
@@ -3365,7 +3388,7 @@ PBL-634，竞彩赛程监控
         9. 系统中上述赛事下**最新赛季**关联的球队中**不****存在**北单全称与文件中该关联赛事的球队北单全称相同的球队；
         10. 系统中上述赛事下**最新赛季**关联的球队中**不****存在**北单简称与文件中该关联赛事的球队北单简称相同的球队。
 3. 未通过时提示所有未通过项；
-    14. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/da974f9c-e84f-454a-89e9-f00c1062572c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=vJGMEtsKWmkD4v%2FVTQ4ZGX4JGlg%3D "")
+    14. ![image.png](assets/da974f9c-e84f-454a-89e9-f00c1062572c.png)
 
 | **分类** | **展示字段** | **提示信息** |
 |----------------------------------------|----------------------------------------------|----------------------------------------------|
@@ -3379,7 +3402,7 @@ PBL-634，竞彩赛程监控
 | 赛季球队已关联 | 球队全称 | 球队和对应赛季已关联过 |
 | 赛季中球队名称已存在 | 对应字段 | \{字段名称\}在对应赛季中已存在 |
 4. 用户点击“继续”，或文件解析校验通过后，生成预览界面：
-    15. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/b43dea1f-91f9-41d0-94ea-48009539879d.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=aURqM6U0tvDao6o5%2BbCADyqyvk8%3D "")
+    15. ![image.png](assets/b43dea1f-91f9-41d0-94ea-48009539879d.png)
     16. 包含**校验通过**的球队列表，列表包含以下信息：运动项目、球队北单简称、球队北单全称、关联赛事、赛季年（赛事下的最新赛季）和球队数量，排序同导入文件。
 5. 用户点击“导入”时，系统再次校验上述球队数据，校验内容同预览前；
 6. 校验通过后，执行以下操作；
@@ -3394,15 +3417,15 @@ PBL-634，竞彩赛程监控
 
 
 
-### ✅**竞彩赛事管理（13）**✅
+### **竞彩赛事管理**
 
-#### ✅**（1）**赛事列表
+#### **（1）**赛事列表
 - **PBL 索引**
 
 PBL-632，竞彩赛事管理
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/444be41c-45ff-4c93-987b-1e5aefb46a41.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=P%2B9Ufy3j6I9DIvPimSPJ0upQV28%3D "")
+![image.png](assets/444be41c-45ff-4c93-987b-1e5aefb46a41.png)
 
 
 
@@ -3414,15 +3437,15 @@ PBL-632，竞彩赛事管理
     3. 赛事名称，输入框，默认为空，从赛事简称、赛事全称中查询，支持模糊查询，忽略英文大小写。
 2. 查询结果为符合查询条件且未删除的竞彩赛事列表，按更新时间倒序排列，支持分页；
 3. 点击“重置”按钮，则将查询条件重置为默认值，不刷新查询结果；
-4. 点击【匹配】，跳转竞彩赛事匹配页面，详见后续章节。✅
+4. 点击【匹配】，跳转竞彩赛事匹配页面，详见后续章节。
 
-#### ✅**（2）匹配赛事**
+#### **（2）匹配赛事**
 - **PBL 索引**
 
 PBL-632，竞彩赛事管理
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=u5yqWO8AmGFba61oJMHzNPBvQ58%3D "")
+![image.png](assets/dc0e5fbd-a063-4c72-b75d-c9ecdf7bf3ea.png)
 
 
 - **业务规则**
@@ -3442,19 +3465,19 @@ PBL-632，竞彩赛事管理
 11. 用户确认后，进行以下校验：
     4. 所选的赛事未与当前赛事匹配，否则提示“\{赛事简称\}已匹配”。
 12. 校验通过后，将相关赛事进行匹配，刷新并停留在当前页面；
-13. 点击“返回”按钮，则返回之前查询结果所在的赛事列表页，不修改匹配信息。✅
+13. 点击“返回”按钮，则返回之前查询结果所在的赛事列表页，不修改匹配信息。
 
 
 
-### ✅**竞彩球队管理（13）**✅
+### **竞彩球队管理**
 
-#### ✅**（1）球队列表**
+#### **（1）球队列表**
 - **PBL 索引**
 
 PBL-633，竞彩球队管理
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/85e9ef37-cbe3-4d30-8c84-8d4aa8bf6dd2.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=%2B1UmlMw2E6lUYz8M7Jp2EAcjjow%3D "")
+![image.png](assets/85e9ef37-cbe3-4d30-8c84-8d4aa8bf6dd2.png)
 
 
 - **业务规则**
@@ -3464,15 +3487,15 @@ PBL-633，竞彩球队管理
     3. 球队名称，输入框，默认为空，从球队简称、球队全称中查询，支持模糊查询，忽略英文大小写。
 2. 查询结果为符合查询条件且未删除的球队列表，按更新时间倒序排列，支持分页；
 3. 点击“重置”按钮，则将查询条件重置为默认值，不刷新查询结果；
-4. 点击【匹配】，跳转竞彩球队匹配页面，详见后续章节。✅
+4. 点击【匹配】，跳转竞彩球队匹配页面，详见后续章节。
 
-#### ✅**（2）匹配球队**
+#### **（2）匹配球队**
 - **PBL 索引**
 
 PBL-633，竞彩球队管理
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/9dd1ae7a-883a-4415-98f3-7874dc11c2f4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=FWnN1ARMTm3K0Kg9%2F2cCLuzglhY%3D "")
+![image.png](assets/9dd1ae7a-883a-4415-98f3-7874dc11c2f4.png)
 
 
 - **业务规则**
@@ -3493,7 +3516,7 @@ PBL-633，竞彩球队管理
     4. 当前球队未与其他球队匹配，否则提示“\{当前球队简称\}已与其他球队匹配”；
     5. 所选的球队未与当前球队匹配，否则提示“\{当前球队简称\}已匹配”。
 12. 校验通过，将相关球队进行匹配，刷新并停留在当前页面；
-13. 点击“返回”按钮，则返回之前查询结果所在的球队列表页，不修改匹配信息。✅
+13. 点击“返回”按钮，则返回之前查询结果所在的球队列表页，不修改匹配信息。
 
 ## **比赛数据维护**
 
@@ -3505,7 +3528,7 @@ PBL-633，竞彩球队管理
 #### **（1）比赛列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/569cb370-e5b2-43c0-ad5e-cde491e93478.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=vw4oYUISusFraJcIcWtmGO6UHl8%3D "")
+![image.png](assets/569cb370-e5b2-43c0-ad5e-cde491e93478.png)
 - **业务规则**
 1. 查询条件包括：
     1. 运动项目，通过下拉框选择，包含全部、足球、篮球、网球、橄榄球、排球、羽毛球、乒乓球、沙滩排球、冰球、曲棍球、手球、水球、乒乓球团体、羽毛球团体、网球团体，默认为全部；
@@ -3516,7 +3539,7 @@ PBL-633，竞彩球队管理
     4. 开赛时间精确到分；更新时间精确到秒。
 3. 点击“重置”按钮，则将查询条件重置为默认值，不刷新查询结果；
 4. 点击列表标题的“赛事简称”，弹窗赛事筛选框
-    5. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/2b5f74d9-a23a-40bd-90c5-c30d7dbc9388.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=iHxCp%2Bf67pjk4QobEQ%2BdPiuSEM8%3D "")
+    5. ![image.png](assets/2b5f74d9-a23a-40bd-90c5-c30d7dbc9388.png)
     6. 包含当前比赛列表中涉及的所有赛事简称，按**赛事筛选排序**顺序排列；赛事筛选排序参考：[赛事排序](https://alidocs.dingtalk.com/i/nodes/3NwLYZXWyz05jEDdSjDxb35gVkyEqBQm?utm_scene=team_space&iframeQuery=anchorId%3D230712621162)
 ；
     7. 可勾选和取消勾选任意赛事，支持多选，默认为全选；
@@ -3530,7 +3553,7 @@ PBL-633，竞彩球队管理
 #### **（2）添加比赛**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/72f5f7df-ec31-4d55-a9e1-5d59159b15b1.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=qyEdPcmdh2RiOM%2B3KIETwJ%2Bsb2w%3D "")
+![image.png](assets/72f5f7df-ec31-4d55-a9e1-5d59159b15b1.png)
 - **业务规则**
 1. 比赛信息包括：
     1. 运动项目，必填，通过下拉框选择，包含请选择、足球、篮球、网球、橄榄球、排球、羽毛球、乒乓球、沙滩排球、冰球、曲棍球、手球、水球、乒乓球团体、羽毛球团体、网球团体，默认为请选择；
@@ -3562,7 +3585,7 @@ PBL-633，竞彩球队管理
 ### **纳米足球比赛看板**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/8c51ee3a-8f05-4940-881e-f7b78263a447.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=zNizoLKojb7sUl8G4I%2FCiBQuPdQ%3D "")
+![image.png](assets/8c51ee3a-8f05-4940-881e-f7b78263a447.png)
 
 
 - **业务规则**
@@ -3575,7 +3598,7 @@ PBL-633，竞彩球队管理
 ### **纳米篮球比赛看板**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/6ed0e201-6d76-4658-b1f3-07c26c89cb5c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=S1%2FaLkhAybbToVhqyQcDFF9ihCA%3D "")
+![image.png](assets/6ed0e201-6d76-4658-b1f3-07c26c89cb5c.png)
 
 
 - **业务规则**
@@ -3588,7 +3611,7 @@ PBL-633，竞彩球队管理
 ### **同行足球比赛看板**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/0fd33565-8509-4e20-a519-ef012304201f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=tc05kwFETJd3wx9p2CtsVJjD7EM%3D "")
+![image.png](assets/0fd33565-8509-4e20-a519-ef012304201f.png)
 
 
 - **业务规则**
@@ -3598,13 +3621,13 @@ PBL-633，竞彩球队管理
 2. 查询结果为符合查询条件的**同行**比赛列表，按开赛时间、赛事 ID、比赛 ID 正序排列，包含以下信息：赛事全称、赛季年、阶段、分组、轮次、开赛时间、主队全称、客队全称、比赛状态、主队半场进球、客队半场进球、主队全场进球、客队全场进球、比赛 ID。
     3. 全场进球指比赛常规时间内的进球数。
 
-## **操作日志（****13****）**
+## **操作日志**
 - **PBL 索引**
 
-✅PBL-639，13轮操作日志与系统权限扩展✅
+PBL-639，13轮操作日志与系统权限扩展
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9aEkb5pylapY/img/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=OnchhL9o7WCQaCDfuXbBj0u1mso%3D "")
+![image.png](assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png)
 - **查询条件规则**
     1. 操作类型逻辑同V2系统：
         1. 风险管理中的二级选项需要展示为球队移除/添加、赛事移除/添加；
@@ -3688,8 +3711,8 @@ PBL-633，竞彩球队管理
 | 基础信息管理 | 修改球队 | 修改球队 | PATCH /data-backend/m-team |
 | 基础信息管理 | 球队匹配 | 球队匹配 | POST /data-backend/dimension/relations/team |
 | 基础信息管理 | 球队导入 | 球队导入 | POST /upload/m-team/save |
-| ✅基础信息管理✅ | ✅竞彩赛事匹配✅ | ✅竞彩赛事匹配页的匹配按钮✅ |  |
-| ✅基础信息管理✅ | ✅竞彩球队匹配✅ | ✅竞彩球队匹配页的匹配按钮✅ |  |
+| 基础信息管理 | 竞彩赛事匹配 | 竞彩赛事匹配页的匹配按钮 |  |
+| 基础信息管理 | 竞彩球队匹配 | 竞彩球队匹配页的匹配按钮 |  |
 | 比赛数据维护 | 新建比赛 | 新建比赛 | POST /data-backend/m-match |
 | 比赛监控 | 填写监控记录 | 填写监控记录 | POST /data-backend/monitor |
 | 比赛监控 | 赛果审核 | 赛果审核 | POST /data-backend/event-match-check |
@@ -3697,11 +3720,11 @@ PBL-633，竞彩球队管理
 | 比赛监控 | 赛果确认保存 | 赛果确认保存 | POST /data-backend/event-match-check/match-result/confirm |
 | 比赛监控 | 批量确认 | 赛果批量确认保存 |  |
 | 比赛监控 | 赛果回退 | 赛果回退 |  |
-| ✅比赛监控✅ | ✅竞彩赛程备注✅ | ✅竞彩赛程监控页备注弹窗的保存按钮✅ |  |
+| 比赛监控 | 竞彩赛程备注 | 竞彩赛程监控页备注弹窗的保存按钮 |  |
 | 异常管理 | 监控备注 | 监控备注 | POST /data-backend/monitor/remark |
 | 异常管理 | 告警核实 | 告警核实 | POST /data-backend/event-match-check |
 | 异常管理 | 异常确认 | 异常确认 | POST /data-backend/event-match-check/event/confirm |
-| ✅异常管理✅ | ✅修改详情✅ | ✅告警管理页修改详情弹窗的保存按钮✅ |  |
+| 异常管理 | 修改详情 | 告警管理页修改详情弹窗的保存按钮 |  |
 | 变更管理 | 导出公告表 | 导出公告表 | POST /report/event\_notice\_export |
 | 变更管理 | 导出变更单 | 导出变更单 | GET /report/change\_matchup/6 |
 | 变更管理 | 新建处理 | 新建处理 | POST /data-backend/abnormal/record |
@@ -3730,7 +3753,7 @@ PBL-633，竞彩球队管理
 #### **（1）账号列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/a3f59bec-d450-4318-ad92-0f92adcf4508.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=TyoQqGBS%2BLN7Hlv95JgiAfxqAwE%3D "")
+![image.png](assets/a3f59bec-d450-4318-ad92-0f92adcf4508.png)
 
 
 - **业务规则**
@@ -3746,9 +3769,9 @@ PBL-633，竞彩球队管理
 #### **（2）添加账号**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/7c65a281-b7a6-4fd8-b7f0-f66483198676.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=PhTuw18z83Mmkcs7kGu7WOz3bUU%3D "")
+![image.png](assets/7c65a281-b7a6-4fd8-b7f0-f66483198676.png)
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/9f9dd544-d63d-4abb-b564-af48db0a1c0c.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=Vkww2uJ7i4mnWPLCtS4a9u%2BHHQQ%3D "")
+![image.png](assets/9f9dd544-d63d-4abb-b564-af48db0a1c0c.png)
 - **业务规则**
 1. 账号输入字母和数字之外的字符时，提示“账号只支持输入字母和数字”；
 2. 账号可输入最多 20 个字符；
@@ -3760,7 +3783,7 @@ PBL-633，竞彩球队管理
 #### **（3）修改账号**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/92427730-5d4f-4f7c-ab7e-f060760876d4.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=mGV06My2kTrPhX4d5oK6%2FbNv7vI%3D "")
+![image.png](assets/92427730-5d4f-4f7c-ab7e-f060760876d4.png)
 
 
 - **业务规则**
@@ -3778,7 +3801,7 @@ PBL-633，竞彩球队管理
 #### **（5）启停账号**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/9e0d7ac9-a031-4324-a5e7-5988eb240c13.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=uOlkkU7A1U6tNgzA3f6Im72qwB0%3D "")
+![image.png](assets/9e0d7ac9-a031-4324-a5e7-5988eb240c13.png)
 
 
 - **业务规则**
@@ -3790,7 +3813,7 @@ PBL-633，竞彩球队管理
 #### **（6）**重置密码和验证设备
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/2df186d0-be09-41c8-afef-21695bd94bab.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=5ssdZcKQHvSniJCrEqm4Jkzk960%3D "")
+![image.png](assets/2df186d0-be09-41c8-afef-21695bd94bab.png)
 
 
 - **业务规则**
@@ -3805,7 +3828,7 @@ PBL-633，竞彩球队管理
 #### **（1）角色列表**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/7089a614-de9b-4927-ab61-f20896829a2f.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=MdYKUOYlhcPawj2SJBI%2BByCVM94%3D "")
+![image.png](assets/7089a614-de9b-4927-ab61-f20896829a2f.png)
 
 
 - **业务规则**
@@ -3814,7 +3837,7 @@ PBL-633，竞彩球队管理
 #### **（2）角色详情**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/783d9222-82e0-4f40-baed-b8f7041bdb4a.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=BaqXDlblYeznsA%2BhGU%2BUVfFIHlM%3D "")
+![image.png](assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png)
 
 
 - **业务规则**
@@ -3823,7 +3846,7 @@ PBL-633，竞彩球队管理
 #### **（3）添加角色**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/7b009e03-9b25-4bac-bb76-5901de17ef88.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=0J1l0%2Bigaf3R2YB9g3s9cOnfVlA%3D "")
+![image.png](assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png)
 
 
 - **业务规则**
@@ -3890,7 +3913,7 @@ PBL-633，竞彩球队管理
 #### **（4）修改角色**
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=iIMHYEy6wpFR3GMULWUcw30SPNo%3D "")
+![image.png](assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png)
 
 
 - **业务规则**
@@ -3904,10 +3927,10 @@ PBL-633，竞彩球队管理
 1. 删除前弹窗提示“即将删除\{角色名称\}角色，是否继续”，供用户确认；
 2. 只能删除未分配给账号的角色，否则提示“该角色正在使用中，不可删除”。
 
-## **系统权限（13）**
+## **系统权限**
 - **PBL 索引**
 
-✅PBL-639，13轮操作日志与系统权限扩展✅
+PBL-639，13轮操作日志与系统权限扩展
 - **功能说明**
 
 若模块、菜单未开启任何权限，整个菜单隐藏
@@ -3921,8 +3944,8 @@ PBL-633，竞彩球队管理
 |  | 正式详情 | 开奖时间草稿；开奖时间比对；导出正式赛程；导出公告表；提交比赛文件；提交赛事文件；提交球队文件；上传回执；正式赛程作废；备注；赛程确认；下载比赛文件；下载赛事文件；下载球队文件； |
 | 比赛监控 | 比赛赛程监控 | 查询；填写监控记录；赛果审核；赛果确认；批量确认；上传截图；删除截图；备注；赛果回退；赛果表区间段 |
 |  | 赛果确认记录 | 查询 |
-|  | ✅竞彩赛程监控✅ | ✅查询；备注✅ |
-| 异常管理 | 告警管理 | 查询；核实；确认；备注；✅修改✅ |
+|  | 竞彩赛程监控 | 查询；备注 |
+| 异常管理 | 告警管理 | 查询；核实；确认；备注；修改 |
 |  | 预警管理 | 查询；备注 |
 |  | 事件管理 | 查询 |
 | 变更管理 | 异常变更 | 查询；变更完成确认；导出变更公告；导出变更单；争议赛果回执上传；变更回执上传；新建处理；处理作废；详情；取消完成状态； |
@@ -3932,8 +3955,8 @@ PBL-633，竞彩球队管理
 | 数据文件管理 | 提交记录 | 查询；作废 |
 | 基础信息管理 | 赛事管理 | 查询赛事；新建赛事；修改赛事；匹配赛事；<br>查询赛季；新建赛季；修改赛季；匹配赛季；关联球队 |
 |  | 球队管理 | 查询；新建；修改；匹配；导入 |
-|  | ✅竞彩赛事管理✅ | ✅查询；匹配✅ |
-|  | ✅竞彩球队管理✅ | ✅查询；匹配✅ |
+|  | 竞彩赛事管理 | 查询；匹配 |
+|  | 竞彩球队管理 | 查询；匹配 |
 | 比赛数据维护 | 比赛信息管理 | 查询；添加；匹配； |
 |  | 纳米足球比赛看板 | 查询 |
 |  | 纳米篮球比赛看板 | 查询 |
@@ -3946,9 +3969,14 @@ PBL-633，竞彩球队管理
 | 操作日志 | 操作日志 | 查询 |
 
 ## **通知（15）**
+- **PBL索引**
+
+PBL660 通知提示升级
+
+
 - **原型**
 
-![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/8oLl9yz6yBzklapY/img/3b3d0b8f-d2eb-47a0-ba9c-789659ee9edc.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=OuH4nuu7megYRLDFVV9K95g9C50%3D "")
+![image.png](assets/3b3d0b8f-d2eb-47a0-ba9c-789659ee9edc.png)
 
 
 - **业务规则**
@@ -3960,25 +3988,24 @@ PBL-633，竞彩球队管理
     2. 标签后显示对应事件类型中未读的通知数；
 5. 点击关闭图标，关闭通知列表框，并更新列表中所有通知的**当前用户**状态为已读。
 6. ✅通知到达时，对启用提醒的用户进行声音提醒和浮窗提醒✅
-    3. 
-    4. ✅仅监控组角色（监控组长、监控组员）的用户启用提醒，其他角色用户不提醒，通知展示不变；✅
-    5. ✅系统除“北单开奖完成”类通知外，其他通知均提醒；✅
-    6. ✅启用提醒的角色范围、不提醒的通知类型、声音提醒的频控间隔，通过代码后台或数据库配置维护，不提供管理端配置页面；✅
+    3. ✅仅监控组角色（监控组长、监控组员）的用户启用提醒，其他角色用户不提醒，通知展示不变；✅
+    4. ✅系统除“北单开奖完成”类通知外，其他通知均提醒；✅
+    5. ✅启用提醒的角色范围、不提醒的通知类型，通过代码后台或数据库配置维护，不提供管理端配置页面；✅
 7. ✅声音提醒：通知到达时播放提示音 1 次；多条通知集中到达时，按配置的频控间隔播放（默认 10 秒内仅播放 1 次），不叠加、不循环；✅
 8. ✅浮窗一条通知一个，从页面右上方位置从右侧滑入；✅
-    7. ![image.png](https://alidocs2.oss-cn-zhangjiakou.aliyuncs.com/res/1wvqr797o00QOako/img/6b092957-3caa-47f1-a786-bff2f0a01290.png?Expires=1796105244&OSSAccessKeyId=LTAI5tKTjg4Kq1HCdBJ8qpSp&Signature=J%2FTCx8CTuyfd%2BeXBMo6BZf6rQvI%3D "")
-    8. ✅浮窗展示：通知标题、通知内容前两行（超出省略号截断）、事件类型标签（颜色同通知列表标签）、通知时间；✅
-    9. ✅单条浮窗展示 10 秒后自动关闭；✅
-    10. ✅同一时间最多展示 3 条浮窗，更多的通知依次等待：每有浮窗关闭，等待中的下一条自动弹出；等待展示的通知最多 5 条，再超出的不再弹出浮窗，仅保留在通知列表中；✅
-    11. ✅点击浮窗，打开通知列表框，并定位到该通知对应的事件类型标签，浮窗关闭；✅
-    12. ✅浮窗右上角设关闭按钮，点击后仅关闭该条浮窗，该通知仍为未读，红点数字不变；通知的已读仅按第 5 条规则处理；✅
+    6. ![image.png](assets/6b092957-3caa-47f1-a786-bff2f0a01290.png)
+    7. ✅浮窗展示：通知标题、通知内容前两行（超出省略号截断）、事件类型标签（颜色同通知列表标签）、通知时间；✅
+    8. ✅单条浮窗展示 10 秒后自动关闭；✅
+    9. ✅同一时间最多展示 3 条浮窗，更多的通知依次等待：每有浮窗关闭，等待中的下一条自动弹出；等待展示的通知最多 5 条，再超出的不再弹出浮窗，仅保留在通知列表中；✅
+    10. ✅点击浮窗，打开通知列表框，并定位到该通知对应的事件类型标签，浮窗关闭；✅
+    11. ✅浮窗右上角设关闭按钮，点击后仅关闭该条浮窗，该通知仍为未读，红点数字不变；通知的已读仅按第 5 条规则处理；✅
 9. ✅以下情况不触发声音和浮窗提醒，✅
-    13. ✅历史通知不提醒：刷新页面后系统重新加载的通知、网络中断恢复后系统补发的通知，均为旧通知，不播声音、不弹浮窗；仅新到达的通知触发提醒；✅
-    14. ✅页面处于后台时（用户切换到其他浏览器标签页或最小化窗口）：浮窗不展示，返回页面后不重新弹出，声音不受影响、正常播放；✅
-    15. ✅浏览器要求用户先与页面发生过交互（点击、按键）才允许播放声音：登录后尚未操作过页面时，通知仅有浮窗、无声音；系统检测到声音播放被浏览器拦截时，以气泡提示引导用户点击页面启用声音，用户操作页面后声音即恢复；（待定）✅
+    12. ✅历史通知不提醒：刷新页面后系统重新加载的通知、网络中断恢复后系统补发的通知，均为旧通知，不播声音、不弹浮窗；仅新到达的通知触发提醒；✅
+    13. ✅页面处于后台时（用户切换到其他浏览器标签页或最小化窗口）：浮窗不展示，返回页面后不重新弹出，声音不受影响、正常播放；✅
+    14. ~~浏览器要求用户先与页面发生过交互（点击、按键）才允许播放声音：登录后尚未操作过页面时，通知仅有浮窗、无声音；系统检测到声音播放被浏览器拦截时，以气泡提示引导用户点击页面启用声音，用户操作页面后声音即恢复；（待定）~~
 10. ✅通知图标旁增加声音开关，仅启用提醒的用户可见，✅
-    16. ✅点击关闭后，声音提醒停止，浮窗展示不受影响；✅
-    17. ✅开关状态记录用户上次操作：刷新页面、重新登录后均保持上次状态，直到用户再次操作开关。✅
+    15. ✅点击关闭后，声音提醒停止，浮窗展示不受影响；✅
+    16. ✅开关状态记录用户上次操作：刷新页面、重新登录后均保持上次状态，直到用户再次操作开关。✅
 
 # **非功能性需求**
 

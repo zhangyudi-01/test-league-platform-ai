@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 import re
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-from typing import Any
+from pathlib import Path
+from typing import Any, Callable
 
 _SPAN_OPEN_RE = re.compile(r"<span\b([^>]*)>", re.IGNORECASE)
 _SPAN_CLOSE_RE = re.compile(r"</span\s*>", re.IGNORECASE)
@@ -340,6 +345,10 @@ def _apply_old_line_marks_to_new_line(old_line: str, new_line: str, marker: str)
     new_body = new_line[len(new_prefix):].rstrip()
     new_trail = new_line[len(new_prefix) + len(new_body):]
 
+    # Never carry ✅/⭐ back onto a line that was struck out (deprecated) in the newer PRD
+    if _is_fully_struck(new_body):
+        return new_line, "skipped_strikethrough"
+
     if cnt == 2 and old_body.startswith(marker) and old_body.endswith(marker):
         return f"{new_prefix}{marker}{new_body}{marker}{new_trail}", "carried"
 
@@ -426,10 +435,11 @@ def carry_existing_marks(
             line_statuses.append(st)
 
         new_lines[target_idx] = cur_line
-        if all(st == "already_marked" for st in line_statuses):
+        if all(st in ("already_marked", "skipped_strikethrough") for st in line_statuses):
             already_marked.append({
                 "oldLine": old_idx + 1,
                 "newLine": target_idx + 1,
+                "status": ",".join(line_statuses),
                 "text": cur_line.strip()[:120],
             })
         elif any(st in ("partial", "unmatched") for st in line_statuses):
@@ -456,3 +466,147 @@ def carry_existing_marks(
         "unmatched": unmatched,
     }
     return "\n".join(new_lines) + trailing_nl, report
+
+
+# ----------------------------------------------------------------------
+# Remote image localization (prevent expiring DingTalk OSS signed URLs)
+# ----------------------------------------------------------------------
+_MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\((https?://[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\)")
+_CONTENT_TYPE_EXT = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/jpg": ".jpg",
+    "image/gif": ".gif",
+    "image/webp": ".webp",
+    "image/bmp": ".bmp",
+    "image/svg+xml": ".svg",
+}
+
+
+def _stable_image_filename(url: str, fallback_ext: str = ".png") -> str:
+    """Derive a stable, collision-safe filename from a DingTalk OSS URL (ignoring expiring query params)."""
+    import hashlib
+
+    parsed = urllib.parse.urlsplit(url)
+    leaf = Path(urllib.parse.unquote(parsed.path)).name
+    leaf = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", leaf).strip(".")
+    ext = Path(leaf).suffix.lower()
+    if ext not in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg"}:
+        ext = fallback_ext
+    stem = Path(leaf).stem if leaf else ""
+    # DingTalk URLs already have UUID filenames like 12c48c2d-c1d7-4a1a-b9f2-c3a61a68732f.png
+    if re.fullmatch(r"[0-9a-fA-F-]{16,64}", stem):
+        return f"{stem.lower()}{ext}"
+    base_key = f"{parsed.netloc}{parsed.path}"
+    digest = hashlib.sha256(base_key.encode("utf-8")).hexdigest()[:16]
+    safe_stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem)[:40].strip("_")
+    return f"{safe_stem}_{digest}{ext}" if safe_stem else f"img_{digest}{ext}"
+
+
+def _download_image_bytes(url: str, timeout: int = 30, retries: int = 2) -> tuple[bytes, str]:
+    last_err: Exception | None = None
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) dingtalk-wiki-localizer/1.0"}
+    for _ in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = resp.read()
+                ctype = (resp.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                if not data:
+                    raise ValueError("Empty image response")
+                return data, ctype
+        except Exception as exc:
+            last_err = exc
+    assert last_err is not None
+    raise last_err
+
+
+def localize_markdown_images(
+    md_text: str,
+    assets_dir: Path,
+    *,
+    rel_prefix: str = "assets",
+    max_workers: int = 8,
+    fetcher: Callable[[str], tuple[bytes, str]] | None = None,
+) -> tuple[str, dict[str, Any]]:
+    """Download remote image URLs in Markdown into `assets_dir` and rewrite links to local relative paths."""
+    matches = list(_MD_IMAGE_RE.finditer(md_text))
+    if not matches:
+        return md_text, {
+            "totalRefs": 0,
+            "uniqueUrls": 0,
+            "downloaded": 0,
+            "reused": 0,
+            "failed": 0,
+            "assetsDir": rel_prefix,
+            "failedUrls": [],
+        }
+
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    unique_urls = list(dict.fromkeys(m.group(2) for m in matches))
+    url_to_rel: dict[str, str] = {}
+    failed_urls: list[dict[str, str]] = []
+    reused = 0
+    downloaded = 0
+    dl_fn = fetcher or _download_image_bytes
+
+    pending: list[tuple[str, str, Path]] = []
+    prefix_clean = rel_prefix.replace("\\", "/").strip("/")
+    for url in unique_urls:
+        fname = _stable_image_filename(url)
+        target = assets_dir / fname
+        if target.is_file() and target.stat().st_size > 0:
+            url_to_rel[url] = f"{prefix_clean}/{fname}" if prefix_clean else fname
+            reused += 1
+        else:
+            pending.append((url, fname, target))
+
+    def _work(item: tuple[str, str, Path]) -> tuple[str, str | None, str | None]:
+        url, fname, target = item
+        try:
+            data, ctype = dl_fn(url)
+            ext_from_ct = _CONTENT_TYPE_EXT.get(ctype)
+            final_name = fname
+            final_target = target
+            if ext_from_ct and target.suffix.lower() != ext_from_ct and not Path(urllib.parse.urlsplit(url).path).suffix:
+                final_name = target.stem + ext_from_ct
+                final_target = assets_dir / final_name
+            tmp = final_target.parent / f".{final_name}.tmp"
+            try:
+                tmp.write_bytes(data)
+                tmp.replace(final_target)
+            finally:
+                tmp.unlink(missing_ok=True)
+            rel_out = f"{prefix_clean}/{final_name}" if prefix_clean else final_name
+            return url, rel_out, None
+        except Exception as exc:
+            return url, None, f"{type(exc).__name__}: {str(exc)[:180]}"
+
+    if pending:
+        with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(pending)))) as pool:
+            futs = [pool.submit(_work, it) for it in pending]
+            for fut in as_completed(futs):
+                url, rel_out, err = fut.result()
+                if rel_out:
+                    url_to_rel[url] = rel_out
+                    downloaded += 1
+                else:
+                    failed_urls.append({"url": url[:160], "error": err or "download_failed"})
+
+    def _replace(m: re.Match[str]) -> str:
+        alt, url = m.group(1), m.group(2)
+        local_rel = url_to_rel.get(url)
+        if not local_rel:
+            return m.group(0)
+        return f"![{alt}]({local_rel})"
+
+    new_md = _MD_IMAGE_RE.sub(_replace, md_text)
+    return new_md, {
+        "totalRefs": len(matches),
+        "uniqueUrls": len(unique_urls),
+        "downloaded": downloaded,
+        "reused": reused,
+        "failed": len(failed_urls),
+        "assetsDir": rel_prefix,
+        "failedUrls": failed_urls[:10],
+    }

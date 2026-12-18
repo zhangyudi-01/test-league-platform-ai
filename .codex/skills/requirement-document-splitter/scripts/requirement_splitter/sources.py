@@ -58,8 +58,9 @@ def sha256_bytes(data: bytes) -> str:
 def normalize_title(value: str) -> str:
     value = value.replace("﻿", "").replace(" ", " ")
     value = re.sub(r"\\([_`*\[\]()#+.!-])", r"\1", value)
+    value = value.replace("**", "")
     value = re.sub(r"[✅⭐]", "", value)
-    value = re.sub(r"[（(]\s*(?:十三|十二|十一|十|\d+)\s*[）)]", "", value)
+    value = re.sub(r"[（(]\s*(?:十五|十四|十三|十二|十一|十|\d+)\s*[）)]", "", value)
     value = re.sub(r"^\s*[（(]?(?:\d+|[一二三四五六七八九十百千万]+)[）).、．.\-]\s*", "", value)
     value = re.sub(r"[（(]\s*(?:增|新增|改|修改|删|删除|原|旧|新)\s*[）)]", "", value)
     value = re.sub(r"\s+", " ", value)
@@ -168,19 +169,28 @@ class DocumentSource:
 
     def assets_for_text(self, text: str) -> list[dict[str, Any]]:
         result = []
+        seen: set[str] = set()
         for target in IMAGE_RE.findall(text):
             normalized = target.replace("\\", "/")
-            if normalized in self.assets:
-                result.append(self.assets[normalized])
+            if normalized in self.assets and normalized not in seen:
+                seen.add(normalized)
+                result.append({k: v for k, v in self.assets[normalized].items() if k != "data"})
         return result
 
     def copy_assets_for_text(self, text: str, module_dir: Path) -> list[dict[str, Any]]:
         copied = []
-        for asset in self.assets_for_text(text):
+        seen: set[str] = set()
+        for target in IMAGE_RE.findall(text):
+            normalized = target.replace("\\", "/")
+            asset = self.assets.get(normalized)
+            if not asset or normalized in seen:
+                continue
+            seen.add(normalized)
             relative_path = asset["relative_path"]
             output_path = module_dir / relative_path
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_bytes(asset["data"])
+            data = asset["data"] if "data" in asset else Path(asset["source_path"]).read_bytes()
+            output_path.write_bytes(data)
             copied.append(
                 {
                     "relative_path": relative_path,

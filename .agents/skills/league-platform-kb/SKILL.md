@@ -11,7 +11,8 @@ description: Browse, search, and inspect background colors of 《赛事服务大
 
 - **不创建 `global/kb/`**，不擅自全量同步整个知识库。
 - 仅在用户明确指定目标文件/节点、颜色规则与存放位置后，才执行 `fetch` 下载到 `global/source-materials/` 下的对应子目录（如 `current-requirement/`、`api-docs/`、`database-docs/` 等）；更新 `current-requirement/` 前按 `必读-需求文档版本管理规则.md` 先归档旧版到 `history-requirements/`。
-- 颜色框选与旧版 `✅` 继承优先由脚本确定性完成；仅当 `carryReport.unmatchedCount > 0`（文本变动导致无法唯一匹配）时由 AI 介入定位复核。
+- 颜色框选优先由脚本按线上实时背景色确定性完成；**默认不启用 `--carry-marks`**（避免把线上已清除底色的往期需求重新标上 `✅`），仅当用户明确要求保留旧版手工 `✅` 时才传入 `--carry-marks`。
+- `fetch` 导出 `adoc` 时默认自动在临时签名过期前把正文图片并发下载到 `--dest` 下的 `assets/` 目录并改写为本地相对路径（`assets/<uuid>.png`），确保人机均可永久离线读取图片。
 
 ## 常用操作
 
