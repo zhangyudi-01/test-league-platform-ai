@@ -25,14 +25,14 @@
 2. 数据隔离与共享表并存原则：本接口无时间范围参数，共享环境 `sporttery_football_league`/`sporttery_basketball_league` 可能已有存量数据。带专属关键词前缀或 `sportId + sportteryLeagueId` 的场景以专属样本圈定精确全集；不传/传空 `queryString` 的场景须通过独立数据库查询结合可控最新 `update_time` 与全量计数核对 `data` 顺序及 `meta`，不得假设来源表仅含本次新造数据。独占测试样本严禁破坏或修改共享存量数据。
 3. 成功共同预期：HTTP `200`、`code=0`、`message="OK"`、`data` 为 `SportteryCompetitionPageItem[]`（空结果或越界页为 `[]`，非 `null`）、`meta` 为 `{"totalPages": int, "totalElements": long}`；每条记录精确包含 7 个字段（`sportId`、`sportName`、`sportteryLeagueId`、`leagueName`、`leagueFullName`、`matchStatus`、`updateTime`），不输出实体内部列（如 `leagueColor`、`selectSortOrder`、`createTime`）；`updateTime` 按全平台既有统一格式 `"yyyy-MM-dd HH:mm:ss"`（秒级精度、北京时间）断言；可空字段显式序列化为 `null`，不与 `""` 或缺键混淆。
 4. 业务校验失败共同预期（`code=2`）：HTTP `200`、`code=2`、`data=null`、`meta=null`、`message` 非空。因 PRD 与 OpenAPI 仅锁定错误码 `2` 而未限定本接口各参数的具体中文校验文案，正式断言将已确认错误码与未定义文案分开，不把源码现行文案升级为需求契约，亦不预设多参数并存时的校验先后顺序。
-5. 框架参数绑定错误共同预期（`code=400`）：经 BFF 观察为 HTTP `200`、`code=400`、`data=null`（不含 `meta` 键）、`message` 非空（直连 `data-backend` 为 HTTP `400`）；不硬编码 Spring 异常原文与 BFF 调用链后缀。
+5. 参数类型绑定错误共同预期（`code=2`）：2026-12-21 测试环境实测全局 `MethodArgumentTypeMismatchException` 统一处理已将 `@RequestParam` 类型/溢出错误收敛为 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`（**不含 `meta` 键**，与旧 PRD L54 表格及未同步本地源码返回的裸 `400` 不同）。
 6. 涉及数据库数据核对的测试点均在 `备注` 标注 `DC-001`（不依赖数据库的纯参数/异常校验不标注），后续自动化设计须通过独立查询核对，不得照搬实现逻辑作为唯一判据。
 
 ## 三、测试内容
 
 ### 预期目标
 
-验证 `GET /data-backend/sporttery/competition` 准确执行足球/篮球双来源分表路由与合并、同 ID 跨运动隔离、来源物理删除与残留关系隔离、多关系去重与 `source_type=4` 匹配状态判定、简称/全称忽略英文大小写模糊筛选与空串/可空边界、单条来源摘要定位、多条件合取与空结果、跨运动全局 `updateTime` 倒序及 `sportId`/`sportteryLeagueId` 升序稳定排序、1-based 分页与 `meta` 计算、7 项响应字段契约、与 `API-005` 写后联动、业务/框架参数拦截、只读幂等零副作用及可控服务异常兜底。
+验证 `GET /data-backend/sporttery/competition` 准确执行足球/篮球双来源分表路由与合并、同 ID 跨运动隔离、来源物理删除与残留关系隔离、多关系去重与 `source_type=4` 匹配状态判定、简称/全称忽略英文大小写模糊筛选与空串/可空边界、单条来源摘要定位、多条件合取与空结果、跨运动全局 `updateTime` 倒序、`sportteryLeagueId` 倒序及 `sportId` 升序稳定排序、1-based 分页与 `meta` 计算、7 项响应字段契约、与 `API-005` 写后联动、业务/框架参数拦截、只读幂等零副作用及可控服务异常兜底。
 
 | 序号 | 测试项 | 测试点 | 备注 |
 | --- | --- | --- | --- |
@@ -56,9 +56,9 @@
 | 18 | 多条件组合筛选 | 【运动项目、匹配状态与名称两两及三条件 AND 组合】在可控基线中构造多条仅缺少任一条件的对照记录及唯一全满足记录；分别组合 `sportId + queryString`、`matchStatus + queryString` 及 `sportId + matchStatus + queryString` 三条件查询 → 每次均严格按逻辑 `AND` 返回同时命中全部传入条件的交集，任一维度不满足的对照记录均被排除。 | RSU-001～RSU-004、DC-001（DP-002） |
 | 19 | 多条件组合筛选 | 【`sportId + sportteryLeagueId` 与 `matchStatus`/`queryString` 合取及失配】准备 1 条已知 `(sportId, sportteryLeagueId)` 的已匹配测试联赛：① 同时传 `matchStatus=1` 与命中名称的 `queryString` → 返回该唯一 1 条记录，`meta={"totalPages": 1, "totalElements": 1}`；② 仅将 `matchStatus` 改为 `0`（失配），或仅将 `queryString` 改为不匹配词 → 均返回 `code=0`、`message="OK"`、`data=[]`、`meta={"totalPages": 0, "totalElements": 0}`。 | RSU-001～RSU-004、RSU-007、OpenAPI、DC-001 |
 | 20 | 空结果分支 | 【关键词无命中与多条件交集为空】在存在合法数据的前提下，分别传入不存在的关键词 `queryString="NO_SUCH_LEAGUE_999999"`，以及各单条件均有数据但交集为空的组合（如某专属前缀仅存在未匹配足球却传 `sportId=2` 或 `matchStatus=1`） → 均返回 HTTP `200`、`code=0`、`message="OK"`、`data=[]`（空数组非 `null`）、`meta={"totalPages": 0, "totalElements": 0}`。 | RSU-004、OpenAPI、API-001 §5.2、DC-001 |
-| 21 | 全局排序与次级决胜 | 【跨运动合并 `updateTime DESC` 交叉反序全局排序】在同一专属前缀下构造 4 条更新时间严格交替的记录：`FB1(T1)`、`BB1(T2)`、`FB2(T3)`、`BB2(T4)`（满足 `T4 > T3 > T2 > T1`，即后查询的篮球分支记录时间先于先查询的足球分支）；不传 `sportId` 查询 → 返回顺序严格为 `[BB2, FB2, BB1, FB1]`，验证双分表合并后按 `updateTime DESC` 全局排序而非简单拼接。 | RSU-004、OpenAPI、DC-001（DP-002）；归并反序构造 |
-| 22 | 全局排序与次级决胜 | 【`updateTime` 相同时 `sportId ASC` 优先于 `sportteryLeagueId ASC`】在同一专属前缀与完全相同 `update_time` 下准备足球联赛（较大 `league_id=900002`）与篮球联赛（较小 `league_id=900001`）；不传 `sportId` 查询 → 足球（`sportId=1`）严格排在篮球（`sportId=2`）之前，验证次级键 `sportId ASC` 优先于 `sportteryLeagueId ASC`。 | OpenAPI、API-001 §4.3、DC-001（DP-002） |
-| 23 | 全局排序与次级决胜 | 【同运动同 `updateTime` 按 `sportteryLeagueId ASC` 稳定排序（足球与篮球对称）】在足球表与篮球表分别构造 3 条 `update_time` 完全相同的专属前缀联赛（覆盖大/小及 `> 2147483647` 的 `BIGINT` 主键且乱序插入）；分别按 `sportId=1` 与 `sportId=2` 查询 → 两运动各自严格按 `sportteryLeagueId` 数值升序返回。 | OpenAPI、API-001 §4.3、DC-001（DP-002）；双分支对称覆盖 |
+| 21 | 全局排序与次级决胜 | 【跨运动合并 `updateTime DESC` 交叉反序全局排序（优先于 `league_id DESC`）】在同一专属前缀下构造 5 条更新时间严格交替且最旧记录含超大 `BIGINT` 主键的记录：`FB0(T0, BIGINT 最大 league_id)`、`FB1(T1)`、`BB1(T2)`、`FB2(T3)`、`BB2(T4)`（满足 `T4 > T3 > T2 > T1 > T0`，且后查询的篮球分支记录时间先于先查询的足球分支）；不传 `sportId` 查询 → 返回顺序严格为 `[BB2, FB2, BB1, FB1, FB0]`，验证双分表合并后严格按 `updateTime DESC` 主排序全局排序（优先于 `sportteryLeagueId DESC`）而非简单拼接。 | RSU-004、需求排序优化、DC-001（DP-002）；归并反序构造 |
+| 22 | 全局排序与次级决胜 | 【`updateTime` 相同时 `sportteryLeagueId DESC` 优先于 `sportId ASC`】在同一专属前缀与完全相同 `update_time` 下准备篮球最大 `league_id`（如 `911030126`）、足球中间 `league_id`（如 `911030125`）与篮球最小 `league_id`（如 `911030123`）共 3 条记录；不传 `sportId` 查询 → 返回顺序严格为 `篮球(最大ID) -> 足球(中间ID) -> 篮球(最小ID)`，验证次级键 `sportteryLeagueId DESC` 优先于三级键 `sportId ASC`。 | RSU-004、需求排序优化、API-001 §4.3、DC-001（DP-002） |
+| 23 | 全局排序与次级决胜 | 【同运动同 `updateTime` 按 `sportteryLeagueId DESC` 数值倒序稳定排序（足球与篮球对称）】在足球表与篮球表分别构造 3 条 `update_time` 完全相同的专属前缀联赛（覆盖大/小及 `> 2147483647` 的 `BIGINT` 主键且乱序插入）；分别按 `sportId=1` 与 `sportId=2` 查询 → 两运动各自严格按 `sportteryLeagueId` 数值倒序返回（超大 `BIGINT` 居首），不因字符串字典序或 32 位截断错排。 | RSU-004、需求排序优化、API-001 §4.3、DC-001（DP-002）；双分支对称覆盖 |
 | 24 | 1-based 分页与元数据 | 【默认分页 `page=1, size=10` 截断与总页数计算】在专属前缀下准备 12 条（跨足球/篮球、更新时间错开）测试联赛，省略 `page` 与 `size` 查询 → 返回全局排序前 10 条（`len(data)=10`），`meta={"totalPages": 2, "totalElements": 12}`。 | RSU-004、OpenAPI、DC-001 |
 | 25 | 1-based 分页与元数据 | 【多页连续遍历与非整除末页（先全局排序后切片）】在专属前缀下准备 5 条（跨足球/篮球且更新时间交替）测试联赛，固定 `size=2` 依次请求 `page=1`、`page=2`、`page=3` → 分别返回 2、2、1 条，每页均返回 `meta={"totalPages": 3, "totalElements": 5}`，三页结果顺序拼接与全局排序序列逐项一致、无重复无遗漏。 | RSU-004、OpenAPI、DC-001（DP-002） |
 | 26 | 1-based 分页与元数据 | 【总条数恰好整除 `size` 的分页边界】在专属前缀下准备 4 条测试联赛，传 `size=2` 依次请求 `page=1` 与 `page=2` → 每页返回 2 条且 `meta={"totalPages": 2, "totalElements": 4}`，`totalPages` 不多算 1 页。 | OpenAPI、DC-001 |
@@ -73,9 +73,10 @@
 | 35 | 参数业务校验 | 【`matchStatus` 超出 `0/1` 枚举范围】分别传 `matchStatus=-1`、`matchStatus=2`、`matchStatus=99` → 每次均返回 HTTP `200`、`code=2`、`data=null`、`meta=null`、`message` 非空。 | RSU-002、OpenAPI、API-001 §3.2/§3.3 |
 | 36 | 参数业务校验 | 【`page` 小于 1 拒绝】分别传 `page=0` 与 `page=-1` → 每次均返回 HTTP `200`、`code=2`、`data=null`、`meta=null`、`message` 非空（不静默回退至第 1 页）。 | OpenAPI、API-001 §3.2/§3.3 |
 | 37 | 参数业务校验 | 【`size` 小于 1 或大于 100 拒绝】分别传 `size=0`、`size=-1`、`size=101` → 每次均返回 HTTP `200`、`code=2`、`data=null`、`meta=null`、`message` 非空。 | OpenAPI、API-001 §3.2/§3.3 |
-| 38 | 框架参数类型校验 | 【整型 query 参数非数字、小数或数值溢出】分别向 `sportId`、`matchStatus`、`page`、`size` 传入非整数 `"abc"`、小数 `"1.5"` 或 `int32` 溢出值 `"2147483648"`，以及向 `sportteryLeagueId`（配合合法 `sportId=1`）传入 `"abc"` 或 `int64` 溢出值 `"99999999999999999999"` → 触发框架绑定拒绝，返回 `code=400`、`data=null`、`message` 非空（经 BFF 观察为 HTTP `200` 且不含 `meta` 键；直连 `data-backend` 为 HTTP `400`）。 | PRD L54、Vegas2.0 错误码 L34、OpenAPI、API-001 §3.3 |
+| 38 | 框架参数类型校验 | 【整型 query 参数非数字、小数或数值溢出】分别向 `sportId`、`matchStatus`、`page`、`size` 传入非整数 `"abc"`、小数 `"1.5"` 或 `int32` 溢出值 `"2147483648"`，以及向 `sportteryLeagueId`（配合合法 `sportId=1`）传入 `"abc"` 或 `int64` 溢出值 `"99999999999999999999"` → 触发统一参数类型校验拦截，返回 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`（不含 `meta` 键）。 | 2026-12-21 全局 `MethodArgumentTypeMismatchException` 实测统一口径（旧 PRD L54 为 `400`） |
 | 39 | 只读幂等与零副作用 | 【重复调用幂等且业务表、审计表与操作日志零写入】在受控基线上连续两次以相同参数调用 `GET /data-backend/sporttery/competition`，比对请求前后 `sporttery_football_league`、`sporttery_basketball_league`、`r_sporttery_basic_data`、`audit_r_sporttery_basic_data` 及 `toto_operation_record` → 两次响应 `data` 与 `meta` 完全一致，上述业务/审计表无任何修改，`toto_operation_record` 不新增操作日志。 | API-001 §6.2、DC-001 |
 | 40 | 服务异常兜底 | 【可控后端查询异常返回 `code=31`】仅在具备安全故障注入能力的隔离环境中模拟后端查库/处理异常，发起合法 `GET /data-backend/sporttery/competition` → 返回 HTTP `200`、`code=31`、`data=null`、`meta=null`，`message` 包含 `"服务异常"`（严禁在共享环境停库或破坏表结构制造异常）。 | OpenAPI、Vegas2.0 错误码 L30、API-001 §3.3；适配说明见第四节 |
+| 41 | 全局排序与次级决胜 | 【同 `updateTime` 且同 `sportteryLeagueId` 按 `sportId ASC` 三级决胜与跨页稳定切分】在同一专属前缀与完全相同 `update_time` 下准备足球与篮球共用相同 `BIGINT` 主键（如 `3911030103`）与相同常规主键（如 `911030124`）及交错主键共 6 条记录：① 不传 `sportId` 全量查询 → 严格按 `sportteryLeagueId` 数值倒序排列，同 `league_id` 时足球（`sportId=1`）严格排在篮球（`sportId=2`）之前；② 传 `size=4` 依次查询 `page=1` 与 `page=2`（切分边界恰好落在同 `league_id` 的足球与篮球之间） → 第 1 页末尾为足球、第 2 页首位为篮球，两页拼接与全局排序序列一致、无重复无遗漏。 | RSU-004、需求排序优化、DC-001（DP-002）；三级决胜与跨页边界覆盖 |
 
 ### 需求覆盖与职责边界
 
@@ -84,7 +85,7 @@
 | `RSU-001`（赛事列表规则 1.1 运动项目：全部/足球/篮球，默认全部） | 接口测试：序号 1～5、17～19、31；下拉控件展示与默认选中“全部”：前端功能测试 | 原型“羽毛球”已按 PRD 正文在序号 31 反向验证排除。 |
 | `RSU-002`（赛事列表规则 1.2 匹配状态：全部/未匹配/已匹配，默认全部） | 接口测试：序号 4～8、17～19、30、35；下拉控件、默认“全部”与 `0/1` 到“未匹配/已匹配”文案映射：前端功能测试 | 接口仅返回整型状态 `0`/`1`，中文映射归展示层。 |
 | `RSU-003`（赛事列表规则 1.3 赛事名称：默认空，简称/全称模糊查询、忽略英文大小写） | 接口测试：序号 12～16、18～20；输入框默认值与占位提示：前端功能测试 | 与候选区 `RSU-009` 不同，本接口无最小字符宽度限制。 |
-| `RSU-004`（赛事列表规则 2 结果集：符合条件且未删除、更新时间倒序、支持分页） | 接口测试：序号 1～9、12～30；表格列渲染、分页控件与跳页交互：前端功能测试 | 含 `Q-001` 确认的来源物理删除与残留关系隔离。 |
+| `RSU-004`（赛事列表规则 2 结果集：符合条件且未删除、更新时间倒序、`league_id` 倒序、运动项目正序、支持分页） | 接口测试：序号 1～9、12～30、41；表格列渲染、分页控件与跳页交互：前端功能测试 | 含 `Q-001` 确认的来源物理删除与残留关系隔离及 2026-12-18 需求排序优化。 |
 | `RSU-005`（赛事列表规则 3 点击“重置”恢复默认值且不刷新结果） | 纯前端交互：前端功能测试 | 点击【重置】不发起 HTTP 请求，不在 API 层可观察。 |
 | `RSU-006`（赛事列表规则 4 点击【匹配】跳转竞彩赛事匹配页面） | 纯前端导航交互：前端功能测试 | 页面跳转与路由传参属于 UI 交互层。 |
 | `RSU-007`（匹配页规则 1 当前赛事信息：运动项目、全称、简称、匹配状态） | 接口测试：序号 10～11、19、29～30、32～34；前端取值方式（列表行带入或重查本接口）与页面排版：前端功能测试 | 覆盖本接口以 `sportId+sportteryLeagueId` 定位单条来源摘要及物理缺失返空集契约。 |
@@ -113,9 +114,9 @@
 
 ### 2. 自动化适配说明（区分 API 可观察性与框架实现状态）
 
-- **序号 1～29、31～37、39（常规查询、筛选、排序、分页、校验与只读验证）**：API 可观察；现有测试框架（`DataBff` 经 `common/api.py` L165～L166 `httpx` `params=` GET 请求、`DB_CONN` 与 `data/init` 四段式 fixture）已支持。自动化设计阶段需注意三点：① 无 `queryString`/空词查询（序号 1～4、6、14、16）因共享环境存在存量来源联赛，须基于独立 DB 查询组装动态预期，且 `sportName` 优先通过 `LEFT JOIN toto_dict`（`dict_key='league_sport_id'`，限定 `1/2`）获取避免 Python 硬编码；② `common/api.py` L163 存在 `if request_param:` 分支且 Excel 参数表全空行需在最右侧加空表头编号列规避截断，空串参数（序号 4、14、32）需在自动化设计确保保留空串而非弹出键；③ `toto_dict` 映射与来源联赛独占主键段规划在自动化设计阶段定稿。
+- **序号 1～29、31～37、39、41（常规查询、筛选、排序、分页、校验与只读验证）**：API 可观察；现有测试框架（`DataBff` 经 `common/api.py` L165～L166 `httpx` `params=` GET 请求、`DB_CONN` 与 `data/init` 四段式 fixture）已支持。自动化设计阶段需注意三点：① 无 `queryString`/空词查询（序号 1～4、6、14、16）因共享环境存在存量来源联赛，须基于独立 DB 查询组装动态预期，且 `sportName` 优先通过 `LEFT JOIN toto_dict`（`dict_key='league_sport_id'`，限定 `1/2`）获取避免 Python 硬编码；② `common/api.py` L163 存在 `if request_param:` 分支且 Excel 参数表全空行需在最右侧加空表头编号列规避截断，空串参数（序号 4、14、32）需在自动化设计确保保留空串而非弹出键；③ `toto_dict` 映射与来源联赛独占主键段规划在自动化设计阶段定稿。
 - **序号 30（`API-005` 批量匹配写后状态联动）**：API 可观察；现有框架支持在 generator `yield` 前通过 `DataBff.request` 调用 `POST /data-backend/relations/sporttery/competition` 并在 `finally` 按自建 `relation_id` 精确清理 `r_sporttery_basic_data`；要求执行账号同时具备 `#148` 与 `#149` 权限，且不对共享主数据执行修改。
-- **序号 38（框架参数绑定 `code=400`）**：API 可观察；经 BFF 返回 HTTP `200`、`code=400`、`data=null`（无 `meta` 键）且 `message` 含 Spring 异常与调用链后缀；因框架 `verify_response` 执行全量 JSON 比对且禁止从实际响应回填 `预期['message']`，由自动化设计评估按固定非空/前缀断言或剥离动态后缀的最小实现方式。
+- **序号 38（统一参数类型校验 `code=2`）**：API 可观察；2026-12-21 测试环境已将 `@RequestParam` `MethodArgumentTypeMismatchException` 统一封装为 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`（不含 `meta` 键），已在 Excel 中静态固化完整预期 JSON。
 - **序号 40（可控服务异常 `code=31`）**：API 可观察；现有共享测试环境与框架尚无不影响共享库的安全故障注入 helper（严禁停库或破坏共享表结构）；保留测试点，由自动化设计阶段评估是否在独立隔离环境实现或登记执行阻塞，不得删点或转功能测试。
 
 ### 3. 未决项与环境前置
@@ -124,4 +125,4 @@
 - 模块级问题影响：`Q-001`、`Q-002`、`Q-007`、`Q-008` 已闭合；`Q-004`、`Q-009` 已收敛为 `out-of-scope`；仅余 `Q-003`（候选区勾选计数）与 `Q-010`（匹配区简称空值/短词首进页行为）均属匹配页候选区，不涉及亦不阻塞 `API-001`。
 - 留待后续自动化执行准备的静态假设：目标环境 HTTP 实测响应、BFF 空白 query 转发实测、测试账号 `#148`/`#149` 角色授权与重登生效，以及序号 40 隔离故障注入可行性。
 
-**交付状态**：`ready`（模式：单接口测试方案；范围：`API-001` `GET /data-backend/sporttery/competition` 全量业务与契约测试点共 40 条；无阻塞问题；尚未进入自动化设计、未生成 SQL/Excel/脚本，亦未执行，请审阅确认）。
+**交付状态**：`ready`（模式：单接口测试方案；范围：`API-001` `GET /data-backend/sporttery/competition` 全量业务与契约测试点共 41 条；无阻塞问题；已同步 2026-12-18 需求排序优化，请审阅确认）。

@@ -29,7 +29,7 @@
    - 空/纯空白 `queryString` 严格按 PRD L53/L5582 与既有已测老接口通用设计断言 HTTP `200`、`code=2`、**`message="赛事名称不能为空"`**、`data=null`（不迁就现行实码及 Javadoc OpenAPI 误返的偏差文案）；
    - 宽度 `< 2` 按 PRD L5582 规则与 OpenAPI 契约补齐断言 HTTP `200`、`code=2`、`message="输入框不可少于 2 个字符宽度"`、`data=null`；
    - 其余业务参数校验失败（`sportId`、`sportteryLeagueId`、来源不存在）强断言 HTTP `200`、`code=2`、`data=null`、`message` 非空，不将 PRD 与 OpenAPI 均未约定的源码错误文案升格为强契约（源码参考文案见第四节）；
-   - 框架参数类型绑定错误经 BFF 预期 HTTP `200`、`code=400`、`data=null`、`message` 非空（直连 `data-backend` 为 HTTP `400`、`code=400`、`data=null`）。
+   - 参数类型绑定错误经 2026-12-21 测试环境全局 `MethodArgumentTypeMismatchException` 统一处理后，预期 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`（与旧 PRD L54 表格及未同步本地源码返回的裸 `400` 不同）。
    - 单条失败测试点仅构造单一错误条件，不依赖未定义的校验优先级。
 5. **独立数据核对**：依赖数据库状态的测试点均在 `备注` 标注 `DC-002`，自动化阶段通过独立查询核对并集、状态、投影与排序，不复制被测实现 SQL 作为唯一判据。
 
@@ -76,7 +76,7 @@
 | 33 | 运动与来源参数校验 | 【sportId 不支持取值（含 0、负数及公共枚举其他运动）拦截】传入有效 `sportteryLeagueId` 与合法 `queryString`，分别传 `sportId=0`、`-1`、`3` 以及公共枚举 `LeagueSport` 中本接口排除的其他运动（`6` 网球、`13` 橄榄球、`14` 冰球） → 每次均返回 HTTP `200`、`code=2`、`data=null`、`message` 非空。 | RSU-010、OpenAPI、API-002 §3.2/§3.3；区分公共枚举与允许集 1/2 |
 | 34 | 运动与来源参数校验 | 【sportteryLeagueId 缺失、空串、0 或负数拦截】传入有效 `sportId`（`1` 或 `2`）与合法 `queryString`，分别省略 `sportteryLeagueId`、传 `sportteryLeagueId=""`、`0`、`-1` → 每次均返回 HTTP `200`、`code=2`、`data=null`、`message` 非空。 | OpenAPI、API-002 §3.2/§3.3 |
 | 35 | 运动与来源参数校验 | 【来源联赛不存在或已物理删除（含残留关系）双运动对称拦截】分别在足球（`sportId=1`）和篮球（`sportId=2`）传入对应来源联赛表中不存在的正整数 `sportteryLeagueId`（含模拟物理删除后 `r_sporttery_basic_data` 仍残留旧关系的来源 ID）及合法 `queryString` → 两次均返回 HTTP `200`、`code=2`、`data=null`、`message` 非空，不因残留关系返回旧匹配或空数组 `[]`。 | Q-001、FC-001、DC-002、API-002 §3.3；双运动对称覆盖 |
-| 36 | 参数类型绑定 | 【sportId / sportteryLeagueId 非整数或溢出触发框架 400】保持其余参数合法，分别传 `sportId="abc"`、`sportId=2147483648`（`int32` 溢出）、`sportteryLeagueId="abc"`、`sportteryLeagueId=9223372036854775808`（`int64` 溢出） → 触发参数类型绑定失败，经 BFF 返回 HTTP `200`、`code=400`、`data=null`、`message` 非空（直连 `data-backend` 返回 HTTP `400`、`code=400`、`data=null`）。 | PRD L54、Vegas2.0 错误码、API-002 §3.1/§3.3 |
+| 36 | 参数类型绑定 | 【sportId / sportteryLeagueId 非整数或溢出触发统一参数格式错误】保持其余参数合法，分别传 `sportId="abc"`、`sportId=2147483648`（`int32` 溢出）、`sportteryLeagueId="abc"`、`sportteryLeagueId=9223372036854775808`（`int64` 溢出） → 触发统一参数类型校验拦截，返回 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`。 | 2026-12-21 全局 `MethodArgumentTypeMismatchException` 实测统一口径（旧 PRD L54 为 `400`） |
 | 37 | 写后刷新联动 | 【新增匹配关系后重查候选体现已匹配并置顶】来源联赛 `L1` 原有未匹配标准赛事 `C_new`（首次查询 `API-002` 返回 `matchStatus=0`）；经 `API-005`（或受控关系写入）为 `L1` 新增关联 `C_new` 后，分别以命中 `C_new` 的关键词与不命中 `C_new` 的另一合法关键词重新调用 `API-002` → 两次响应中 `C_new` 均存在、去重仅出现 1 次、`matchStatus=1` 且排在所有 `matchStatus=0` 候选之前。 | RSU-010、RSU-016、详细设计 §6.2、FC-001、DC-002 |
 | 38 | 只读与幂等 | 【重复查询幂等与数据库及操作日志零写入】在受控静态基线上以相同合法参数连续两次调用 `GET /data-backend/relations/sporttery/competition/candidates`，并比对请求前后 `sporttery_football_league` / `sporttery_basketball_league`、`r_sporttery_basic_data`、`m_competition` 及 `toto_operation_record` → 两次返回 JSON（顺序与字段值）完全一致，三类业务表零修改，且 `toto_operation_record` 不新增操作日志。 | RSU-024、API-002 §2.1/§6.2、DC-002 |
 | 39 | 服务异常 | 【未预期后端服务异常返回 code=31】仅在隔离环境可安全注入后端查库或服务异常时，以合法参数请求 `GET /data-backend/relations/sporttery/competition/candidates` → 返回 HTTP `200`、`code=31`、`data=null`、`message` 非空；严禁以破坏共享数据库制造异常。 | OpenAPI、Vegas2.0 错误码、API-002 §3.3；执行条件见第四节 |
@@ -118,7 +118,7 @@
 
 - **通用查询、并集、排序与动态预期核对（序号 1～24、28、30、32～35、38）**：API 可观察；现有框架已可直接实现——`DataBff` 经 [common/api.py](../../../../../../test-league-platform/common/api.py)（L163～L166）通过 `httpx` `params=` 发起 GET 请求（默认不附带 `Content-Type: application/json`），支持 `DB_CONN` 独立查询 `sporttery_football_league` / `sporttery_basketball_league`、`r_sporttery_basic_data`、`m_competition` 与 `toto_operation_record` 并通过 `json_tools.diff` 全量比对动态预期。
 - **序号 25～27、29、31（缺失参数、空串 `""`、纯空白及首尾全角空格 `\u3000` 构造）**：API 可观察；现有框架需注意参数传递与空值清洗细节——[common/api.py](../../../../../../test-league-platform/common/api.py) L163 仅在 `if request_param:` 为真时附加 query 参数，且 Excel 参数表空单元格或常见过滤逻辑容易将 `""` 清洗或移除。自动化设计需在 generator 中显式控制：缺失参数场景 `pop('queryString')`，空串/纯空白/全角空格场景显式保留键并传入 `""` / `"   "` / `"\u3000\u3000"` / `"  a  "` 等原始值；同时序号 25～27 必须坚持断言 `"赛事名称不能为空"` 以暴露 §7.1.1 缺陷，严禁从实际响应回填 `预期['message']`。
-- **序号 36（框架参数类型绑定 `code=400`）**：API 可观察；经 BFF 观察为 HTTP `200`、`code=400`、`data=null`，因 `message` 包含 Spring `MethodArgumentTypeMismatchException` 动态类型文本及 BFF 调用链后缀，且框架默认全量比对 JSON（`common/api.py` L251），自动化设计阶段需评估如何在不回填实际响应的前提下处理 `message` 校验。
+- **序号 36（统一参数类型绑定 `code=2`）**：API 可观察；2026-12-21 测试环境已将 `@RequestParam` `MethodArgumentTypeMismatchException` 统一封装为 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`，已在 Excel 中静态固化完整预期 JSON。
 - **序号 37（`API-005` 写后刷新联动）**：API 可观察；可在 generator 中结合受控写入（或调用 `API-005`）并在 `try...finally` 内按独占 `relation_id` 精确清理，具体数据闭包编排与写入联动归属在自动化设计阶段确认。
 - **序号 39（`code=31` 未预期服务异常）**：API 可观察；现有测试框架在共享测试环境缺乏无侵入的安全故障注入能力，保留本测试点并由自动化设计阶段评估是否具备隔离注入条件或登记为执行阻塞，严禁破坏共享数据库。
 - **权限与执行状态说明**：网关未登录（`1002`）与 `#148` 权限拦截（`1005`）已收敛至统一鉴权/权限专项测试；本轮仅输出单接口测试方案，尚未进入自动化设计，未生成 SQL、Excel 或 pytest 代码，亦未执行任何真实接口、数据库查询或 pytest 运行，不存在已通过的接口执行覆盖证据。

@@ -32,7 +32,7 @@
 2. 所有数据相关场景均使用独立受控的标准赛事、标准比赛与标准球队样本（按主键精确清理/恢复，不修改共享比赛的 `replace_id` 或主数据）；除时钟受控专项（序号 15、16）外，各窗口样本的 `match_time` 应与当前 `Asia/Shanghai` 时刻保持安全时间缓冲（如至少 ±1 分钟以上），避免执行跨越截点引发抖动。
 3. 成功共同预期：HTTP `200`、业务 `code=0`、`message="OK"`、`data` 为 `SportteryStandardMatchPreviewItem` 数组（0～10 条，无符合条件比赛时固定返回 `[]` 而非 `null`）；每条返回项包含 10 个字段（`matchId`、`competitionShortNameZh`、`matchStage`、`matchGroup`、`matchRound`、`matchTime`、`homeTeamNameZh`、`awayTeamNameZh`、`matchStatusId`、`matchStatusName`）；`matchTime` 序列化格式遵循平台既有 `CommonConfigBeans` 通用设计 `"yyyy-MM-dd HH:mm:ss"`；数组按 `matchTime ASC, matchId ASC` 升序排列。
 4. 业务校验失败共同预期（`code=2`）：HTTP `200`、业务 `code=2`、`data=null`、`message` 非空。因 PRD 与 OpenAPI 仅确立 `code=2` 而未固化各参数错误的逐字中文文案，表内严格将确定错误码与未固化文案分开断言，实码文案仅作参考标注。
-5. 框架类型绑定错误共同预期（`code=400`）：因后端 `@RequestParam Integer` 抛出 `MethodArgumentTypeMismatchException`（不在 `UnifiedExceptionHandler` 捕获列表），经 `CommonConfigBeans` 与 `ProxyController` 既有平台封装，通过 BFF 调用返回 HTTP `200`、`code=400`、`data=null`、`message` 非空（直连 `data-backend` 为 HTTP `400`、`code=400`、`data=null`），不强绑 Spring 英文异常栈拼接细节。
+5. 参数类型绑定错误共同预期（`code=2`）：2026-12-21 测试环境全局 `MethodArgumentTypeMismatchException` 统一处理已将 `@RequestParam` 类型/溢出错误收敛为 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`（与旧 PRD L54 表格及未同步本地源码返回的裸 `400` 不同）。
 6. 涉及数据库数据核对的测试点均在备注标注 `DC-004`，后续自动化设计阶段通过独立 SQL oracle 核对列表内容、截窗数量、排序及状态字典（优先复用 `toto_dict` `dict_key='s_match_status'`，共 39 项），不复制实现 SQL 作为唯一判据。
 
 ## 三、测试内容
@@ -83,7 +83,7 @@
 | 38 | 目标赛事校验 | 【manualCompetitionId 在 m_competition 不存在（含存在残留 s_match 场景）】在 `m_competition` 中分别选取不存在的正 `int32` ID `X_missing`、`2147483647`，以及 `m_competition` 不存在但 `s_match` 存在 `competition_id=X_orphan, sport_id=1, replace_id=NULL` 残留比赛的隔离样本 `X_orphan`；分别以 `sportId=1`、`sportId=2` 请求 → 均返回 HTTP `200`、`code=2`、`data=null`、`message` 非空，不返回 `data=[]` 且不泄露残留比赛（实码参考文案 `"标准化赛事不存在或运动项目不匹配"`）。 | OpenAPI、FC-003、DC-004；残留样本须隔离清理 |
 | 39 | 目标赛事校验 | 【manualCompetitionId 存在但运动项目不匹配（足篮双向与非足篮赛事）】准备标准赛事 `C_fb`（`sport_id=1`）、`C_bb`（`sport_id=2`）与 `C_other`（`sport_id=6` 网球），各自名下均存在未置换比赛；分别请求 `(2, C_fb)`、`(1, C_bb)`、`(1, C_other)`、`(2, C_other)` → 4 次请求均返回 HTTP `200`、`code=2`、`data=null`、`message` 非空，不返回比赛数据（实码参考文案 `"标准化赛事不存在或运动项目不匹配"`）。 | OpenAPI、Q-002、FC-003、DC-004；双向对称覆盖 |
 | 40 | 参数校验 | 【多参数同时非法拒绝】① 同时省略 `sportId` 与 `manualCompetitionId`；② 同时传 `sportId=3` 与 `manualCompetitionId=0` 发起请求 → 均返回 HTTP `200`、`code=2`、`data=null`、`message` 非空，不断言未约定的多错校验优先级顺序。 | OpenAPI、API-004 §3.3 |
-| 41 | 参数类型绑定 | 【sportId 或 manualCompetitionId 非整数及 int32 溢出（含误传 int64 竞彩联赛 ID）】分别向 `sportId` 传入 `"abc"`、`"1.5"`、`2147483648`（配合合法 `manualCompetitionId`），向 `manualCompetitionId` 传入 `"abc"`、`"10.5"`、`2147483648`（模拟误传 `int64` 竞彩 `league_id`）、`-2147483649`（配合 `sportId=1`）；经 BFF 发起请求 → 均返回 HTTP `200`、`code=400`、`data=null`、`message` 非空（直连 `data-backend` 为 HTTP `400`、`code=400`、`data=null`）。 | Vegas2.0 错误码 400、OpenAPI `int32`、API-004 §3.1/§3.3 |
+| 41 | 参数类型绑定 | 【sportId 或 manualCompetitionId 非整数及 int32 溢出（含误传 int64 竞彩联赛 ID）】分别向 `sportId` 传入 `"abc"`、`"1.5"`、`2147483648`（配合合法 `manualCompetitionId`），向 `manualCompetitionId` 传入 `"abc"`、`"10.5"`、`2147483648`（模拟误传 `int64` 竞彩 `league_id`）、`-2147483649`（配合 `sportId=1`）；经 BFF 发起请求 → 均触发统一参数类型校验拦截，返回 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`。 | 2026-12-21 全局 `MethodArgumentTypeMismatchException` 实测统一口径（旧 PRD L54 为 `400`） |
 | 42 | 只读与重复调用 | 【连续重复查询一致且数据库与操作日志零写入副作用】在受控基线上确保窗内比赛远离当前时刻，连续两次以相同有效参数调用本接口，并对比请求前后 `m_competition`、`s_match`、`m_team`、`r_sporttery_basic_data` 目标行及 `toto_operation_record` 计数 → 两次返回 `data` 内容与排列顺序完全一致，业务表零新增/零修改，且 `toto_operation_record` 零新增记录。 | RSU-024、API-004 §6.2、DC-004 |
 | 43 | 服务异常 | 【可控后端查询异常返回 code=31】仅在支持安全故障注入的隔离环境中模拟后端查库异常并请求本接口（严禁停库或修改共享环境） → 返回 HTTP `200`、`code=31`、`data=null`、`message` 包含 `"服务异常"`。 | OpenAPI `code=31`、Vegas2.0 错误码 31；故障注入执行条件见第四节 |
 
@@ -117,7 +117,7 @@
 
 - **序号 1～14、16～40、42（常规查询、窗口、相对时差窗、同刻截断、状态字典、隔离、空结果、业务校验与只读核对）**：API 可观察；现有框架 `DataBff`、`common/api.py`（`httpx` `params=`）、`DB_CONN` 与模块 `conftest.py` 四段式基础数据 fixture 均已支持；其中序号 16 可直接在 generator 中按数据库 `DATE_ADD(UTC_TIMESTAMP(), INTERVAL 8 HOUR)` 相对偏移 `±30m..±180m` 动态造数并清理，无需篡改服务器时钟。39 项状态预期建议在自动化设计阶段直接 `LEFT JOIN toto_dict`（`dict_key='s_match_status'`）构造动态预期，避免脚本硬编码 39 条文案；其余非时钟用例的比赛时间须与当前上海时刻保留安全缓冲，防跨秒抖动。
 - **序号 15（`match_time == now` 精确截点归后段）**：API 可观察；**框架实现状态**：现有测试工程尚未确认具备不影响共享环境的隔离服务时钟控制能力；同时存在 **Java `LocalDateTime.now(Asia/Shanghai)` 纳秒精度 vs MySQL `s_match.match_time DATETIME(0)` 秒级精度** 差异（实时 `now` 含小数秒时，同秒 `DATETIME` 实际 `< now` 而落入前段），因此精确验证 `match_time == now` 归后段须在隔离时钟服务中将时钟固定至整秒（`.000`）执行，由自动化设计阶段评估可控时钟方案或登记执行阻塞，不得修改共享服务器时间，亦不删除该测试点。
-- **序号 41（参数类型绑定 `code=400`）**：API 可观察；现有框架 `API.test()` 默认断言 HTTP `200`，符合 BFF 代理将 400 转为 HTTP `200` + `code=400` 的行为；因 `message` 含 Spring 异常细节及 BFF 调用链后缀，自动化设计阶段需按实测采用宽松文案断言或只断言 `code=400`、`data=null` 及 `message` 非空（严禁从实际响应回填预期 `message`）。
+- **序号 41（统一参数类型绑定 `code=2`）**：API 可观察；2026-12-21 测试环境已将 `@RequestParam` `MethodArgumentTypeMismatchException` 统一封装为 HTTP `200`、`{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`，已在 Excel 中静态固化完整预期 JSON。
 - **序号 43（可控后端异常 `code=31`）**：API 可观察；**框架实现状态**：现有测试工程尚未确认具备不影响共享环境的安全故障注入能力；由自动化设计阶段评估隔离环境注入方案或登记执行阻塞，严禁通过停库或破坏共享表结构触发。
 
 ---

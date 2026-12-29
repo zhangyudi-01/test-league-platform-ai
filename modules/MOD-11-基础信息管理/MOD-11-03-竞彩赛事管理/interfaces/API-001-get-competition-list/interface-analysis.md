@@ -12,7 +12,7 @@
   - **运动隔离与全量合并**：`sportId` 仅允许 `1`（足球）、`2`（篮球）或省略（查询两项并合并排序分页）；传入 `sportteryLeagueId` 时必须同时提供合法 `sportId` 且 ID 为正数。
   - **物理删除与来源主体**：按模块已确认结论 `Q-001`，竞彩来源赛事采用物理删除；列表严格以 `sporttery_football_league`、`sporttery_basketball_league` 现存行为主，不存在的来源不会因 `r_sporttery_basic_data` 残留关系而出现，也不补出摘要。
   - **匹配状态与模糊筛选**：`matchStatus` 按 `(source_type=4, sport_id, sporttery_league_id)` 在 `r_sporttery_basic_data` 中是否存在至少一条关系判定（存在为 `1` 已匹配，否则 `0` 未匹配），多条关系不扩增列表行；`queryString` 去除首尾空白后对来源 `league_name`、`league_full_name` 做忽略英文大小写的字面包含匹配（OR）。
-  - **排序与分页**：统一按来源 `update_time` 倒序（`null` 置后），相同时按 `sportId` 升序、`sportteryLeagueId` 升序；采用 1-based 分页（默认 `page=1`、`size=10`，`size` 范围 `1～100`）；越界页码返回 `code=0`、`data=[]` 并保留筛选后的真实 `meta.totalElements` / `meta.totalPages`。
+  - **排序与分页**：统一按来源 `update_time` 倒序（`null` 置后），相同时按 `sportteryLeagueId` 倒序、`sportId` 升序（2026-12-18 需求排序优化）；采用 1-based 分页（默认 `page=1`、`size=10`，`size` 范围 `1～100`）；越界页码返回 `code=0`、`data=[]` 并保留筛选后的真实 `meta.totalElements` / `meta.totalPages`。
 - **字典复用与关键观察**：`sportId` → `sportName` 在系统字典表 `toto_dict` 中存在 `dict_key='league_sport_id'`（实现当前硬编码 `"足球"`/`"篮球"`）；`updateTime` 实际按项目 Jackson 统一格式 `yyyy-MM-dd HH:mm:ss` 序列化而非 ISO-8601 `T` 格式；实体 `select_sort_order` 列曾相对 2026-10-26 DDL 快照存在漂移，已于 2026-12-02 通过 `tools/db_schema/db_inspect.py` 实库核验确认 `sporttery_football_league` / `sporttery_basketball_league` 均已补齐 `select_sort_order` 列。
 
 ---
@@ -127,7 +127,7 @@ flowchart TD
     H -- "null 或 2" --> H2["读取 sporttery_basketball_league 现存行 + 查 r_sporttery_basic_data(source_type=4, sport_id=2)"]
     H1 --> I["过滤 leagueId / 简称或全称忽略大小写包含 / matchStatus"]
     H2 --> I
-    I --> J["合并结果并排序: updateTime DESC(null置后), sportId ASC, sportteryLeagueId ASC"]
+    I --> J["合并结果并排序: updateTime DESC(null置后), sportteryLeagueId DESC, sportId ASC"]
     J --> K["计算 totalElements/totalPages 并按 (page, size) 切片"]
     K --> L["返回 HTTP 200 code=0, data=当前页列表, meta(totalPages/totalElements)"]
 ```
@@ -155,7 +155,7 @@ flowchart TD
    - `queryString` 经 `String.strip()` 后为空字符串时不施加名称过滤（包含全角空格 `\u3000` 组成的纯空白）；但 Java `String.strip()` 不去除不间断空格 `\u00A0`。
    - 因筛选在 Java 内存执行 `String.contains`，SQL 通配符 `%`、`_`、`!` 不会产生通配扩展。
 4. **排序、时间精度与分页边界**：
-   - 排序键：`updateTime DESC`（`Comparator.nullsLast(Comparator.reverseOrder())`）→ `sportId ASC` → `sportteryLeagueId ASC`（PRD 仅规定“按更新时间倒序排列，支持分页”；同时间次级排序及 1-based 分页默认 `page=1`、`size=10`、`size 1～100` 等 PRD 未写明细节按 OpenAPI 补齐，`null` 置后属实现观察）。
+   - 排序键：`updateTime DESC`（`Comparator.nullsLast(Comparator.reverseOrder())`）→ `sportteryLeagueId DESC` → `sportId ASC`（2026-12-18 需求排序优化：原 PRD 仅规定“按更新时间倒序排列”，现明确更新时间为第一键、`league_id` 倒序为第二键、运动项目正序为第三键；`1-based` 分页默认 `page=1`、`size=10`、`size 1～100` 等按 OpenAPI 补齐，`null` 置后属实现观察）。
    - `updateTime` 来自来源联赛表 `sporttery_*_league.update_time`（MySQL `datetime` 秒级精度，北京时间写入）；执行匹配写接口 `API-005` 只写 `r_sporttery_basic_data`，**不会**更新来源联赛 `update_time`。
    - `totalElements` 为筛选后合并全集条数，`totalPages = total == 0 ? 0 : ceil(total / size)`；页码越界（`startOffset >= total`）返回空数组 `[]` 且 `meta` 保持真实总数与总页数。
 5. **字典表 `toto_dict` 核对**：
@@ -224,6 +224,7 @@ flowchart TD
 | 全表内存筛选分页（实现观察） | `listCompetitions` 对来源联赛表执行 `findAll()` 后在内存过滤、排序、切片 | 当数据量较小时无异常，但接口未下推 SQL 条件与分页 | 属非功能/架构观察，不改变功能预期 |
 | 孤立关系对 `matchStatus` 的影响 | `listCompetitions` 仅查 `r_sporttery_basic_data` 存在性 | 若人工脏关系指向已不存在的标准赛事，列表仍标 `matchStatus=1`，但候选接口 `API-002` 不展示该标准赛事 | 仅作实现观察（`Q-002` 已收敛）；正常有效关系无此分歧 |
 | 未实测假设 | 本次为静态文档与源码 `babc2a910` 分析 | 未直连运行接口实测 HTTP 响应与 BFF `TrimRequestWrapper` 空白 query 转发（`sporttery_*_league` 缺 `select_sort_order` 疑点已于 2026-12-02 实库核验消除） | 留待后续自动化设计/执行阶段验证 HTTP 行为 |
+| 排序规则需求变更 vs 本地源码滞后（2026-12-18） | 2026-12-18 需求将同时间次级排序优化为 `updateTime DESC -> sportteryLeagueId DESC -> sportId ASC` | 本地后端 `SportteryCompetitionService.listCompetitions` L145 仍为 `updateTime DESC -> sportId ASC -> sportteryLeagueId ASC`（`babc2a910`） | 自动化 Oracle 与用例严格按最新需求排序规则断言；联调回归前须确认后端同步合入排序改造 |
 
 ### 7.2 待确认问题
 
@@ -238,7 +239,7 @@ flowchart TD
 
 ## 8. 测试方案交接
 
-- **可交接的核心行为基线**：参数校验与跨字段规则（`sportId` 1/2/空与非 1/2 公共枚举拒绝、`sportteryLeagueId` 依赖 `sportId` 且正数、`matchStatus` 0/1、`page >= 1`、`size` 1～100、框架 400 类型错误）→ 双运动合并与单运动隔离（含足球/篮球同 `league_id` 隔离）→ 匹配状态判定（无关系/单关系/多关系不扩增行、非 `source_type=4` 隔离、物理删除来源不因残留关系出现）→ 简称/全称 OR 模糊匹配（忽略英文大小写、首尾空白裁剪、SQL 通配符字面处理、无最小宽度限制）→ 排序稳定性（`updateTime DESC`、`null` 置后、`sportId ASC`、`sportteryLeagueId ASC`）→ 1-based 分页、`meta` 总数/总页数与越界空页 → 与 `API-005` 写后刷新状态且不改 `updateTime` 的联动。
+- **可交接的核心行为基线**：参数校验与跨字段规则（`sportId` 1/2/空与非 1/2 公共枚举拒绝、`sportteryLeagueId` 依赖 `sportId` 且正数、`matchStatus` 0/1、`page >= 1`、`size` 1～100、框架 400 类型错误）→ 双运动合并与单运动隔离（含足球/篮球同 `league_id` 隔离）→ 匹配状态判定（无关系/单关系/多关系不扩增行、非 `source_type=4` 隔离、物理删除来源不因残留关系出现）→ 简称/全称 OR 模糊匹配（忽略英文大小写、首尾空白裁剪、SQL 通配符字面处理、无最小宽度限制）→ 排序稳定性（`updateTime DESC`、`null` 置后、`sportteryLeagueId DESC`、`sportId ASC`）→ 1-based 分页、`meta` 总数/总页数与越界空页 → 与 `API-005` 写后刷新状态且不改 `updateTime` 的联动。
 - **可复用卡片与闭包**：[RSU-001～RSU-004、RSU-007](../../preanalysis/02-sentence-test-point-map.md)、[FC-001](../../preanalysis/context-cards/FC-001-候选联动和页面状态.md)、[DC-001](../../preanalysis/data-closures/DC-001-数据闭包.md)（`test-point-ready`）。
 - **字典与资料缺口提示**：`sportName` 下游优先核对复用 `toto_dict`（`dict_key='league_sport_id'`，可用 `tools/db_schema/db_inspect.py dict league_sport_id` 核验）；`sporttery_*_league` 的 `select_sort_order` 列已于 2026-12-02 实库核验补齐（原 10-26 快照滞后），自动化阶段主要核验 `#148` 角色授权。
 - **测试归属**：统一登录态（`1002`）与 `#148` URL 权限拦截（`1005`）归统一鉴权/权限专项；【重置】不刷新、行内【匹配】跳转与返回列表状态保留归前端功能测试。

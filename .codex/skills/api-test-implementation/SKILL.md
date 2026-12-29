@@ -1,6 +1,6 @@
 ---
 name: api-test-implementation
-description: 按已审核的极简自动化方案一次性实现 data/init 基础数据 Workbook、四段式 fixture、接口用例 Workbook 与 pytest 脚本，并通过内置审计脚本和双轮串行执行完成闭环验证。
+description: 按已审核的极简自动化方案一次性实现 data/init 基础数据 Workbook、WorkbookDataset fixture、接口用例 Workbook 与 pytest 脚本，并通过内置审计脚本和双轮串行执行完成闭环验证。
 ---
 
 # 接口自动化实施（`liuyi` 极简预期驱动实现）
@@ -13,7 +13,7 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
      - **模式 W1（基于 `data/init` 基线行的更新 / Upsert / 删除 / 批量匹配接口，默认首选，收敛为 2～3 函数，审计类型 `write`）**：
        - **硬上限**：顶层函数 **<= 4 个**、Python 逻辑行数 **<= 115 行**（不含多行 SQL 字符串内部展开行）、独立 `处理数据` 函数名 **<= 3 个**；
        - 简单单表写接口可用 1 个主处理函数 `assert_<api>_<action>` 覆盖；若成功校验较重而失败用例占多数，**按 `liuyi` 风格拆为轻量单参 `assert_<api>_fail(case_dict: CaseDict)`（约 5～10 行）与 `assert_<api>_success(case_dict: CaseDict, ...)`**（单处理函数物理行数 `<= 75` 行；仅用当前请求参数范围核验，不在 Python 重复硬编码 `data/init` 全量主键元组；`finally` 仅清理本次自建业务行，**严禁 `DELETE` `toto_operation_record`/`audit_*`/`revinfo` 等共享审计表**；无外层 `yield from` 接收返回值时直接写 `yield`）；
-       - `set_param(case_dict: CaseDict, key: str, value=None)` / `set_random(...)`：**默认不设**（**严禁声明 `data_bff`**）；仅限真实契约字段核心业务场景且 Excel 确实无法表达且无等价覆盖的极少数刚需（如超长随机串、嵌套结构置 `None`/`[]`、后端直接以 JPA Entity 作 `@RequestBody` 的真实过绑防篡改、或无其他等价 `400` 覆盖的 JSON `|int` 错配），严禁为 GET 已有参数列、`unknownParam`、独立 DTO 不存在的伪造字段或已有溢出/`|json` 等价 `400` 覆盖的冗余 `'abc'` 建 `set_param`；
+       - `set_param(case_dict: CaseDict, key: str, value=None)` / `set_random(...)`：**默认不设**（**严禁声明 `data_bff`**）；仅限真实契约字段核心业务场景且 Excel 确实无法表达且无等价覆盖的极少数刚需（如超长随机串、嵌套结构置 `None`/`[]`、后端直接以 JPA Entity 作 `@RequestBody` 的真实过绑防篡改），严禁为 GET 已有参数列、`unknownParam`、独立 DTO 不存在的伪造字段或参数类型错配/整型位数溢出/0 字节空 body 等非业务健壮性场景建 `set_param`；
        - `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`：**默认不设**；仅当已审核方案明确证明接口存在**缓存更新/失效**或**异步队列/状态机流转**（二次请求语义依赖接口自身产出的运行时状态、无法靠静态预置模拟）时才允许编写（常规同步单库写接口的重复提交 / 唯一键冲突一律靠前置数据库状态单次请求触发）。
      - **模式 W2（无 `data/init` 基线目标行的纯自增宽表新建接口，对标 `liuyi` `test_m_season_post.py`，审计类型 `write_insert`）**：
        - 上限：顶层函数 **<= 14 个**、总行数 **<= 230 行**、独立 `处理数据` 函数名 **<= 11 个**；采用 `add_success(case_dict: CaseDict)` + `add_fail(case_dict: CaseDict)` + 唯一键冲突 `yield from` 前置变体。
@@ -83,7 +83,7 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 ### 2.2 写接口（POST / PUT / DELETE / UPLOAD）
 
 - **模板 W1（默认首选：基于 `data/init` 基线行的更新 / Upsert / 删除 / 批量匹配，默认 2～4 函数、0 `set_param`、0 处 `data_bff.session`、1 行 `test_` 入口）**
-  无需读登录账号的处理函数保持严格单参；需在 `yield` 后核验 `update_account`/`create_account` 时声明 `data_bff: DataBff` 并读取 `case_dict.get('用户名') or data_bff.username`（严禁 `__defaults__` 反射）。重复提交 / 唯一键冲突通过 `data/init` 预置行单次提交覆盖；常规整型溢出与 `|json` 类型错配直接由 Excel 表达。仅当已审核方案确有真实契约字段刚需且 Excel 无法表达又无等价覆盖（如超长随机串、嵌套结构置 `None`/`[]`）时，才增设无 `data_bff` 的 4 行 `set_param`/`set_random`；仅当写接口确有**缓存更新/失效**或**异步队列/状态机流转**且无法静态预置时，才增设调用 `data_bff.session` 的 `assert_<api>_repeat(case_dict, data_bff)`：
+  无需读登录账号的处理函数保持严格单参；需在 `yield` 后核验 `update_account`/`create_account` 时声明 `data_bff: DataBff` 并读取 `case_dict.get('用户名') or data_bff.username`（严禁 `__defaults__` 反射）。重复提交 / 唯一键冲突通过 `data/init` 预置行单次提交覆盖；常规业务接口默认不编写类型错配、整型位数溢出、0 字节空 body 等非业务健壮性用例。仅当已审核方案确有真实契约字段刚需且 Excel 无法表达又无等价覆盖（如超长随机串、嵌套结构置 `None`/`[]`）时，才增设无 `data_bff` 的 4 行 `set_param`/`set_random`；仅当写接口确有**缓存更新/失效**或**异步队列/状态机流转**且无法静态预置时，才增设调用 `data_bff.session` 的 `assert_<api>_repeat(case_dict, data_bff)`：
 
   ```python
   import copy
@@ -144,34 +144,21 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 
 ---
 
-## 3. 模块级初始化 Workbook 与四段式 Fixture 模板
+## 3. 模块级初始化 Workbook 与 WorkbookDataset Fixture 模板
 
-1. **静态隔离基线（优先）与账号权限分层**：同目录已有四段式 fixture 与 `<模块名>基础数据.xlsx` 时直接复用并按不冲突号段增量追加；否则新建模块级 `data/init/<模块名>基础数据.xlsx` 与 1 个 `conftest.py`（18～23 行四段式批量插删）。测试账号与角色权限由根目录 `conftest.py` 的 `prepare_account` 会话级统一初始化（`data/account/初始化用户_刘家孜.xlsx` 中全权限角色的 `权限` 列留空动态获取全部有效权限），**业务模块 `conftest.py` 严禁自行初始化账号或增删改角色权限**。
-2. **`conftest.py` 标准四段式批量 fixture**：
+1. **静态隔离基线（优先）与账号权限分层**：同目录已有 `WorkbookDataset` fixture 与 `<模块名>基础数据.xlsx` 时直接复用并按不冲突号段增量追加；否则新建模块级 `data/init/<模块名>基础数据.xlsx` 并在 `conftest.py` 统一复用 `from common.workbook import WorkbookDataset`（严禁重复手写 `Excel(...)` + `for sheet` + `DB_CONN.insert/delete` 循环）。`WorkbookDataset` 内置构造期校验（拒绝空值、`bool` 与 `0 <= id < 10_000_000` 低位业务 ID）、MySQL 原生 `GET_LOCK` 并发锁（独立连接、进程强杀 0 秒自动释放）、前置逆序清残留防 `1062`、顺序插入成功后再登记与容错逆序清理。测试账号与角色权限由根目录 `conftest.py` 的 `prepare_account` 会话级统一初始化（`data/account/初始化用户_刘家孜.xlsx` 中全权限角色的 `权限` 列留空动态获取全部有效权限），**业务模块 `conftest.py` 严禁自行初始化账号或增删改角色权限**。
+2. **`conftest.py` 标准 `WorkbookDataset` fixture**：
    ```python
-   from pathlib import Path
-
    import pytest
 
-   from common.data import DB_CONN, Excel
-   from settings import TEST_DATA_DIR
+   from common.workbook import WorkbookDataset
 
 
    @pytest.fixture(scope='package')
    def <module_base_data_fixture>():
        """初始化本模块共享基础数据，并在测试结束后按表逆序批量清理。"""
-       excel = Excel(Path(TEST_DATA_DIR, 'init', '<模块名>基础数据.xlsx'))
-       base_data = {sheet: excel.get_asdict(sheet, begin=3) for sheet in excel.file.ws_names}
-       created = {}
-       try:
-           for sheet, rows in base_data.items():
-               key = next(iter(rows[0]))
-               created[sheet] = {key: [row[key] for row in rows]}
-               DB_CONN.insert(sheet, rows)
-           yield
-       finally:
-           for sheet in reversed(created):
-               DB_CONN.delete(sheet, created[sheet])
+       with WorkbookDataset('<模块名>基础数据.xlsx') as data:
+           yield data
    ```
 
 ---
@@ -182,13 +169,14 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 - **参数位置与类型后缀规范**：
   - 凡接口含平铺字段入参（无论 1～2 个还是多个字段），默认拆出独立 `{接口名}-参数` Sheet，第 1 行表头**只允许写真实请求参数名**（严禁混入 `参数说明`/`描述`/`场景Key` 等说明列），数据行数必须与主 Sheet 严格相等。
   - **按 GET Query 与 POST/PUT JSON Body 区分 `|int` 写法**：
-    - **GET Query 参数列禁止加 `|int`**（`httpx` Query 天然按字符串发送；`>15` 位大整数与 19 位溢出串用 `xlsxwriter.write_string()` 写入即可直接表达合法主键、`'abc'`/`'1.5'`/`'2147483648'`/`'9223372036854775808'`、`'null'` 与留空 `''`，禁止对 GET 已有参数列建 `set_param`）；
-    - **POST/PUT JSON Body 固定整数主键直接使用 `<idField>|int`**（如 `taskId|int`、`remarkId|int`、`sportId|int`）直接填固定主键、`0`、`-1`、`'null'`（19 位溢出整数用 `write_string()` 写入仍可被 `Excel.__convert('int', ...)` 无损转为 `int`），严禁绕弯填其他表的字符串自然键再到 Python 里查库转换。
+    - **GET Query 参数列禁止加 `|int`**（`httpx` Query 天然按字符串发送；`>15` 位大整数主键用 `xlsxwriter.write_string()` 写入防浮点失真，即可直接表达合法主键、`0`/`-1`、`'null'` 与留空 `''`，禁止对 GET 已有参数列建 `set_param`）；
+    - **POST/PUT JSON Body 固定整数主键直接使用 `<idField>|int`**（如 `taskId|int`、`remarkId|int`、`sportId|int`）直接填固定主键、`0`、`-1`、`'null'` 或留空 `''`，严禁绕弯填其他表的字符串自然键再到 Python 里查库转换；
+    - 常规业务接口不再编写参数类型错配、整型位数溢出、0 字节空 body、畸形 JSON 等非业务健壮性用例。
   - 若存在全参数留空的用例行，必须在 `{接口名}-参数` 最右侧追加 1 列**第 1 行表头留空 `''` 的无表头编号列**，防止命中 `common/data.py` L960 空行截断。
-- **账号列与预期 / HTTP 状态码**：常规业务接口主 Sheet 的 `是否登录`、`用户名`、`密码` 列默认**留空**（复用 `DataBff.login()` 默认全权限账号），仅在存在业务内多账号数据隔离或鉴权/权限专项模块时显式填写；所有静态 200 / 业务 `code=2` / BFF 包装 `code=400`（以及鉴权/权限专项模块中的 `1002` / `1005`）用例必须在主 Sheet `预期|json` 填写完整预期 JSON，**严禁**留 `{}` 或 `{message: ""}` 然后在 Python 里动态拷贝 `actual['message']`。
+- **账号列与预期 / HTTP 状态码**：常规业务接口主 Sheet 的 `是否登录`、`用户名`、`密码` 列默认**留空**（复用 `DataBff.login()` 默认全权限账号），仅在存在业务内多账号数据隔离或鉴权/权限专项模块时显式填写；所有静态 200 / 业务 `code=2`（以及权限/鉴权专项模块中的 `1002` / `1005`，或明确要求健壮性覆盖时的 `code=400`）用例必须在主 Sheet `预期|json` 填写完整预期 JSON，**严禁**留 `{}` 或 `{message: ""}` 然后在 Python 里动态拷贝 `actual['message']`。
 - **`测试内容` 与 `描述` 列业务可读性规范（面向不懂代码/SQL 的业务与测试审阅人）**：
   - `描述` 列必须非空（同时作为 Allure 用例描述），统一使用通俗中文业务语言按**「前置场景/准备条件 + 请求操作/入参条件 + 预期业务结果」**写清测试内容（建议 25～120 字，列宽 60+ 并开启 `text_wrap: True` 自动换行）；
-  - **严禁**在 `描述` 列裸露数据库表名或下划线字段名（如 `s_match`、`bd_batch_matchup`、`batch_sale_status=1`、`is_final_version=0`、`event_type=1`、`task_status=0`、`manual_season_id`）、代码/JSON 表达式（如 `data=[]`、`code=400`、`!=`、`null`）、内部文档章节编号（如 `§7.1 #2`）或仅机械复述编号/短语（如 `TP1: 排除系统账号`）；确需提及关键入参边界值（如 `0`、`-1`、`abc`、超限整数 `2147483648`、对照账号名）时，必须配合中文业务含义说明（如“传入超限整数 2147483648（超出 32 位整数上限）”）；
+  - **严禁**在 `描述` 列裸露数据库表名或下划线字段名（如 `s_match`、`bd_batch_matchup`、`batch_sale_status=1`、`is_final_version=0`、`event_type=1`、`task_status=0`、`manual_season_id`）、代码/JSON 表达式（如 `data=[]`、`code=400`、`!=`、`null`）、内部文档章节编号（如 `§7.1 #2`）或仅机械复述编号/短语（如 `TP1: 排除系统账号`）；确需提及关键入参边界值（如 `0`、`-1`、对照账号名）时，必须配合中文业务含义说明（如“传入非法业务 ID `-1`（负数）”）；
   - 用于暴露已知实现偏差的用例，在 `描述` 末尾用通俗中文括号说明预期与现行缺陷差异（如“（用于暴露后端未过滤非正式版批次的已知缺陷）”），不写内部章节编号；
   - `测试内容` 列保持简洁业务化（作 Allure 标题），优先使用业务术语，避免裸露数据库表名或代码下划线字段名。
 

@@ -36,7 +36,7 @@
 ┌────────────────── 测试仓（落地 + 执行）────────────────────┐
 │ api-test-implementation：                                  │
 │   data/init/<模块>基础数据.xlsx      ← 模块级共享基线        │
-│   testsuites/<svc>/<模块>/conftest.py ← 四段式 fixture      │
+│   testsuites/<svc>/<模块>/conftest.py ← WorkbookDataset fixture │
 │   data/<svc>/接口测试用例_<接口>.xlsx ← 用例                │
 │   testsuites/<svc>/<模块>/test_<api>.py ← 1 行入口+generator │
 │   audit_test_module.py（AST 门禁）→ pytest 双轮串行          │
@@ -130,6 +130,7 @@ tests/test-league-platform-ai/
 - **框架限制不能删需求**：API 可观察但当前框架不支持的测试点，保留并登记扩展/阻塞；只有行为本身无法从请求/响应/副作用观察时才归功能测试。
 - **只登记真实执行证据**：`pytest --collect-only`、语法通过、Workbook 解析成功都不算接口覆盖。
 - **网关鉴权收敛**：`1002`（未登录）/ `1005`（无权限）统一归鉴权/权限专项，常规业务接口不写，Excel 账号三列默认留空。
+- **非业务健壮性收敛**：框架级参数类型错配（`'abc'`/`'1.5'`）、整型位数溢出（`int32`/`int64` 溢出触发 `code=400`）、0 字节空 body、畸形 JSON 语法、非契约未知查询参数及独立 DTO 伪造不存在的服务端字段等非业务健壮性测试点，常规业务接口默认不再编写（仅保留业务必填缺失/`null`/空串/纯空格、合法类型下的业务非法值、业务长度上限与跨字段业务规则）；历史遗留非业务健壮性用例在主 Sheet `跳过` 列填 `跳过` 停用。
 - **目录命名**：`interfaces/API-<ID>-<verb>-<object>/`，查询统一 `get-`，写入用 `save-`/`update-`/`delete-`/`confirm-` 等；不照搬 `operationId` 或数据库字段名。
 - **模块级 `interface-analysis/` 目录已废弃**（2026-12-01 删除最后一个实例 MOD-06-03）：接口清单直接枚举 `interfaces/API-*/`，不再新建模块级接口总览。
 
@@ -196,8 +197,8 @@ Excel ──api_test_data()──▶ test_<api>(client, <base_fixture>, case_dic
 ### 4.4 数据准备与清理
 
 - **三选一**：现有业务创建函数 / 专用 `data/init` Workbook / 单用例少量直接造数；编码前必须先决策（`代码编写规则.md` §2.1）。
-- **`data/init/<模块>基础数据.xlsx`**：Sheet 名 = 表名，Sheet 顺序 = 插入顺序，首列 = 清理键，第 1 行字段名（可带 `|int` 等类型），第 2 行说明，第 3 行起真实值。
-- **四段式 fixture**（`package` 级，18～23 行）：读取 → `DB_CONN.insert(sheet, rows)` 并记录清理键 → `yield` → 逆序 `DB_CONN.delete`。禁止在 fixture 里造账号、改权限、写表映射或业务分支。
+- **`data/init/<模块>基础数据.xlsx`**：Sheet 名 = 表名，Sheet 顺序 = 插入顺序，首列 = 清理键，第 1 行字段名（可带 `|int` 等类型），第 2 行说明，第 3 行起真实值；数值型清理键必须使用负数或 `>= 10_000_000` 的独占高位号段（严禁使用低位业务 ID）。
+- **`WorkbookDataset` fixture**（`package`/`module` 级，统一复用 `common/workbook.py`，仅 2 行 `with WorkbookDataset('<模块>基础数据.xlsx') as data: yield data`）：内置构造期清理键与低位 ID 防护、MySQL 原生 `GET_LOCK` 并发锁（进程中断自动释放）、前置逆序清残留、成功后再登记与容错逆序清理。禁止在 fixture 里手写插删循环、造账号、改权限、写表映射或业务分支。
 - **单用例修改**在 generator 的 `try…finally` 内用 `DB_CONN.update` 精确还原基线行。
 - **账号**：根 `conftest.py` 的 `prepare_account()` **默认是注释状态**（初始化一次后手动注释，测试环境不需要每次运行 —— 用户有意为之）。当前依赖环境已有账号；换环境或新增权限点未入库时需手动取消注释跑一次。
 - **Excel 用例 Workbook**：3 Sheet（`接口路径` / `<接口名>` / `<接口名>-参数`）；参数 Sheet 表头只放真实参数名，行数与主 Sheet 一致；若有全空参数行，最右侧加一列表头留空的编号列（规避 `Excel.__get_data` 空行截断）。写入只能用 `xlsxwriter`。

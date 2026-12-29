@@ -11,7 +11,7 @@
 输入为已完成的 [35 条接口测试方案](./api-test-plan.md)、[API-003 接口分析](./interface-analysis.md)、[接口问题确认清单](./clarification-questions.md)、[DC-003 竞彩赛程预览](../../preanalysis/data-closures/DC-003-竞彩赛程预览.md)、[FC-003 双预览和比赛状态](../../preanalysis/context-cards/FC-003-双预览和比赛状态.md)、[模块问题清单](../../preanalysis/03-clarification-questions.md)（`Q-001`、`Q-005`、`Q-008` 已闭合），以及测试工程规范与 `liuyi` / 竞彩标杆（[AGENTS.md](../../../../../../test-league-platform/AGENTS.md)、[代码编写规则.md](../../../../../../test-league-platform/docs/测试工程/代码编写规则.md)、[common/api.py](../../../../../../test-league-platform/common/api.py)、[common/data.py](../../../../../../test-league-platform/common/data.py)、[sporttery_match_monitoring/conftest.py](../../../../../../test-league-platform/testsuites/data-bff/sporttery_match_monitoring/conftest.py)、[test_get_sporttery_match_monitor.py](../../../../../../test-league-platform/testsuites/data-bff/sporttery_match_monitoring/test_get_sporttery_match_monitor.py)、[test_get_sporttery_match_remarks.py](../../../../../../test-league-platform/testsuites/data-bff/sporttery_match_monitoring/test_get_sporttery_match_remarks.py)、[test_get_alert_list.py](../../../../../../test-league-platform/testsuites/data-bff/alert_management/test_get_alert_list.py)）。表字段、可空性与索引均基于 2026-12-02 已缓存的 `db_inspect.py` 实库元数据核对（`test2_newgoal` 的 6 张 `sporttery_*` 表、`r_sporttery_basic_data` 与 `s_match`，本设计阶段未连接在线数据库）。
 
 按“单接口极简 `liuyi` 查询架构”划清实施边界，将 **35 个测试点追溯映射为 33 个纳入黑盒自动化（展开为 58 条独立 Excel 用例）+ 2 个（TP 7、TP 35）裁剪**：
-- **核心覆盖范围**：足球/篮球双分表路由与对称验证、前后双段独立 Top 5 窗口与不借额、`Asia/Shanghai` 8 小时时差窗、截断点同刻 `match_id` 决胜与跨段反序按 `matchTime ASC, matchId ASC` 合并、排除 `match_time IS NULL`、合法无赛程返回 `data=[]`、全量 `sell_status` 与 `business_date` 不过滤、独立于 `s_match`（含 `replace_id IS NOT NULL`）及匹配关系、同运动跨联赛及 `league_id IS NULL` 隔离、同数值 ID 跨运动双分表隔离、主客队名 `team_full_name` 优先/空或纯空格回退 `team_name`/双空或缺失返回 `null`、`if_change` 不翻转、`leagueName`/`matchNo` 可空、`int64` 精度、来源不存在/物理删除残留拒查/双向跨运动错配、参数缺失/空串/排除枚举/非正整数拦截，以及参数类型或整型溢出触发 `code=400`。
+- **核心覆盖范围**：足球/篮球双分表路由与对称验证、前后双段独立 Top 5 窗口与不借额、`Asia/Shanghai` 8 小时时差窗、截断点同刻 `match_id` 决胜与跨段反序按 `matchTime ASC, matchId ASC` 合并、排除 `match_time IS NULL`、合法无赛程返回 `data=[]`、全量 `sell_status` 与 `business_date` 不过滤、独立于 `s_match`（含 `replace_id IS NOT NULL`）及匹配关系、同运动跨联赛及 `league_id IS NULL` 隔离、同数值 ID 跨运动双分表隔离、主客队名 `team_full_name` 优先/空或纯空格回退 `team_name`/双空或缺失返回 `null`、`if_change` 不翻转、`leagueName`/`matchNo` 可空、`int64` 精度、来源不存在/物理删除残留拒查/双向跨运动错配、参数缺失/空串/排除枚举/非正整数拦截，以及参数类型或整型溢出统一返回 `code=2`（`"参数格式不正确: <参数名>"`）。
 
 ### 1.2 目标文件清单（相对于 `tests/test-league-platform/`）
 
@@ -33,7 +33,7 @@
   1. 实施前查重目标库 `test2_newgoal`，确认号段 `911030301～911030399`、`9110303901～9110303912` 及 `3110303001～3110303099` 未被存量或并行接口占用；
   2. 确认目标环境已存在权限 `#148`（`jcxxgl:jcssgl:query`）且根级默认测试账号已绑定该权限（不在业务 `conftest.py` 造账号或增删权限）；
   3. 核验目标测试环境 `data-backend` 容器与 MySQL 服务器系统时钟均对齐 `Asia/Shanghai`（时钟偏差 < 1 分钟，确保 TP 6 `±30m..±180m` 动态窗口稳定不抖动）；
-  4. 实施前在测试环境对 TP 24～34 执行只读探针，核实当前部署版本实际返回的 `code=2` 业务文案与经 BFF 封装后的 `code=400` 绑定错误文案，并静态固化至 Excel `预期\|json`（严禁在 Python 中动态改写预期 `message`）。
+  4. 实施前在测试环境对 TP 24～34 执行只读复核，TP 33～34 已按 2026-12-21 全局 `MethodArgumentTypeMismatchException` 实测统一口径固化 `{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}` 至 Excel `预期\|json`（严禁在 Python 中动态改写预期 `message`）。
 
 ---
 
@@ -46,7 +46,7 @@
    - **独立存在性辅助核对**：Q1 可用于自动化调试与断言自洽核验（确认正交基线 `league_id` 仅在目标运动表存在）。
 2. **全量 JSON 比对交由 `DataBff.test()`**：
    - **成功用例（`code == 0`，TP 1～6、8～23）**：Excel `预期\|json` 统一放置骨架 `{"code": 0, "message": "OK", "data": []}`，由 `assert_source_match_get`（或 `assert_source_match_tz_window`）在 `yield` 前写入独立查询结果列表 `data`，随后由 `DataBff.test()` 经 `verify_response()`（`json_tools.diff`）全量比对顶层结构（无 `meta`）、`code`/`message`、数组长度、顺序、6 个字段键名、可空 `null` 与空数组 `[]`；
-   - **失败用例（`code == 2` TP 24～32、`code == 400` TP 33～34）**：Excel `预期\|json` 直接静态固化环境只读探针确认的完整 JSON（`{"code": 2, "message": "<静态固化文案>", "data": null}` 或 `{"code": 400, "message": "<BFF 封装绑定错误文案>", "data": null}`），**严禁**在生成器中写 `expect['message'] = actual['message']`，也**严禁**在 `yield` 后手写 `assert actual['code'] == ...`；若后续运行因具体未约定错误文案差异失败，仅记录对比结果并与用户确认后静态更新 Excel，绝不在代码中绕过比对（[api-query-oracle.sql](./api-query-oracle.sql) 中 Q5a～Q5d 仅留作人工只读巡检 SQL，脚本不单拆 `repeat`/`read_only` 函数）。
+   - **失败用例（`code == 2` TP 24～34）**：Excel `预期\|json` 直接静态固化完整 JSON（其中 TP 33～34 对齐 2026-12-21 全局统一口径 `{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`），**严禁**在生成器中写 `expect['message'] = actual['message']`，也**严禁**在 `yield` 后手写 `assert actual['code'] == ...`；若后续运行因具体未约定错误文案差异失败，仅记录对比结果并与用户确认后静态更新 Excel，绝不在代码中绕过比对（[api-query-oracle.sql](./api-query-oracle.sql) 中 Q5a～Q5d 仅留作人工只读巡检 SQL，脚本不单拆 `repeat`/`read_only` 函数）。
 
 ---
 
@@ -91,7 +91,7 @@
 | **G：队名回退、缺失、方向与字段精度**<br>TP `18～23` | 足球/篮球主客队名回退真值表（2 条）；`team_id` 为 `NULL`/缺队/仅存异运动队表返回 `null` 且保留赛程（2 条）；`if_change` `0`/`1`/`NULL` 主客队名不翻转（2 条）；`league_name=NULL` 不回退全称与 `match_no=NULL`（2 条）；`>2147483647` `int64` `sportteryLeagueId`/`matchId` 无截断（2 条） | `assert_source_match_get(case_dict)` | 10 |
 | **H：来源存在性与跨运动错配**<br>TP `24～26` | 足球/篮球不存在来源 `911030398` 拒查（2 条）；已删模拟来源 `911030399` 含残留赛程/关系拒查（2 条）；双向跨运动 `sportId` 与 `sportteryLeagueId` 错配拒查（2 条），均断言静态 `code=2`、`data=null` | `assert_source_match_get(case_dict)` | 6 |
 | **I：必填与取值范围校验**<br>TP `27～32` | `sportId` 省略留空与传 `'null'`（发 `sportId=`）（2 条）；`sportteryLeagueId` 省略留空与传 `'null'`（2 条）；双必填同时省略全空行（1 条）；`sportId` 排除枚举 `6`/`13`/`14`（3 条）及 `0`/`-1`/`3`（3 条）；`sportteryLeagueId` `0`/`-1`（2 条） | `assert_source_match_get(case_dict)` | 13 |
-| **J：参数类型与整型溢出绑定错误**<br>TP `33～34` | `sportId` 传 `'abc'`/`'1.5'`/`'2147483648'`（3 条）；`sportteryLeagueId` 传 `'abc'`/`'100.5'`/`'9223372036854775808'`（3 条），静态固化探针确认后的 `code=400`、`data=null` JSON | `assert_source_match_get(case_dict)` | 6 |
+| **J：参数类型与整型溢出绑定错误**<br>TP `33～34` | `sportId` 传 `'abc'`/`'1.5'`/`'2147483648'`（3 条）；`sportteryLeagueId` 传 `'abc'`/`'100.5'`/`'9223372036854775808'`（3 条），静态固化 `{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}` | `assert_source_match_get(case_dict)` | 6 |
 
 > 注：TP 7（`match_time == now` 精确截点，转后端可控时钟单测）与 TP 35（无状态 GET 连查/只读样板）见第 1.3 节裁剪，TP 1～35 全量测试点已完整追溯。
 
@@ -102,7 +102,7 @@
 ### 5.1 Excel 用例工作簿设计（`data/data-bff/接口测试用例_查询竞彩赛程预览.xlsx`）
 
 1. **`接口路径`**：`查询竞彩赛程预览` → `/data-backend/relations/sporttery/competition/source-matches`（`GET`）。
-2. **`查询竞彩赛程预览`**（58 行）：表头为 `测试内容`、`处理数据`、`请求方式`、`是否登录`、`用户名`、`密码`、`预期\|json`、`描述`；全部 58 行 `是否登录`/`用户名`/`密码` 三列留空复用默认全权限账号；TP 1～6、8～23 共 33 行 `预期\|json` 放骨架 `{"code": 0, "message": "OK", "data": []}`；TP 24～34 共 25 行直接静态固化实测探针确认后的完整 `code=2` / `code=400` JSON。
+2. **`查询竞彩赛程预览`**（58 行）：表头为 `测试内容`、`处理数据`、`请求方式`、`是否登录`、`用户名`、`密码`、`预期\|json`、`描述`；全部 58 行 `是否登录`/`用户名`/`密码` 三列留空复用默认全权限账号；TP 1～6、8～23 共 33 行 `预期\|json` 放骨架 `{"code": 0, "message": "OK", "data": []}`；TP 24～34 共 25 行直接静态固化完整 `code=2` JSON（含 TP 33～34 统一参数格式错误）。
 3. **`查询竞彩赛程预览-参数`**（58 行）：表头严格仅含真实接口参数列 + 最右侧无表头对齐编号列 `''`（规避 TP 29 全空参数行触发 `Excel.__get_data` L960 截断）：
    `sportId`、`sportteryLeagueId`、`''`。
    - **默认字符串列免去 `\|int` 与 `set_param`**：HTTP GET Query 在 `httpx` 中天然为字符串，默认不加 `\|int` 即可由数据直接区分 4 类输入：合法/边界整数（如 `'1'`、`'3110303001'`）、留空单元格 `''`（由 `assert_source_match_get` 弹键省略，覆盖 TP 27～29 缺参）、`'null'`（框架转为 `None`，`httpx` 编码为 `?sportId=`/`?sportteryLeagueId=` 触发空串绑定，覆盖 TP 27～28 空串）、非整数/小数/溢出串（`'abc'`/`'1.5'`/`'9223372036854775808'`，其中 19 位溢出串写入时须用 `xlsxwriter.write_string()` 防 Excel 转为 float 丢失末位精度），**彻底省去 `set_param` 中间函数**。

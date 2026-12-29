@@ -34,7 +34,7 @@ FROM sporttery_basketball_league AS l
 LEFT JOIN toto_dict AS td ON td.dict_key = 'league_sport_id' AND td.dict_value = '2'
 LEFT JOIN r_sporttery_basic_data AS r ON r.source_type = 4 AND r.sport_id = 2 AND r.sporttery_league_id = l.league_id
 GROUP BY l.league_id, td.dict_desc, l.league_name, l.league_full_name, l.update_time
-ORDER BY updateTime DESC, sportId ASC, sportteryLeagueId ASC
+ORDER BY updateTime DESC, sportteryLeagueId DESC, sportId ASC
 LIMIT %(page_size)s OFFSET %(page_offset)s;
 
 -- Q2a: 足球分支独立总条数核对（WHERE 条件与 Q1 足球分支一致；matchStatus 过滤使用 EXISTS/NOT EXISTS；sportId 省略时与 Q2b 求和得 meta.totalElements）

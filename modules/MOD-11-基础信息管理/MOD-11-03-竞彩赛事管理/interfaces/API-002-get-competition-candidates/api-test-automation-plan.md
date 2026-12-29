@@ -13,7 +13,7 @@
 本轮未连接在线数据库与业务环境，涉及表的字段类型、索引、可空性与排序规则均依据 2026-12-02 通过 [db_inspect.py](../../../../../tools/db_schema/db_inspect.py) 生成的本地结构缓存（确认 `sporttery_football_league`、`sporttery_basketball_league` 含 `select_sort_order` 列，`r_sporttery_basic_data` 无联合唯一键，`m_competition` 字符集 `utf8mb4_bin` 且存在 `uk_short_name`/`uk_name`）及 DDL 快照（`r_basic_data`）。
 
 按“单接口极简 `liuyi` 查询架构”划清实施边界：
-- **核心自动化覆盖（39 个测试点中 36 个纳入自动化 → 74 条独立 Excel 用例）**：完整实施 TP `1～36`，覆盖足球/篮球双分表三类集合并集与去重、`int64` 大来源联赛 ID、跨运动与他来源及非 `source_type=4` 与传统 `r_basic_data` 隔离、孤立旧关系静默忽略、三字段 OR 模糊检索与 `utf8mb4_bin` 下忽略英文大小写、SQL 通配符（`%`/`_`/`!`）字面转义、内部空格字面保留、附加标志不误筛、`m_competition` 字段严格投影与可空 `nameEn`（`NULL` 与 `""`）、`matchStatus` 置顶交叉反序与跨分支全局升序及 `105` 条不分页、空/纯空白 `queryString` 必填校验（坚持暴露 §7.1.1 缺陷）、1/2 字符宽度与首尾空格/全角空格 `\u3000` 裁剪、`sportId` / `sportteryLeagueId` / 物理删除拦截及参数类型与溢出绑定（`code=400`）。
+- **核心自动化覆盖（39 个测试点中 36 个纳入自动化 → 74 条独立 Excel 用例）**：完整实施 TP `1～36`，覆盖足球/篮球双分表三类集合并集与去重、`int64` 大来源联赛 ID、跨运动与他来源及非 `source_type=4` 与传统 `r_basic_data` 隔离、孤立旧关系静默忽略、三字段 OR 模糊检索与 `utf8mb4_bin` 下忽略英文大小写、SQL 通配符（`%`/`_`/`!`）字面转义、内部空格字面保留、附加标志不误筛、`m_competition` 字段严格投影与可空 `nameEn`（`NULL` 与 `""`）、`matchStatus` 置顶交叉反序与跨分支全局升序及 `105` 条不分页、空/纯空白 `queryString` 必填校验（坚持暴露 §7.1.1 缺陷）、1/2 字符宽度与首尾空格/全角空格 `\u3000` 裁剪、`sportId` / `sportteryLeagueId` / 物理删除拦截及统一参数类型与溢出校验（`code=2` `"参数格式不正确: <参数名>"`）。
 
 ### 1.2 目标文件清单（相对于 `tests/test-league-platform/`）
 
@@ -32,7 +32,7 @@
 3. **TP 38（无状态 GET 连续重复调用与只读快照样板）— 已确认裁剪**：本接口为纯只读无状态 `SELECT` 查询（无缓存刷新、无懒初始化写库、无有状态游标）；每条用例均与独立 DB SQL Oracle 全量比对且回归固定连续两轮串行执行；按 `liuyi` 最简原则直接裁掉 `assert_candidates_repeat(case_dict, data_bff)` 且不单拆 `assert_candidates_read_only`，全脚本收敛为 **2 函数、0 函数传 `data_bff`、0 处手写 `data_bff.session`**（`ProxyController.mirrorRestGet` 无 `@OperationLog` 且纯只读已静态核实）。
 4. **已知实现偏差反妥协断言声明（`interface-analysis.md` §7.1.1）**：TP `25～27`（5 条空/纯空白 `queryString` 用例）必须在 Excel `预期\|json` 坚持静态断言 `{"code": 2, "message": "赛事名称不能为空", "data": null}`（依据 PRD L53/L5582 与既有已测老接口通用设计）。面对现行实码 `babc2a910` 及其 Javadoc OpenAPI 误返 `"输入框不可为空"`，实测运行预期失败并归类为“接口缺陷”，严禁改弱预期迁就现状。
 5. **未决项与未升格实现观察**：模块 `Q-003`（`pending`，候选区勾选计数）与 `Q-010`（`deferred`，前端空值拦截与短默认简称首进表现）仅涉及前端 UI，不阻塞本接口自动化；`shortNameZh` 拼音与 UTF-16 排序细节、`short_name_zh=""` 顺序、多错校验先后、`String.strip()` 对 `\u00A0` 边界、区间外标点与 Emoji 计宽、`findAllById` 脏库无二次运动过滤、BFF `TrimRequestWrapper` 重复同名 query 键等均保持在 [api-test-plan.md](./api-test-plan.md) 第四节，不设 `pytest.skip`。
-6. **环境前置**：网关级 `1002`/`1005` 收敛至统一鉴权/权限专项，常规用例 `是否登录`/`用户名`/`密码` 留空复用 `DataBff.login()` 默认全权限账号（实施前需确保目标库已入库 `#148 jcxxgl:jcssgl:query` 权限并授予默认账号）；实施前还需完成只读预检（`db_inspect.py` 复核、ID 号段与专属 `Q2` 名称冲突检查，以及 TP `36` 四条 `code=400` 只读探针确认 BFF 包装后的精确静态 `message`）。
+6. **环境前置**：网关级 `1002`/`1005` 收敛至统一鉴权/权限专项，常规用例 `是否登录`/`用户名`/`密码` 留空复用 `DataBff.login()` 默认全权限账号（实施前需确保目标库已入库 `#148 jcxxgl:jcssgl:query` 权限并授予默认账号）；实施前还需完成只读预检（`db_inspect.py` 复核、ID 号段与专属 `Q2` 名称冲突检查，以及复核 TP `36` 四条用例对齐 2026-12-21 全局 `code=2` `"参数格式不正确: <参数名>"` 实测口径）。
 
 ---
 
@@ -47,7 +47,7 @@
    - **Q4～Q6（人工只读巡检 SQL）**：保留于 [api-query-oracle.sql](./api-query-oracle.sql) 供人工核对三类表受控号段数据，脚本不额外单拆 `repeat` 或 `read_only` 函数。
 2. **全量 JSON 比对完全交由 `DataBff.test()`**：
    - **成功用例（`code == 0`）**：Excel `预期\|json` 填写骨架 `{"code": 0, "message": "OK", "data": []}`，生成器在 `yield` 前仅写入 `case_dict['预期']['data'] = rows`，交由框架 `verify_response()`（`json_tools.diff`）全量比对顶层仅 3 键（无 `meta`）、每项 6 字段精确值与整体顺序。
-   - **静态业务/绑定错误用例（`code != 0`）**：直接在 Excel `预期\|json` 固化完整预期 JSON——TP `25～27` 坚持写 `{"code": 2, "message": "赛事名称不能为空", "data": null}`；TP `28～29` 写 `{"code": 2, "message": "输入框不可少于 2 个字符宽度", "data": null}`；TP `9` 与 TP `32～35` 在 Excel 静态固化对应的确定性 `code=2` JSON（强业务契约为 `code=2, data=null`，不将未在 PRD/OpenAPI 约定的源码参考文案升格为需求契约）；TP `36` 经只读探针确认 BFF `ProxyController` 包装文本后静态固化 `{"code": 400, "message": "<探针确认静态文案>", "data": null}`。**严禁**在生成器中动态改写 `expect['message'] = actual['message']`，也**严禁**在 `yield` 后手写 `assert actual['code'] == ...`。
+   - **静态业务/绑定错误用例（`code != 0`）**：直接在 Excel `预期\|json` 固化完整预期 JSON——TP `25～27` 坚持写 `{"code": 2, "message": "赛事名称不能为空", "data": null}`；TP `28～29` 写 `{"code": 2, "message": "输入框不可少于 2 个字符宽度", "data": null}`；TP `9` 与 TP `32～35` 在 Excel 静态固化对应的确定性 `code=2` JSON（强业务契约为 `code=2, data=null`，不将未在 PRD/OpenAPI 约定的源码参考文案升格为需求契约）；TP `36` 按 2026-12-21 全局 `MethodArgumentTypeMismatchException` 实测统一口径静态固化 `{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}`。**严禁**在生成器中动态改写 `expect['message'] = actual['message']`，也**严禁**在 `yield` 后手写 `assert actual['code'] == ...`。
 
 ---
 
@@ -83,7 +83,7 @@
 | **F：关键词必填校验（暴露 §7.1.1 偏差）**<br>TP `25～27` | 省略 `queryString`（参数表留空 `''` 弹键，1 条）；`queryString=""`（参数表填 `'null'` 发 `?queryString=`，1 条）；纯空白 `"   "`/`"\t\n "`/`"\u3000\u3000"`（3 条）；均坚持静态断言 `code=2`、`message="赛事名称不能为空"`、`data=null` | `assert_candidates_get(case_dict)` | 5 |
 | **G：关键词字符宽度门禁与裁剪**<br>TP `28～31` | 宽度 1 拦截 `"a"`/`"1"`/`"%"`（3 条）；首尾空格/全角空格裁剪后宽度 1 拦截 `"  a  "`/`"\u3000a\u3000"`（2 条）；宽度 2 通过 `"曜"`/`"Ｑ"`/`"q2"`/`"92"`（4 条）；合法词首尾裁剪匹配 `"  Q2测超  "`/`"\u3000Q2NBA\u3000"`（2 条） | `assert_candidates_get(case_dict)` | 11 |
 | **H：运动与来源联赛参数校验**<br>TP `32～35` | `sportId` 省略（`''` 弹键）与空串（`'null'` 发 `?sportId=`）（2 条）；`sportId` 非 `1`/`2` 取值 `0`/`-1`/`3`/`6`/`13`/`14`（6 条）；`sportteryLeagueId` 省略/`'null'`/`0`/`-1`（4 条）；足/篮传入物理删除缺失 ID `91130298`（含残留关系）拒绝（2 条） | `assert_candidates_get(case_dict)` | 14 |
-| **I：参数类型绑定与溢出**<br>TP `36` | `sportId="abc"`、`sportId="2147483648"`（`int32` 溢出）、`sportteryLeagueId="abc"`、`sportteryLeagueId="9223372036854775808"`（`int64` 溢出，经 `write_string` 直填 Excel）；均静态固化 BFF `code=400` 预期 JSON | `assert_candidates_get(case_dict)` | 4 |
+| **I：参数类型绑定与溢出**<br>TP `36` | `sportId="abc"`、`sportId="2147483648"`（`int32` 溢出）、`sportteryLeagueId="abc"`、`sportteryLeagueId="9223372036854775808"`（`int64` 溢出，经 `write_string` 直填 Excel）；均静态固化 `{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}` | `assert_candidates_get(case_dict)` | 4 |
 | **裁剪项（不进入脚本）**<br>TP `37`、`TP 38`、`TP 39` | `TP 37`（`API-005` 写后跨接口刷新）、`TP 38`（无状态 GET 连查/只读样板）与 `TP 39`（隔离环境 `code=31` 服务异常）按 1.3 节裁剪，不设 `pytest.skip` | — | 0 |
 
 ---
@@ -119,7 +119,7 @@
    - 运行 `python -X utf8 tools/db_schema/db_inspect.py show sporttery_football_league sporttery_basketball_league m_competition r_sporttery_basic_data r_basic_data` 复核最新表结构无漂移；
    - 查询确认 `91130201～91130405`、`9113020000001` 与全部 `Q2` 专属 `short_name_zh` / `name_zh` 在目标库未被占用；
    - 核实目标环境 `toto_permission` 已入库 `#148`（`jcxxgl:jcssgl:query`）且默认全权限账号具备该权限；
-   - 对 TP `36` 执行只读探针获取 BFF `ProxyController` 包装后的精确 `code=400` 静态 `message` 文案并固化至 Excel；确认 [api-query-oracle.sql](./api-query-oracle.sql) 在目标库 `EXPLAIN` 语法无误。
+   - 复核 TP `36` 已按 2026-12-21 全局统一口径固化 `{"code": 2, "message": "参数格式不正确: <参数名>", "data": null}` 至 Excel；确认 [api-query-oracle.sql](./api-query-oracle.sql) 在目标库 `EXPLAIN` 语法无误。
 2. **静态语法与规范审计**：
    - `python -m py_compile` 检查 `test_get_sporttery_competition_candidates.py` 与 `conftest.py`；
    - 运行 [audit_test_module.py](../../../../../.codex/skills/api-test-implementation/scripts/audit_test_module.py)（`--api-type auto`），要求输出 `=== AUDIT PASSED (query) ===`。

@@ -44,8 +44,7 @@ description: 全阶段 API 测试审核助手。可在测试方案（api-test-pl
    - **网关鉴权/权限**：常规业务接口是否误混入 `1002`/`1005`（应统一收敛至 `MOD-15` 鉴权专项）；
    - **无状态 GET 连查/只读样板**：常规纯 `SELECT` GET 是否机械拼了“连续两次相同参数 GET + 数据库零写入”；
    - **同步单库写接口二次连发样板**：无缓存/无异步状态机的同步单库写接口，是否机械补了与前置库态重复等价的二次提交点；
-   - **非契约未知参数与独立 DTO 伪造字段**：Spring `@RequestParam` GET 是否硬加 `unknownParam=123`，或独立请求 DTO 是否硬加 DTO 不存在的 `sourceType`/`createAccount`/`version` 伪造字段；
-   - **冗余 `code=400` 扩行**：同一 POST JSON DTO 全字段是否已可通过溢出整数或 `|json` 覆盖 `400`，却额外拆出被迫引入 `set_param` 的冗余 `'abc'`。
+   - **非业务类接口健壮性测试点**：常规业务接口是否误混入参数类型错配（`'abc'`/`'1.5'`）、整型位数溢出（`2147483648`/`-2147483649`/`9223372036854775808` 触发 `code=400`）、0 字节空 body、畸形 JSON 语法、GET `unknownParam=123` 或独立请求 DTO 伪造不存在的服务端字段（如 `sourceType`/`createAccount`/`version`）；仅当后端直接以 Entity 作 `@RequestBody`、PRD 明确约定或用户明确要求时保留。业务必填缺失/`null`/空串/纯空格、合法类型下的业务非法值（`0`/`-1`/不存在 ID/非法枚举）及业务长度上限必须保留。
 3. **跨接口横向一致性**：
    - 同模块多接口之间对同一公共规则（如 `Q-001` 物理删除、`Q-005` 时区窗、`Q-008` 权限/日志）的覆盖粒度与对称性是否一致。
 
@@ -53,8 +52,8 @@ description: 全阶段 API 测试审核助手。可在测试方案（api-test-pl
 
 1. **`liuyi` 四维价值审讯（逐一审查每个非主处理函数与非默认入参）**：
    对方案中出现的每一个辅助处理函数（如 `set_param`、`set_random`、`assert_*_repeat`、`assert_*_read_only`、`assert_*_tz_window` 等）及每一个声明 `data_bff` 的函数，必须依次拷问 4 问：
-   - **维度 1（真实检出价值）**：它测的场景在生产中是否真的可能出 Bug，且未被现有主用例覆盖？（例：`assert_*_tz_window` 能在 `2024`/`2088` 远时间样本全绿时精准抓出容器 UTC 时区 Bug → **高价值**；`unknownParam='123'`、独立 DTO 伪造不存在字段、纯 `SELECT` GET 连查 → **极低价值，裁剪**。）
-   - **维度 2（静态机制不可替代性）**：能不能直接通过 `data/init` 静态基线 + Excel 参数列表达？（检查：GET 参数 Sheet 是否已去掉 `|int` 并用 `write_string` 直填大整数/非法串/溢出串；POST JSON 是否已有溢出/`|json` 等价 `400` 覆盖；写接口重复冲突是否已用 `data/init` 预置行覆盖。若静态可表达或已有等价覆盖 → **裁剪该函数**；若如动态时差窗 3 小时即过期、1000/3000 字超长随机串、平铺列拼嵌套后置 `None`/`[]` → **不可替代，保留**。）
+   - **维度 1（真实检出价值）**：它测的场景在生产中是否真的可能出 Bug，且未被现有主用例覆盖？（例：`assert_*_tz_window` 能在 `2024`/`2088` 远时间样本全绿时精准抓出容器 UTC 时区 Bug → **高价值**；类型错配/整型位数溢出/0 字节空 body、`unknownParam='123'`、独立 DTO 伪造不存在字段、纯 `SELECT` GET 连查 → **非业务健壮性/极低价值，裁剪**。）
+   - **维度 2（静态机制不可替代性）**：能不能直接通过 `data/init` 静态基线 + Excel 参数列表达？（检查：GET 参数 Sheet 是否已去掉 `|int` 并用 `write_string` 防大整数失真；写接口重复冲突是否已用 `data/init` 预置行覆盖。若静态可表达或已有等价覆盖 → **裁剪该函数**；若如动态时差窗 3 小时即过期、1000/3000 字超长随机串、平铺列拼嵌套后置 `None`/`[]` → **不可替代，保留**。）
    - **维度 3（框架与 `liuyi` 极简契约合规性）**：
      - 首参严格 `case_dict: CaseDict`、`test_<api>` 严格 1 行、无 `restore` 开关、无 `_` 私有微函数、无动态覆写 `预期['message']`、无跨接口调用、无多线程并发；
      - **0 无用 `data_bff` 且禁用 `__defaults__` 反射**：严禁使用 `DataBff.login.__defaults__[0]` 反射默认参数；仅允许在两类正当场景声明 `data_bff: DataBff`：① 写接口在 `yield` 后读取框架原生 `data_bff.username`；② 满足三类架构准入条件（写接口缓存更新/失效、写接口异步队列/状态机流转、特殊 GET 缓存失效实时读回/懒初始化写库/有状态游标）且实际调用 `data_bff.session`；
@@ -66,8 +65,8 @@ description: 全阶段 API 测试审核助手。可在测试方案（api-test-pl
    - 第四节场景组 `展开条数` 逐行求和 **必须精确等于** 第一、五、六节声明的 Excel 总行数与 `pytest --collect-only` 预期数；
    - 核查**跨接口裁剪交接闭环**：若多个单接口自动化方案都按“禁止跨接口调用”裁掉了同一条写后读回联动（如 `API-005` 写后查 `API-001`/`API-002`），严禁互相写“由对方回归覆盖”造成两头落空，必须统一明确交接至 `functional-residual-test-point` / 模块端到端回归验收。
 3. **同模块跨方案工程一致性审核（横向必查）**：
-   - **包目录与 `conftest.py` 唯一性**：共享同一 `data/init/<模块名>基础数据.xlsx` 与 `package` 级 fixture 的所有接口方案，其目标目录（如 `testsuites/data-bff/<pkg>/`）与 fixture 名必须完全一致，严禁拆出两个不同目录名；
-   - **独占主键号段与唯一索引无碰撞**：核对模块内各 `API-*` 的基线主键号段（常规 `INT` 与 `BIGINT`）、`uk_short_name`/`uk_name` 名称前缀与缺失/已删预留 ID 互不重叠；
+   - **包目录与 `conftest.py` 唯一性**：共享同一 `data/init/<模块名>基础数据.xlsx` 与 `package` 级 fixture 的所有接口方案，其目标目录（如 `testsuites/data-bff/<pkg>/`）与 fixture 名必须完全一致，严禁拆出两个不同目录名；并核对 `conftest.py` 统一复用 `common.workbook.WorkbookDataset`（严禁手写裸 `Excel` + `DB_CONN.insert/delete` 循环）；
+   - **独占主键号段与唯一索引无碰撞**：核对模块内各 `API-*` 的基线主键号段（常规 `INT` 与 `BIGINT`）、`uk_short_name`/`uk_name` 名称前缀与缺失/已删预留 ID 互不重叠，且所有数值型清理键严格避开 `0 <= id < 10_000_000` 低位业务区间；
    - **同类机制拉齐**：同一模块多个接口具备相同业务机制（如双侧预览的 `Asia/Shanghai` UTC+8 截点）时，横向对照是否存在一侧可自动化而另一侧误暂缓的落差。
 
 ### 3.3 阶段三：`impl`（代码、Excel 与执行结果审核）
@@ -83,6 +82,7 @@ description: 全阶段 API 测试审核助手。可在测试方案（api-test-pl
    - SQL 排版可读性（长 SQL 三引号分行缩进对齐、无塞满整行拼接、无分号同行压缩）；
    - 字典表 `toto_dict` 复用情况（避免在 Python 重复硬编码可由字典表关联的中文映射）；
    - 用例主 Sheet `描述`（及 `测试内容`）业务可读性：是否按“前置场景 + 操作/入参 + 预期业务结果”使用通俗中文写清，让不懂代码与 SQL 的人员也能一眼看懂测试目的，无裸露库表下划线字段、代码/JSON 表达式或内部文档章节编号；
+   - `conftest.py` 已统一复用 `WorkbookDataset`（无手写 `Excel` + `DB_CONN.insert/delete` 循环与自造锁），且 `data/init` 首列零低位业务 ID（无 `0 <= id < 10_000_000`）；
    - `git status --short` / `git diff` 无未使用函数/import/临时 `_*.py` 脚本残留。
 
 ---

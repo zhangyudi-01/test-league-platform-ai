@@ -4,9 +4,9 @@
 1. 仓库根目录是否遗留临时脚本（如 _*.py）。
 2. test_*.py 按接口类型（query/write）检查行数、顶层函数数量、是否含私有微函数、pytest.skip、Python侧key排序、大字典搬运、重复响应断言与expected_data自我断言。
 3. test_*.py SQL（含普通字符串、f-string、+拼接）是否超限（>2 CTE / >40 行）、内嵌标量子查询/外层包裹查询、禁用复杂SQL函数，以及顶层 SQL 常量是否混入 WHERE / ORDER BY / LIMIT。
-4. 同目录 conftest.py 是否重复定义多个 data/init fixture，以及 fixture 内是否存在逐行 DB_CONN.insert / delete 循环。
+4. 同目录 conftest.py 是否统一复用 WorkbookDataset、不重复定义多个 data/init fixture，且禁止手写旧式 Excel + DB_CONN.insert/delete 循环。
 5. 接口测试用例 .xlsx：主表与 `-参数`/`-预期` 行数一致性、参数表纯净表头、预期骨架规范、`处理数据` 函数名去重收敛及与脚本函数名一致性。
-6. data/init 基础数据 .xlsx：各 Sheet 非空、首列清理键非空且唯一。
+6. data/init 基础数据 .xlsx：各 Sheet 非空、首列清理键非空、非 bool、唯一，且不存在低于安全阈值 10_000_000 的低位业务 ID。
 """
 import argparse
 import ast
@@ -39,6 +39,7 @@ EXPECT_VAR_PREFIXES = ('expected', 'expect')
 CLIENT_ARG_NAMES = {'data_bff', 'data_collection', 'data_computation', 'openapi', 'manage'}
 CLIENT_TYPE_NAMES = {'DataBff', 'DataCollection', 'DataComputation', 'OpenApi', 'Manage'}
 CONCURRENCY_NAMES = {'ThreadPoolExecutor', 'threading', 'multiprocessing', 'asyncio'}
+MIN_SAFE_INIT_ID = 10_000_000
 API_THRESHOLDS = {
     'query': {'max_functions': 5, 'max_lines': 160, 'max_handlers': 4},
     'write': {'max_functions': 4, 'max_lines': 115, 'max_handlers': 3},
@@ -493,8 +494,31 @@ def _mentions_init_path(node: ast.AST) -> bool:
     return False
 
 
+def _calls_workbook_dataset(node: ast.AST) -> bool:
+    """判断函数内是否调用了 WorkbookDataset(...)（支持直接导入或模块属性访问）。"""
+    for sub in ast.walk(node):
+        if not isinstance(sub, ast.Call):
+            continue
+        if isinstance(sub.func, ast.Name) and sub.func.id == 'WorkbookDataset':
+            return True
+        if isinstance(sub.func, ast.Attribute) and sub.func.attr == 'WorkbookDataset':
+            return True
+    return False
+
+
+def _is_legacy_excel_init_fixture(node: ast.AST) -> bool:
+    """判断函数是否为旧式手写 Excel(.../init/...) 初始化 fixture。"""
+    calls_excel = any(
+        isinstance(sub, ast.Call)
+        and isinstance(sub.func, ast.Name)
+        and sub.func.id == 'Excel'
+        for sub in ast.walk(node)
+    )
+    return calls_excel and _mentions_init_path(node)
+
+
 def _audit_conftest(test_file: Path, errors: list[str]) -> bool:
-    """用 AST 检查同目录 conftest.py 的 init fixture 数量与是否存在逐行 DB 循环，并返回是否存在 init fixture。"""
+    """用 AST 检查同目录 conftest.py 是否复用 WorkbookDataset、是否存在旧式手写循环或重复 fixture。"""
     conftest_path = test_file.parent / 'conftest.py'
     if not conftest_path.exists():
         return False
@@ -520,18 +544,19 @@ def _audit_conftest(test_file: Path, errors: list[str]) -> bool:
     for node in cf_tree.body:
         if not isinstance(node, ast.FunctionDef):
             continue
-        calls_excel = any(
-            isinstance(sub, ast.Call)
-            and isinstance(sub.func, ast.Name)
-            and sub.func.id == 'Excel'
-            for sub in ast.walk(node)
-        )
-        if calls_excel and _mentions_init_path(node):
+        if _calls_workbook_dataset(node):
             init_fixtures.append(node.name)
+        elif _is_legacy_excel_init_fixture(node):
+            init_fixtures.append(node.name)
+            errors.append(
+                f'[禁止手写四段式Excel初始化Fixture] {conftest_path.name} 的 {node.name} '
+                '仍使用旧式 Excel + 手写插删循环，必须改用 from common.workbook import WorkbookDataset '
+                "（with WorkbookDataset('<模块名>基础数据.xlsx') as data: yield data）"
+            )
             if scan_for_loops(node, node.name, set(), 0):
                 errors.append(
                     f'[禁止Fixture逐行INSERT/DELETE] {conftest_path.name} 的 {node.name} 存在逐行数据库操作循环，'
-                    '必须改为按表批量 DB_CONN.insert(sheet, rows) 与 DB_CONN.delete(sheet, created[sheet])'
+                    '必须改为复用 common.workbook.WorkbookDataset 按表批量装卸'
                 )
 
     if len(init_fixtures) > 1:
@@ -646,20 +671,14 @@ def _has_chinese(text: str) -> bool:
 
 
 def _has_conftest_init_fixture(test_file: Path) -> bool:
-    """静态检测同目录 conftest.py 是否包含 data/init fixture。"""
+    """静态检测同目录 conftest.py 是否包含 WorkbookDataset 或旧式 data/init fixture。"""
     conftest_path = test_file.parent / 'conftest.py'
     if not conftest_path.exists():
         return False
     cf_tree = ast.parse(conftest_path.read_text(encoding='utf-8'), filename=str(conftest_path))
     return any(
         isinstance(node, ast.FunctionDef)
-        and _mentions_init_path(node)
-        and any(
-            isinstance(sub, ast.Call)
-            and isinstance(sub.func, ast.Name)
-            and sub.func.id == 'Excel'
-            for sub in ast.walk(node)
-        )
+        and (_calls_workbook_dataset(node) or _is_legacy_excel_init_fixture(node))
         for node in cf_tree.body
     )
 
@@ -763,7 +782,7 @@ def audit_workbooks(
                     if resolved_type == 'query' and target_key and target_key in param_sheet_keys:
                         errors.append(
                             f'[GET接口禁止用set_param覆写已有参数列] 第 {idx} 条用例 ({c.get("测试内容")}) '
-                            f'调用 set_param 覆写已存在于参数 Sheet 的列 {target_key!r}；GET Query 参数请去掉列头 |int 后缀并直接在 Excel 填写非法/溢出字符串（大整数用 write_string）'
+                            f'调用 set_param 覆写已存在于参数 Sheet 的列 {target_key!r}；GET Query 参数请去掉列头 |int 后缀并直接在 Excel 填写对应参数值（>15位大整数用 write_string 防失真）；非业务参数类型错配/整型溢出健壮性用例默认不再编写'
                         )
                     elif target_key and target_key not in param_sheet_keys and notes is not None:
                         notes.append(
@@ -818,9 +837,26 @@ def audit_workbooks(
                 continue
             pk_col = next(iter(rows[0]))
             pk_vals = [row[pk_col] for row in rows]
-            if any(v in ('', None) for v in pk_vals):
-                errors.append(f'[初始化主键为空] {init_xlsx.name} 的 Sheet {sheet} 首列 {pk_col} 存在空值，无法安全清理')
-            dup_pks = [k for k, cnt in Counter(pk_vals).items() if cnt > 1 and k not in ('', None)]
+            if any(v in ('', None) or isinstance(v, bool) for v in pk_vals):
+                errors.append(
+                    f'[初始化主键为空或非法] {init_xlsx.name} 的 Sheet {sheet} 首列 {pk_col} '
+                    '存在空值或布尔值，无法安全清理'
+                )
+            low_ids = []
+            for v in pk_vals:
+                if isinstance(v, int) and not isinstance(v, bool):
+                    if 0 <= v < MIN_SAFE_INIT_ID:
+                        low_ids.append(v)
+                elif isinstance(v, str) and v.isascii() and v.isdigit():
+                    if int(v) < MIN_SAFE_INIT_ID:
+                        low_ids.append(v)
+            if low_ids:
+                errors.append(
+                    f'[初始化首列存在低位业务ID] {init_xlsx.name} 的 Sheet {sheet} 首列 {pk_col} '
+                    f'存在低于安全阈值 {MIN_SAFE_INIT_ID} 的数值 ID（可能误删环境业务数据），'
+                    f'样例: {low_ids[:10]}'
+                )
+            dup_pks = [k for k, cnt in Counter(pk_vals).items() if cnt > 1 and k not in ('', None) and not isinstance(k, bool)]
             if dup_pks:
                 errors.append(
                     f'[初始化首列清理键重复] {init_xlsx.name} 的 Sheet {sheet} 首列 {pk_col} 存在重复值 {dup_pks}，请确保首列为唯一单列清理键'
