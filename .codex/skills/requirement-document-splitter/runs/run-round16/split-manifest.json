@@ -1,0 +1,738 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-30T10:08:11.289408+00:00",
+  "source": {
+    "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-16轮冲刺.md",
+    "kind": "markdown",
+    "raw_sha256": "aac560d2239f0851bd6ce56d185131fca2e0040b03ad0283d1dc6cba85ef277f",
+    "canonical_sha256": "aac560d2239f0851bd6ce56d185131fca2e0040b03ad0283d1dc6cba85ef277f",
+    "sha256": "aac560d2239f0851bd6ce56d185131fca2e0040b03ad0283d1dc6cba85ef277f",
+    "line_count": 4444,
+    "stats": {
+      "source_kind": "markdown",
+      "line_count": 4444,
+      "heading_count": 172
+    },
+    "warnings": [],
+    "docx_options": {}
+  },
+  "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+  "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round16",
+  "plan_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round16\\split-plan.json",
+  "write_scope": "direct",
+  "output_name": "00-module-requirement-pack.md",
+  "outputs": [
+    {
+      "module_id": "MOD-05",
+      "title": "北单赛程管理-赛程批次",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 367,
+        "end_line_index_exclusive": 376,
+        "start_line": 368,
+        "end_line": 376
+      },
+      "source_slice_sha256": "03eaf1d6c1721cd5944db35a2d9c1ab7a94156de1e7684e9e4c518925039c074",
+      "output_sha256": "03eaf1d6c1721cd5944db35a2d9c1ab7a94156de1e7684e9e4c518925039c074",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png"
+        ],
+        "images": [
+          "![drawio (1).png](assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\assets\\ed8856a5-964e-4b15-89e6-b4367a16f413.png",
+          "sha256": "4989e31dc033ff6861a5a8420caac4d8a663523fa6e17b667cc1dbe681e31040",
+          "source_name": "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png",
+          "size_bytes": 151422
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-01",
+      "title": "赛程批次管理列表",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-01-赛程批次管理列表",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-01-赛程批次管理列表\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 376,
+        "end_line_index_exclusive": 415,
+        "start_line": 377,
+        "end_line": 415
+      },
+      "source_slice_sha256": "0991db57b9b20e856ff936c1da0c0b66fb2b76545b0d12337b6629a846066f5a",
+      "output_sha256": "0991db57b9b20e856ff936c1da0c0b66fb2b76545b0d12337b6629a846066f5a",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png"
+        ],
+        "images": [
+          "![image.png](assets/645aaf70-c566-4496-9eef-b3a2655a1399.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc"
+        ],
+        "links": [
+          "[赛程批次备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)"
+        ]
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-01-赛程批次管理列表\\assets\\645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "sha256": "f0160aef76773e52f5869b8070439845da5e209e81e59b73290383624a4a7a32",
+          "source_name": "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "size_bytes": 125572
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-07",
+      "title": "草稿管理列表页",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\00-module-requirement-pack.md",
+      "write_status": "overwritten",
+      "source_range": {
+        "start_line_index": 702,
+        "end_line_index_exclusive": 931,
+        "start_line": 703,
+        "end_line": 931
+      },
+      "source_slice_sha256": "ff424bea5379e27d1d1bf3043bd45aada7b2df691a4b8bb0e1e99980ddfe8140",
+      "output_sha256": "ff424bea5379e27d1d1bf3043bd45aada7b2df691a4b8bb0e1e99980ddfe8140",
+      "link_inventory": {
+        "image_count": 6,
+        "image_targets": [
+          "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "assets/aea5d868-9157-42ee-a458-03a60f622322.png"
+        ],
+        "images": [
+          "![image.png](assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png)",
+          "![image.png](assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png)",
+          "![image.png](assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png)",
+          "![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)",
+          "![09dd97e29d127954b53a79103ac9d99.png](assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png)",
+          "![image.png](assets/aea5d868-9157-42ee-a458-03a60f622322.png)"
+        ],
+        "link_count": 3,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc"
+        ],
+        "links": [
+          "[比赛列表赛事排序](https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space)",
+          "[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)",
+          "[草稿备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)"
+        ]
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\assets\\12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "sha256": "b2d77884d271fd903a9f31daa974e709570a723c15d2e09513939fcdea034f6c",
+          "source_name": "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "size_bytes": 216731
+        },
+        {
+          "relative_path": "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\assets\\e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "sha256": "c3bb476df430cbe2a3dfb4b41e46230e0f315f569eab91097fc22e7e94a59ced",
+          "source_name": "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "size_bytes": 36196
+        },
+        {
+          "relative_path": "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\assets\\3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "sha256": "00835e8f28b10e88118650c0d1e5c6d22d677b1e03ac27959e455466172dffbb",
+          "source_name": "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "size_bytes": 6088
+        },
+        {
+          "relative_path": "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\assets\\68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "sha256": "321b593aa38f1a563d1e2fb51f463fb1e1a5a125f4138d2f22e13104a15ae065",
+          "source_name": "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "size_bytes": 46895
+        },
+        {
+          "relative_path": "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\assets\\562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "sha256": "b94977a83ad28ca1fac08461ca85adc92c7306bb81fbeb3967fc4eb33bd2df4a",
+          "source_name": "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "size_bytes": 16728
+        },
+        {
+          "relative_path": "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页\\assets\\aea5d868-9157-42ee-a458-03a60f622322.png",
+          "sha256": "ec41200a159afb92f2a49839468242c2399e60db5932b48fbd6c71e6932e8964",
+          "source_name": "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "size_bytes": 52962
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-16",
+      "title": "让球配置",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-16-让球配置",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-16-让球配置\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 1226,
+        "end_line_index_exclusive": 1297,
+        "start_line": 1227,
+        "end_line": 1297
+      },
+      "source_slice_sha256": "eedc239d247acfb00b0250c63c94c2dcace01d6555691b067eca8f1971420a50",
+      "output_sha256": "eedc239d247acfb00b0250c63c94c2dcace01d6555691b067eca8f1971420a50",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png"
+        ],
+        "images": [
+          "![image.png](assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-16-让球配置\\assets\\63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "sha256": "65b9eeaaead0321e9ac6327840bc308cdfce3ce16d1ff15253fdad59545e9909",
+          "source_name": "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "size_bytes": 134477
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-20",
+      "title": "草稿比对",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 1420,
+        "end_line_index_exclusive": 1538,
+        "start_line": 1421,
+        "end_line": 1538
+      },
+      "source_slice_sha256": "4782a09850519091714c88b26d88e392091b82258232a3f722fe0aac628a46d4",
+      "output_sha256": "4782a09850519091714c88b26d88e392091b82258232a3f722fe0aac628a46d4",
+      "link_inventory": {
+        "image_count": 7,
+        "image_targets": [
+          "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "assets/6975db99-f065-4732-951a-6aa1cceada60.png"
+        ],
+        "images": [
+          "![image.png](assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png)",
+          "![image.png](assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png)",
+          "![image.png](assets/2209eab0-c526-4225-a484-70fafcc364bb.png)",
+          "![image.png](assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png)",
+          "![image.png](assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png)",
+          "![image.png](assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png)",
+          "![image.png](assets/6975db99-f065-4732-951a-6aa1cceada60.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "sha256": "44686771fa3621c7efbde957aa2c53a6dea57acbd741d930d2c75534ae1faaef",
+          "source_name": "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "size_bytes": 184976
+        },
+        {
+          "relative_path": "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "sha256": "6986bd04c37d061c2409c1b7341b8179fe1343ea2499430a067e9c90d723af78",
+          "source_name": "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "size_bytes": 15231
+        },
+        {
+          "relative_path": "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "sha256": "c4cc3de0ccb04bc7c98729d64e53396174cb24f919cf89672ef7d03b1022ada0",
+          "source_name": "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "size_bytes": 22543
+        },
+        {
+          "relative_path": "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "sha256": "3da6463a581aaaf1b132d0ae7b60c0da3512893ae56839cb7d98221d7e85d3f0",
+          "source_name": "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "size_bytes": 54944
+        },
+        {
+          "relative_path": "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "sha256": "81433a563a7ab3bd80ac56f87ec09178316e22c115fff2e87f962a3973fa0de3",
+          "source_name": "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "size_bytes": 13220
+        },
+        {
+          "relative_path": "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "sha256": "0f690fad63bb069b8ca6ed3569d4934b133f942195dc97d8c9afb2e3115e3cdc",
+          "source_name": "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "size_bytes": 13188
+        },
+        {
+          "relative_path": "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对\\assets\\6975db99-f065-4732-951a-6aa1cceada60.png",
+          "sha256": "809a25ba32f6f87f0c2231245dee0f93efa4a8b7ba019c6649789922919f8bce",
+          "source_name": "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "size_bytes": 99567
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-27",
+      "title": "导出赛程明细",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 415,
+        "end_line_index_exclusive": 498,
+        "start_line": 416,
+        "end_line": 498
+      },
+      "source_slice_sha256": "8b765a28230739b9a2df76407af2e37a5b7aa462af6a46c353c7650bf73b794b",
+      "output_sha256": "8b765a28230739b9a2df76407af2e37a5b7aa462af6a46c353c7650bf73b794b",
+      "link_inventory": {
+        "image_count": 5,
+        "image_targets": [
+          "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png"
+        ],
+        "images": [
+          "![image.png](assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png)",
+          "![image.png](assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png)",
+          "![image.png](assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png)",
+          "![image.png](assets/fb923f85-fccd-43e1-8509-041120eac829.png)",
+          "![image.png](assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛程明细表](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细\\assets\\02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "sha256": "e9e0ef8bedcbda92a908d8dca66fcd4c99b0f80f5b23a7dd26e4d97efe250a4f",
+          "source_name": "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "size_bytes": 87540
+        },
+        {
+          "relative_path": "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细\\assets\\9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "sha256": "97722ab837cd7de9b22dbb6000d4f2f3acb16262dbf9b8ab520c667933ce08fc",
+          "source_name": "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "size_bytes": 37293
+        },
+        {
+          "relative_path": "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细\\assets\\1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "sha256": "194d57a84593241c88ef360adfaf309ff30ab9d42a70b478d08fcb469f263d52",
+          "source_name": "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "size_bytes": 27650
+        },
+        {
+          "relative_path": "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细\\assets\\fb923f85-fccd-43e1-8509-041120eac829.png",
+          "sha256": "780c7576b1b1da200212020c9ff6968fee79a3dcee693be72e7214adaa17525c",
+          "source_name": "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "size_bytes": 19900
+        },
+        {
+          "relative_path": "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细\\assets\\c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "sha256": "a6cb0513f6f4fdb9ba51225924b56e2e7c5b35e80f49c6386cf941058ac9c7c5",
+          "source_name": "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "size_bytes": 10714
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-13",
+      "title": "操作日志",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-13-操作日志",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-13-操作日志\\00-module-requirement-pack.md",
+      "write_status": "overwritten",
+      "source_range": {
+        "start_line_index": 4037,
+        "end_line_index_exclusive": 4171,
+        "start_line": 4038,
+        "end_line": 4171
+      },
+      "source_slice_sha256": "a46cc2af6b37be7cbe1afde313425268540a4220b6d13a8ac780539e1fdc6c0f",
+      "output_sha256": "a46cc2af6b37be7cbe1afde313425268540a4220b6d13a8ac780539e1fdc6c0f",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png"
+        ],
+        "images": [
+          "![image.png](assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-13-操作日志\\assets\\46aba095-41bc-4a46-abd9-11ca1cbed5cb.png",
+          "sha256": "904e299bfa366b590c576111401f2f651fc945a4285c0dba06753a40a4741da2",
+          "source_name": "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png",
+          "size_bytes": 299598
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-14-02-03",
+      "title": "添加角色",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-14-用户管理\\MOD-14-02-角色管理\\MOD-14-02-03-添加角色",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-14-用户管理\\MOD-14-02-角色管理\\MOD-14-02-03-添加角色\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 4268,
+        "end_line_index_exclusive": 4339,
+        "start_line": 4269,
+        "end_line": 4339
+      },
+      "source_slice_sha256": "7dfbc1d3582d18130f1cc7b585050cf749de78a1eda3b49163dfade48c6f61b5",
+      "output_sha256": "7dfbc1d3582d18130f1cc7b585050cf749de78a1eda3b49163dfade48c6f61b5",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png"
+        ],
+        "images": [
+          "![image.png](assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-14-用户管理\\MOD-14-02-角色管理\\MOD-14-02-03-添加角色\\assets\\7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "sha256": "ebc21e065b79f642b095a7a4662b7b7e6325cee1a0fbee97dc025d42a34255bb",
+          "source_name": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "size_bytes": 52544
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-15",
+      "title": "系统权限",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-15-系统权限",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-15-系统权限\\00-module-requirement-pack.md",
+      "write_status": "overwritten",
+      "source_range": {
+        "start_line_index": 4356,
+        "end_line_index_exclusive": 4401,
+        "start_line": 4357,
+        "end_line": 4401
+      },
+      "source_slice_sha256": "191a9b21edd07ae08f4b0fee2828cc9db20f6c0832efe2a57b69c387243bd45e",
+      "output_sha256": "191a9b21edd07ae08f4b0fee2828cc9db20f6c0832efe2a57b69c387243bd45e",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-17-02",
+      "title": "赛程删除记录",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-17-北单赛程管理-其他菜单\\MOD-17-02-赛程删除记录",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-17-北单赛程管理-其他菜单\\MOD-17-02-赛程删除记录\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 1981,
+        "end_line_index_exclusive": 2005,
+        "start_line": 1982,
+        "end_line": 2005
+      },
+      "source_slice_sha256": "7cdd151e4502ac6d9cd7bc16967a66d59f89dace94a9ba4cef4cf7a67fa72003",
+      "output_sha256": "7cdd151e4502ac6d9cd7bc16967a66d59f89dace94a9ba4cef4cf7a67fa72003",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png"
+        ],
+        "images": [
+          "![image.png](assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-17-北单赛程管理-其他菜单\\MOD-17-02-赛程删除记录\\assets\\791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "sha256": "647e5600cb71713a65228145a09a5a76c69d5653433cdfd2b8ad0167512b9d31",
+          "source_name": "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "size_bytes": 274417
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18",
+      "title": "数据报表",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3903,
+        "end_line_index_exclusive": 3907,
+        "start_line": 3904,
+        "end_line": 3907
+      },
+      "source_slice_sha256": "642bc51f6f3f56fcf507ed77381025e667c86103fa647c86ed8e44391b699963",
+      "output_sha256": "642bc51f6f3f56fcf507ed77381025e667c86103fa647c86ed8e44391b699963",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-18-01",
+      "title": "周报报表",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3907,
+        "end_line_index_exclusive": 3912,
+        "start_line": 3908,
+        "end_line": 3912
+      },
+      "source_slice_sha256": "7b005ca20c40d6bf85a552330332e97169ece3be8e73be53abb6feaea28890c3",
+      "output_sha256": "7b005ca20c40d6bf85a552330332e97169ece3be8e73be53abb6feaea28890c3",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-18-01-01",
+      "title": "周报报表列表",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-01-周报报表列表",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-01-周报报表列表\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3912,
+        "end_line_index_exclusive": 3949,
+        "start_line": 3913,
+        "end_line": 3949
+      },
+      "source_slice_sha256": "54b71705337f3545a99a62c0602f1ff346a47cecebd582d4291768189ac2307a",
+      "output_sha256": "54b71705337f3545a99a62c0602f1ff346a47cecebd582d4291768189ac2307a",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png"
+        ],
+        "images": [
+          "![image.png](assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-01-周报报表列表\\assets\\df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "sha256": "df3f20f5d45be53f8d6229bda20a273e8d49ff6c8c0eac35ac96e177f8cfd836",
+          "source_name": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "size_bytes": 89224
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18-01-02",
+      "title": "周报线上预览页",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-02-周报线上预览页",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-02-周报线上预览页\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3949,
+        "end_line_index_exclusive": 3965,
+        "start_line": 3950,
+        "end_line": 3965
+      },
+      "source_slice_sha256": "e27fedc7b38f241e6f083571ef281621edbce62d978c1bbbd8091821bb607457",
+      "output_sha256": "e27fedc7b38f241e6f083571ef281621edbce62d978c1bbbd8091821bb607457",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": []
+    },
+    {
+      "module_id": "MOD-18-01-03",
+      "title": "新增和修改周报页",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-03-新增和修改周报页",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-03-新增和修改周报页\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3965,
+        "end_line_index_exclusive": 3998,
+        "start_line": 3966,
+        "end_line": 3998
+      },
+      "source_slice_sha256": "7da7a268992c9ecb1b2e3a0ab58cbc5a25e5880c7723bf3e5b9d0cc77a29744c",
+      "output_sha256": "7da7a268992c9ecb1b2e3a0ab58cbc5a25e5880c7723bf3e5b9d0cc77a29744c",
+      "link_inventory": {
+        "image_count": 3,
+        "image_targets": [
+          "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "assets/365223aa-c5b6-4942-aa02-1c4260234982.png"
+        ],
+        "images": [
+          "![image.png](assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png)",
+          "![image.png](assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png)",
+          "![image.png](assets/365223aa-c5b6-4942-aa02-1c4260234982.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "assets": [
+        {
+          "relative_path": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-03-新增和修改周报页\\assets\\497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "sha256": "72c0352026ddcbb9918ba9f8a836ca61158d228ee25a28581de8fb47f4dccb18",
+          "source_name": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "size_bytes": 89132
+        },
+        {
+          "relative_path": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-03-新增和修改周报页\\assets\\b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "sha256": "50ae0633775ae3eb01201cb02b50f8a329e5d389e7244aac73f7ce77d05d68af",
+          "source_name": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "size_bytes": 42950
+        },
+        {
+          "relative_path": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-03-新增和修改周报页\\assets\\365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "sha256": "a1318422ad205f51319be3769f74ac2ade2780cdfc36ecd3832087f062adf773",
+          "source_name": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "size_bytes": 121342
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18-01-04",
+      "title": "周报内容生成与下载",
+      "module_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-04-周报内容生成与下载",
+      "output_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-04-周报内容生成与下载\\00-module-requirement-pack.md",
+      "write_status": "unchanged",
+      "source_range": {
+        "start_line_index": 3998,
+        "end_line_index_exclusive": 4037,
+        "start_line": 3999,
+        "end_line": 4037
+      },
+      "source_slice_sha256": "7d0de0fb780d78e7b64c7a93f8deb56aa63ade505a7a7ee715c3a431392e6167",
+      "output_sha256": "7d0de0fb780d78e7b64c7a93f8deb56aa63ade505a7a7ee715c3a431392e6167",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 2,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛事运营部周报-第202634期-20260903.docx](https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space)",
+          "[周报文档格式要求.md](https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "assets": []
+    }
+  ],
+  "summary": {
+    "planned_modules": 19,
+    "written_outputs": 16,
+    "unmapped_leaf_modules": []
+  }
+}

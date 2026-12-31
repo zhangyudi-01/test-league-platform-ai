@@ -1,0 +1,28 @@
+status	start_line	end_line	module_id	note
+unmapped	59	367		
+assigned	368	376	MOD-05	
+assigned	377	415	MOD-05-01	
+assigned	416	498	MOD-05-27	
+unmapped	499	702		
+assigned	703	931	MOD-05-07	
+unmapped	932	1226		
+assigned	1227	1297	MOD-05-16	
+unmapped	1298	1420		
+assigned	1421	1538	MOD-05-20	
+unmapped	1539	1887		
+parent-only	1888	1981	MOD-17	
+assigned	1982	2005	MOD-17-02	
+unmapped	2006	3903		
+assigned	3904	3907	MOD-18	
+assigned	3908	3912	MOD-18-01	
+assigned	3913	3949	MOD-18-01-01	
+assigned	3950	3965	MOD-18-01-02	
+assigned	3966	3998	MOD-18-01-03	
+assigned	3999	4037	MOD-18-01-04	
+assigned	4038	4171	MOD-13	
+parent-only	4172	4248	MOD-14	
+parent-only	4249	4268	MOD-14-02	
+assigned	4269	4339	MOD-14-02-03	
+parent-only	4340	4356	MOD-14-02	
+assigned	4357	4401	MOD-15	
+unmapped	4402	4439		

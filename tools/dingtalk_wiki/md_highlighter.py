@@ -18,7 +18,248 @@ _HEX6_RE = re.compile(r"^#([0-9a-fA-F]{6})$")
 _HEX3_RE = re.compile(r"^#([0-9a-fA-F]{3})$")
 _RGB_RE = re.compile(r"^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+)?\s*\)$", re.IGNORECASE)
 _LIST_PREFIX_RE = re.compile(r"^(\s*(?:(?:#{1,6}\s+)|(?:[-*+]\s+)|(?:\d+\.\s+)))")
-_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+_HEADING_RE = re.compile(r"^[ \t]{0,4}(#{1,6})\s+(.+?)\s*$")
+_FENCE_RE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
+_ZH_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_INT_TO_ZH = {v: k for k, v in _ZH_DIGITS.items()}
+
+
+def normalize_sprint_number(sprint: str | int) -> tuple[int, str]:
+    """Normalize sprint number (e.g. 16, '16', '十六', '第16轮', '第十六轮冲刺') to (int, chinese_str)."""
+    if isinstance(sprint, bool):
+        raise ValueError(f"Invalid sprint number: {sprint!r}")
+    if isinstance(sprint, int):
+        num = sprint
+    else:
+        raw = str(sprint or "").strip()
+        raw = re.sub(r"^[（(\s]+|[）)\s]+$", "", raw).strip()
+        raw = re.sub(r"^第\s*", "", raw)
+        raw = re.sub(r"\s*(?:轮\s*(?:冲刺)?|冲刺)$", "", raw).strip()
+        if not raw:
+            raise ValueError(f"Invalid sprint number: {sprint!r}")
+        if raw.isdigit():
+            num = int(raw)
+        elif raw == "十":
+            num = 10
+        elif "十" in raw:
+            left, right = raw.split("十", 1)
+            tens = 1 if left == "" else _ZH_DIGITS.get(left, -1)
+            ones = 0 if right == "" else _ZH_DIGITS.get(right, -1)
+            if tens < 1 or ones < 0:
+                raise ValueError(f"Invalid sprint number: {sprint!r}")
+            num = tens * 10 + ones
+        elif raw in _ZH_DIGITS:
+            num = _ZH_DIGITS[raw]
+        else:
+            raise ValueError(f"Invalid sprint number: {sprint!r}")
+
+    if not (1 <= num <= 99):
+        raise ValueError(f"Sprint number out of supported range 1..99: {sprint!r}")
+    if num < 10:
+        zh = _INT_TO_ZH[num]
+    elif num == 10:
+        zh = "十"
+    elif num < 20:
+        zh = "十" + _INT_TO_ZH[num - 10]
+    else:
+        tens, ones = divmod(num, 10)
+        zh = _INT_TO_ZH[tens] + "十" + (_INT_TO_ZH[ones] if ones else "")
+    return num, zh
+
+
+def build_sprint_tag_regex(sprint: str | int) -> re.Pattern[str]:
+    """Build regex matching parenthesized sprint markers like (16), （16）, （十六）, （第16轮冲刺）."""
+    num, zh = normalize_sprint_number(sprint)
+    return re.compile(rf"[（(]\s*(?:第\s*)?(?:{num}|{re.escape(zh)})\s*(?:轮\s*(?:冲刺)?|冲刺)?\s*[）)]")
+
+
+def _strip_inline_markup_for_scan(text: str) -> str:
+    s = _SPAN_OPEN_RE.sub("", text)
+    s = _SPAN_CLOSE_RE.sub("", s)
+    s = s.replace("**", "").replace("\u00a0", " ")
+    return s
+
+
+def inspect_markdown_sprint_tags(
+    md_text: str,
+    sprint: str | int,
+    *,
+    target_colors: set[str] | None = None,
+    markers: tuple[str, ...] = ("✅", "⭐"),
+) -> dict[str, Any]:
+    """Cross-check sprint-round markers (e.g. （16）/（十六）) against background colors or ✅/⭐ marks."""
+    num, zh = normalize_sprint_number(sprint)
+    tag_re = build_sprint_tag_regex(num)
+    norm_target_colors: set[str] | None = None
+    if target_colors is not None:
+        norm_target_colors = {c for raw in target_colors if (c := normalize_color(raw))}
+
+    lines = md_text.splitlines()
+    # Track heading stack: (level, raw_title, clean_title, line_no, has_tag)
+    stack: list[dict[str, Any]] = []
+    # Preserve section order by heading line_no (0 for preamble)
+    sections: dict[int, dict[str, Any]] = {}
+    heading_matches: list[dict[str, Any]] = []
+    body_matches: list[dict[str, Any]] = []
+
+    def _line_signal(line: str) -> tuple[bool, set[str]]:
+        has_marker = any(mk in line for mk in markers)
+        bg_found: set[str] = set()
+        if "<span" in line.lower():
+            for seg in _tokenize_line_spans(line):
+                if seg.bg and seg.text.strip() and not _is_fully_struck(seg.text):
+                    bg_found.add(seg.bg)
+        if norm_target_colors is not None:
+            has_color = bool(bg_found & norm_target_colors)
+        else:
+            has_color = bool(bg_found)
+        return (has_marker or has_color), bg_found
+
+    fence_marker: str | None = None
+    fence_length = 0
+
+    for idx, line in enumerate(lines, start=1):
+        fence_match = _FENCE_RE.match(line)
+        if fence_match:
+            marker = fence_match.group(1)
+            marker_char = marker[0]
+            if fence_marker is None:
+                fence_marker = marker_char
+                fence_length = len(marker)
+            elif marker_char == fence_marker and len(marker) >= fence_length:
+                fence_marker = None
+                fence_length = 0
+            continue
+        if fence_marker is not None:
+            continue
+
+        clean_line = _strip_inline_markup_for_scan(line)
+        m = _HEADING_RE.match(line)
+        if m:
+            lvl = len(m.group(1))
+            raw_title = m.group(2).strip()
+            clean_title = _strip_inline_markup_for_scan(raw_title).strip()
+            struck = _is_fully_struck(clean_title)
+            matched_tags = [] if struck else tag_re.findall(clean_title)
+            has_sig, bgs = (False, set()) if struck else _line_signal(line)
+
+            while stack and stack[-1]["level"] >= lvl:
+                stack.pop()
+            if has_sig:
+                for anc in stack:
+                    sections[anc["line"]]["hasColorOrMark"] = True
+            ancestor_tagged = any(item["hasTag"] for item in stack)
+            path_str = " > ".join([item["cleanTitle"] for item in stack] + [clean_title])
+            sec = {
+                "line": idx,
+                "level": lvl,
+                "title": clean_title,
+                "headingPath": path_str,
+                "hasHeadingTag": bool(matched_tags),
+                "hasBodyTag": False,
+                "hasAncestorTag": ancestor_tagged,
+                "hasColorOrMark": has_sig,
+                "bgColors": set(bgs),
+                "unmarkedTagLines": [],
+                "markedLineCount": 1 if has_sig else 0,
+            }
+            sections[idx] = sec
+            stack.append({
+                "level": lvl,
+                "cleanTitle": clean_title,
+                "line": idx,
+                "hasTag": bool(matched_tags) or ancestor_tagged,
+            })
+            if matched_tags:
+                heading_matches.append({
+                    "line": idx,
+                    "level": lvl,
+                    "title": clean_title,
+                    "headingPath": path_str,
+                    "matchedTags": matched_tags,
+                    "headingHasColorOrMark": has_sig,
+                })
+            continue
+
+        if not stack:
+            continue
+        cur_sec = sections[stack[-1]["line"]]
+        clean_body = _LIST_PREFIX_RE.sub("", clean_line).strip()
+        if not clean_body or _is_fully_struck(clean_body):
+            continue
+
+        has_sig, bgs = _line_signal(line)
+        if bgs:
+            cur_sec["bgColors"].update(bgs)
+        if has_sig:
+            cur_sec["hasColorOrMark"] = True
+            cur_sec["markedLineCount"] += 1
+            # Bubble color/mark presence up to tagged ancestor headings so parent sections
+            # like `## 数据报表（16）` or `### 周报报表（16）` recognize marks in child H4s.
+            for anc in stack[:-1]:
+                sections[anc["line"]]["hasColorOrMark"] = True
+
+        matched_tags = tag_re.findall(clean_line)
+        if matched_tags:
+            cur_sec["hasBodyTag"] = True
+            body_matches.append({
+                "line": idx,
+                "headingPath": cur_sec["headingPath"],
+                "matchedTags": matched_tags,
+                "hasColorOrMark": has_sig,
+                "text": clean_line.strip()[:140],
+            })
+            if not has_sig:
+                cur_sec["unmarkedTagLines"].append({
+                    "line": idx,
+                    "text": clean_line.strip()[:140],
+                })
+
+    unmarked_sprint_sections: list[dict[str, Any]] = []
+    color_only_sections: list[dict[str, Any]] = []
+    matched_sections: list[dict[str, Any]] = []
+
+    for sec in sections.values():
+        has_own_tag = sec["hasHeadingTag"] or sec["hasBodyTag"]
+        has_any_tag = has_own_tag or sec["hasAncestorTag"]
+        if has_own_tag:
+            entry = {
+                "line": sec["line"],
+                "level": sec["level"],
+                "headingPath": sec["headingPath"],
+                "hasHeadingTag": sec["hasHeadingTag"],
+                "hasBodyTag": sec["hasBodyTag"],
+                "hasColorOrMark": sec["hasColorOrMark"],
+                "markedLineCount": sec["markedLineCount"],
+                "bgColors": sorted(sec["bgColors"]),
+            }
+            if sec["hasColorOrMark"]:
+                matched_sections.append(entry)
+            else:
+                unmarked_sprint_sections.append(entry)
+        elif sec["hasColorOrMark"] and not has_any_tag and sec["markedLineCount"] > 0:
+            color_only_sections.append({
+                "line": sec["line"],
+                "level": sec["level"],
+                "headingPath": sec["headingPath"],
+                "markedLineCount": sec["markedLineCount"],
+                "bgColors": sorted(sec["bgColors"]),
+            })
+
+    unmarked_body_lines = [bm for bm in body_matches if not bm["hasColorOrMark"]]
+    return {
+        "sprint": num,
+        "chineseSprint": zh,
+        "targetColors": sorted(norm_target_colors) if norm_target_colors is not None else None,
+        "headingMatchCount": len(heading_matches),
+        "bodyMatchCount": len(body_matches),
+        "headingMatches": heading_matches,
+        "bodyMatches": body_matches,
+        "matchedSections": matched_sections,
+        "unmarkedSprintSections": unmarked_sprint_sections,
+        "unmarkedBodyLines": unmarked_body_lines,
+        "colorOnlySections": color_only_sections,
+    }
 
 
 def normalize_color(raw: str | None) -> str | None:

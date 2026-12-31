@@ -3,19 +3,19 @@ name: api-test-implementation
 description: 按已审核的极简自动化方案一次性实现 data/init 基础数据 Workbook、WorkbookDataset fixture、接口用例 Workbook 与 pytest 脚本，并通过内置审计脚本和双轮串行执行完成闭环验证。
 ---
 
-# 接口自动化实施（`liuyi` 极简预期驱动实现）
+# 接口自动化实施（极简预期驱动实现）
 
 ## 1. 编码硬门禁与框架契约（违反任一条立即停止并 `audit_test_module.py` 拦截）
 
 1. **按接口类型与数据拓扑分级收敛结构，严守 `test_<api>` 1 行入口与 `case_dict: CaseDict` 首参契约**
-   - **查询接口（GET / 只读，`query`）**：默认收敛为 **`liuyi` 最简 2～3 个顶层函数**（硬上限：顶层函数 **<= 5 个**、Python 逻辑行数 **<= 160 行**、独立 `处理数据` 函数名 **<= 4 个**）；常规无状态纯 `SELECT` GET **0 函数传 `data_bff`、0 处 `data_bff.session`**（不建 `assert_<api>_repeat` 或 `assert_<api>_read_only` 样板）。
+   - **查询接口（GET / 只读，`query`）**：默认收敛为 **最简 2～3 个顶层函数**（硬上限：顶层函数 **<= 5 个**、Python 逻辑行数 **<= 160 行**、独立 `处理数据` 函数名 **<= 4 个**）；常规无状态纯 `SELECT` GET **0 函数传 `data_bff`、0 处 `data_bff.session`**（不建 `assert_<api>_repeat` 或 `assert_<api>_read_only` 样板）。
    - **写接口（POST / PUT / DELETE / UPLOAD）**：
      - **模式 W1（基于 `data/init` 基线行的更新 / Upsert / 删除 / 批量匹配接口，默认首选，收敛为 2～3 函数，审计类型 `write`）**：
        - **硬上限**：顶层函数 **<= 4 个**、Python 逻辑行数 **<= 115 行**（不含多行 SQL 字符串内部展开行）、独立 `处理数据` 函数名 **<= 3 个**；
-       - 简单单表写接口可用 1 个主处理函数 `assert_<api>_<action>` 覆盖；若成功校验较重而失败用例占多数，**按 `liuyi` 风格拆为轻量单参 `assert_<api>_fail(case_dict: CaseDict)`（约 5～10 行）与 `assert_<api>_success(case_dict: CaseDict, ...)`**（单处理函数物理行数 `<= 75` 行；仅用当前请求参数范围核验，不在 Python 重复硬编码 `data/init` 全量主键元组；`finally` 仅清理本次自建业务行，**严禁 `DELETE` `toto_operation_record`/`audit_*`/`revinfo` 等共享审计表**；无外层 `yield from` 接收返回值时直接写 `yield`）；
+       - 简单单表写接口可用 1 个主处理函数 `assert_<api>_<action>` 覆盖；若成功校验较重而失败用例占多数，**拆为轻量单参 `assert_<api>_fail(case_dict: CaseDict)`（约 5～10 行）与 `assert_<api>_success(case_dict: CaseDict, ...)`**（单处理函数物理行数 `<= 75` 行；仅用当前请求参数范围核验，不在 Python 重复硬编码 `data/init` 全量主键元组；`finally` 仅清理本次自建业务行，**严禁 `DELETE` `toto_operation_record`/`audit_*`/`revinfo` 等共享审计表**；无外层 `yield from` 接收返回值时直接写 `yield`）；
        - `set_param(case_dict: CaseDict, key: str, value=None)` / `set_random(...)`：**默认不设**（**严禁声明 `data_bff`**）；仅限真实契约字段核心业务场景且 Excel 确实无法表达且无等价覆盖的极少数刚需（如超长随机串、嵌套结构置 `None`/`[]`、后端直接以 JPA Entity 作 `@RequestBody` 的真实过绑防篡改），严禁为 GET 已有参数列、`unknownParam`、独立 DTO 不存在的伪造字段或参数类型错配/整型位数溢出/0 字节空 body 等非业务健壮性场景建 `set_param`；
        - `assert_<api>_repeat(case_dict: CaseDict, data_bff: DataBff)`：**默认不设**；仅当已审核方案明确证明接口存在**缓存更新/失效**或**异步队列/状态机流转**（二次请求语义依赖接口自身产出的运行时状态、无法靠静态预置模拟）时才允许编写（常规同步单库写接口的重复提交 / 唯一键冲突一律靠前置数据库状态单次请求触发）。
-     - **模式 W2（无 `data/init` 基线目标行的纯自增宽表新建接口，对标 `liuyi` `test_m_season_post.py`，审计类型 `write_insert`）**：
+     - **模式 W2（无 `data/init` 基线目标行的纯自增宽表新建接口，对标 `test_m_season_post.py`，审计类型 `write_insert`）**：
        - 上限：顶层函数 **<= 14 个**、总行数 **<= 230 行**、独立 `处理数据` 函数名 **<= 11 个**；采用 `add_success(case_dict: CaseDict)` + `add_fail(case_dict: CaseDict)` + 唯一键冲突 `yield from` 前置变体。
    - **Pytest 入口与函数签名硬门禁**：
      - `test_<api>` 形参必须完整标注客户端（如 `data_bff: DataBff`）与 `case_dict: CaseDict`；
@@ -30,7 +30,7 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
      - **严禁**使用分号 `;` 将多条 Python 语句强行压缩在一行、为了凑行数上限把多键字典/SQL 硬挤成 140+ 字符超长单行，或将多子句 SQL 塞成无换行超长字符串；
      - **严禁**在 `yield` 前对 `expected_data` 自我断言，或 `yield` 后手写 `assert actual['code'] == 0` / `assert actual['message'] == 'OK'`。
 
-2. **动态预期与数据库核验准则（对齐 `liuyi` `common/data.py` 与标杆实现）**
+2. **动态预期与数据库核验准则（对齐 `common/data.py` 与标杆实现）**
    1. **主干 SQL 平铺直叙与格式化排版**：`SELECT col AS camelCase` 直接产出驼峰字段，仅用直观 `IF()` / `CONCAT()`；多表动态查询顶层 `*_SQL` 常量严禁内嵌 `WHERE` / `ORDER BY` / `LIMIT`；严禁 `(SELECT ...)` 标量子查询、`JSON_OBJECT`、`COALESCE`、`NULLIF`、`REGEXP`、外层 `SELECT * FROM (...)` 及 Python 10+ 键大字典搬运。**SQL 美化排版硬要求**：单表短 SQL（单行 ≤ 240 字符且不含 `JOIN`）可保持单行紧凑（静态单表查询直接内联或用 `DB_CONN.sql_args_query`，不生硬拆成顶层常量+函数内拼接）；凡含 `JOIN` 的长 SQL（> 160 字符）或较长多行 SQL，必须使用**三引号 `"""..."""`** 按标准 SQL 美化风格自然换行缩进（`SELECT` 字段清晰分行、`FROM` / `JOIN` / `LEFT JOIN` / `WHERE` / `ORDER BY` / `LIMIT` 独立成行并对齐），**严禁**用普通引号每行硬写 `\n` 拼接，短动态拼接片段直接用普通空格 `' WHERE ' + ' AND '.join(conds)`、`' UNION ALL '.join(...)`（不手写冗余 `\n`），且严禁把整段 SQL 无换行拼接塞满一整行再强行折行（`audit_test_module.py` 机械拦截）。
    2. **字典表 `toto_dict` 优先复用**：若接口返回状态/类型/运动项目等中文描述（如 `statusDesc`、`sportName`），先核查数据库字典表 `toto_dict` 是否已有对应 `dict_key`（如 `match_status`、`league_sport_id`）；能通过 `LEFT JOIN toto_dict` 直接产出的描述字段，优先在 SQL 中直接关联产出，不在 Python 重复维护硬编码映射表。仅当字典表不含目标值（如 Java DTO 瞬态属性名映射）或业务仅取枚举特定子集时，才保留精简常量。
    3. **SQL 条件、`ORDER BY`、`LIMIT` 分离拼装**：单表优先用 `DB_CONN.sql_args_query`；多表 `JOIN` / 同构 `UNION ALL` 在函数内用 `match k:` 拼接 `where_sql` 与 `' UNION ALL '.join(sub_sqls) + sql_order`。
@@ -45,11 +45,11 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
 
 ---
 
-## 2. 标准 `liuyi` 风格代码模板
+## 2. 标准极简风格代码模板
 
 ### 2.1 查询接口（GET / 只读）
 
-- **默认极简 `liuyi` 2 函数形态（单参 `assert_<api>_get(case_dict)` + 1 行 `test_` 入口，0 函数传 `data_bff`）**：
+- **默认极简 2 函数形态（单参 `assert_<api>_get(case_dict)` + 1 行 `test_` 入口，0 函数传 `data_bff`）**：
   ```python
   def assert_<api>_get(case_dict: CaseDict):
       """单表动态条件查询并由 DB_CONN.sql_args_query 自动拼装排序与分页。"""
@@ -139,7 +139,7 @@ description: 按已审核的极简自动化方案一次性实现 data/init 基�
       data_bff.test(case_dict, eval(case_dict['处理数据'] or 'None'))
   ```
 
-- **模板 W2：无预置目标行的纯自增宽表新建接口（对标 `liuyi` `test_m_season_post.py`，`--api-type write_insert`）**
+- **模板 W2：无预置目标行的纯自增宽表新建接口（对标 `test_m_season_post.py`，`--api-type write_insert`）**
   仅在无 `data/init` 基线目标行且每次请求自增写入时采用 `add_success(case_dict: CaseDict)` + `add_fail(case_dict: CaseDict)` + 冲突前置 `yield from` 变体（均只收 `case_dict: CaseDict`）。
 
 ---

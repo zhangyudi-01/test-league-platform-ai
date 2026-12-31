@@ -11,12 +11,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from dingtalk_wiki.md_highlighter import (
     apply_background_marks,
+    build_sprint_tag_regex,
     carry_existing_marks,
     inspect_markdown_colors,
+    inspect_markdown_sprint_tags,
     localize_markdown_images,
     normalize_color,
+    normalize_sprint_number,
 )
-from dingtalk_wiki.wiki_tool import fetch_node, parse_mark_bg_specs, probe_wiki, resolve_dest_dir, search_wiki
+from dingtalk_wiki.wiki_tool import fetch_node, inspect_doc_colors, parse_mark_bg_specs, probe_wiki, resolve_dest_dir, search_wiki
 
 
 class TestMarkdownHighlighter(unittest.TestCase):
@@ -116,6 +119,99 @@ class TestMarkdownHighlighter(unittest.TestCase):
             self.assertEqual(len(calls), 1)
             self.assertEqual(out1, out2)
 
+    def test_normalize_sprint_number_and_regex(self) -> None:
+        self.assertEqual(normalize_sprint_number(16), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("16"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("十六"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("第十六轮"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("第16轮"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("第16轮冲刺"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("第十六轮冲刺"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("16轮冲刺"), (16, "十六"))
+        self.assertEqual(normalize_sprint_number("十"), (10, "十"))
+        self.assertEqual(normalize_sprint_number("二十"), (20, "二十"))
+        self.assertEqual(normalize_sprint_number("二十三"), (23, "二十三"))
+        self.assertEqual(normalize_sprint_number("九"), (9, "九"))
+        for bad in ("", "0", "100", "abc", "第轮", "冲刺", True, -1):
+            with self.assertRaises(ValueError):
+                normalize_sprint_number(bad)
+
+        rx = build_sprint_tag_regex(16)
+        self.assertTrue(rx.search("赛程删除记录（16）"))
+        self.assertTrue(rx.search("赛程删除记录(16)"))
+        self.assertTrue(rx.search("赛程删除记录（十六）"))
+        self.assertTrue(rx.search("赛程删除记录（第十六轮）"))
+        self.assertTrue(rx.search("赛程删除记录（第16轮冲刺）"))
+        self.assertTrue(rx.search("赛程删除记录（第十六轮冲刺）"))
+        self.assertIsNone(rx.search("赛程删除记录（15）"))
+
+    def test_inspect_markdown_sprint_tags_dual_signal_audit(self) -> None:
+        raw_md = (
+            "## 风险管理\n"
+            "### 操作记录\n"
+            '5. 时间精确至<span style="background-color: #E4EDDB;">秒</span>；\n'
+            "## 北单赛程管理-赛程批次\n"
+            "### **赛程批次管理列表（16）**\n"
+            '1. <span style="background-color: #E4EDDB;">导出赛程明细（16）</span>\n'
+            "2. 漏涂背景色的规则（十六）\n"
+            "3. ~~已废弃规则（16）~~\n"
+            "## 北单赛程管理-其他菜单\n"
+            "### 赛程删除记录**（16）**\n"
+            "1. PM 忘记涂背景色的整节\n"
+            "## 数据报表（16）\n"
+            '### <span style="background-color: #E4EDDB;">**周报报表（16）**</span>\n'
+            "#### （1）周报报表列表\n"
+            '2. <span style="background-color: #FCEFF3;">已开售状态奖期</span>\n'
+            "## 用户管理\n"
+            "### 角色管理\n"
+            "#### （3）添加角色\n"
+            '| 赛程组 | <span style="background-color: #E4EDDB;">导出赛程明细</span> |\n'
+        )
+        rep = inspect_markdown_sprint_tags(raw_md, "16", target_colors={"#E4EDDB", "#FCEFF3"})
+        self.assertEqual(rep["sprint"], 16)
+        self.assertEqual(rep["chineseSprint"], "十六")
+        # 赛程删除记录（16） has tag but no target color -> caught in unmarkedSprintSections
+        unmarked_paths = [s["headingPath"] for s in rep["unmarkedSprintSections"]]
+        self.assertEqual(unmarked_paths, ["北单赛程管理-其他菜单 > 赛程删除记录（16）"])
+        # Body line "漏涂背景色的规则（十六）" caught in unmarkedBodyLines; struck-out line skipped
+        self.assertEqual(len(rep["unmarkedBodyLines"]), 1)
+        self.assertIn("漏涂背景色的规则", rep["unmarkedBodyLines"][0]["text"])
+        # 操作记录 & 添加角色 have color without (16) tag -> caught in colorOnlySections;
+        # 周报报表列表 inherits (16) from parent so NOT in colorOnlySections
+        color_only_paths = [s["headingPath"] for s in rep["colorOnlySections"]]
+        self.assertEqual(
+            color_only_paths,
+            ["风险管理 > 操作记录", "用户管理 > 角色管理 > （3）添加角色"],
+        )
+
+        # After applying ✅/⭐ marks (no raw spans left), audit works identically
+        marked_md, _ = apply_background_marks(raw_md, {"#E4EDDB": "✅", "#FCEFF3": "⭐"})
+        rep2 = inspect_markdown_sprint_tags(marked_md, "十六")
+        self.assertEqual([s["headingPath"] for s in rep2["unmarkedSprintSections"]], unmarked_paths)
+        self.assertEqual([s["headingPath"] for s in rep2["colorOnlySections"]], color_only_paths)
+
+    def test_inspect_sprint_tags_child_heading_bubble_and_fenced_code(self) -> None:
+        # Marked child heading bubbles up to tagged parent even without marked body lines
+        md_child = (
+            "### 周报报表（16）\n"
+            "#### ✅周报报表列表✅\n"
+            "1. 普通正文\n"
+        )
+        rep_child = inspect_markdown_sprint_tags(md_child, 16)
+        self.assertEqual(rep_child["unmarkedSprintSections"], [])
+
+        # Fenced code blocks must not corrupt heading stack or emit fake heading matches
+        md_fence = (
+            "## 正常章节\n"
+            "```bash\n"
+            "# 注释（16）\n"
+            "```\n"
+            "1. ✅正文✅\n"
+        )
+        rep_fence = inspect_markdown_sprint_tags(md_fence, 16)
+        self.assertEqual(rep_fence["headingMatches"], [])
+        self.assertEqual([s["headingPath"] for s in rep_fence["colorOnlySections"]], ["正常章节"])
+
 
 class TestDingTalkWikiTool(unittest.TestCase):
     def test_parse_mark_bg_specs(self) -> None:
@@ -184,9 +280,12 @@ class TestDingTalkWikiTool(unittest.TestCase):
                     include_media=False,
                     output_name="自定义名.md",
                     mark_bg={"#E4EDDB": "✅"},
+                    sprint="16",
                     project_root=root,
                 )
                 self.assertEqual(res["status"], "ok")
+                self.assertIn("sprintAudit", res)
+                self.assertEqual(res["sprintAudit"]["sprint"], 16)
                 out_file = dest / "自定义名.md"
                 self.assertTrue(out_file.is_file())
                 content = out_file.read_text(encoding="utf-8")
@@ -194,6 +293,62 @@ class TestDingTalkWikiTool(unittest.TestCase):
                 self.assertNotIn("<span", content)
                 self.assertEqual(list(root.glob(".dws_stage_*")), [])
                 self.assertFalse((root / "global" / "kb").exists())
+
+                insp = inspect_doc_colors(
+                    "n123",
+                    project_root=root,
+                    sprint=16,
+                    mark_bg={"#E4EDDB": "✅"},
+                )
+                self.assertEqual(insp["status"], "ok")
+                self.assertIn("sprintAudit", insp)
+                self.assertEqual(insp["sprintAudit"]["colorOnlySections"][0]["headingPath"], "需求说明书")
+
+    def test_fetch_node_sprint_audit_without_mark_bg_and_with_custom_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dest = root / "global" / "source-materials" / "current-requirement"
+
+            def fake_dws(args, **kwargs):
+                if "+node-get" in args:
+                    return {
+                        "ok": True,
+                        "data": {
+                            "nodeId": "n456",
+                            "workspaceId": "ws1",
+                            "name": "需求",
+                            "nodeType": "file",
+                            "extension": "adoc",
+                        },
+                    }
+                if "+export" in args:
+                    out_file = root / args[args.index("--output") + 1]
+                    out_file.parent.mkdir(parents=True, exist_ok=True)
+                    out_file.write_text(
+                        '### <span style="background-color: #E4EDDB;">赛程删除记录（16）</span>\n1. 正文\n',
+                        encoding="utf-8",
+                    )
+                    return {"ok": True, "complete": True, "status": "success"}
+                return {"ok": False}
+
+            with mock.patch("dingtalk_wiki.wiki_tool.run_dws_json", side_effect=fake_dws):
+                # Without --mark-bg (strip_spans=True): audit must still inspect raw colors before stripping
+                res_no_bg = fetch_node("n456", "ws1", dest, include_media=False, sprint="16", project_root=root)
+                self.assertEqual(res_no_bg["status"], "ok")
+                self.assertEqual(res_no_bg["sprintAudit"]["unmarkedSprintSections"], [])
+
+                # With custom marker (🔥 instead of ✅): audit must recognize 🔥 as a valid mark
+                res_custom = fetch_node(
+                    "n456",
+                    "ws1",
+                    dest,
+                    include_media=False,
+                    mark_bg={"#E4EDDB": "🔥"},
+                    sprint="16",
+                    project_root=root,
+                )
+                self.assertEqual(res_custom["status"], "ok")
+                self.assertEqual(res_custom["sprintAudit"]["unmarkedSprintSections"], [])
 
 
 if __name__ == "__main__":

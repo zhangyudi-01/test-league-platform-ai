@@ -12,7 +12,7 @@ from .config import SplitConfig, args_to_config, config_to_dict
 from .mapper import DeterministicMapper, record_to_plan_dict, summarize_plan
 from .modules import ModuleTree
 from .source_factory import load_source
-from .sources import ScopeResolver, SplitError, json_dump, path_str
+from .sources import ScopeResolver, SplitError, audit_sprint_headings, json_dump, path_str
 from .validate import validate_manifest
 from .writer import write_coverage_tsv, write_split
 
@@ -91,6 +91,36 @@ def command_inspect(args: argparse.Namespace) -> int:
     for module in plan["modules"]:
         line = module.get("range", {}).get("start_line", "-")
         print(f"- {module['module_id']} {module['title']}: {module['status']} line={line} reason={module['reason']}")
+    if getattr(args, "sprint", None):
+        audit = audit_sprint_headings(
+            source,
+            scope_resolver,
+            plan["modules"],
+            args.sprint,
+            write_scope=config.write_scope,
+        )
+        print(f"\nSprint {audit['sprint']}（{audit['chinese_sprint']}） dual-signal audit (✅/⭐ + sprint tag, write_scope={audit['write_scope']}):")
+        for item in audit["items"]:
+            if item["covered_by"]:
+                cov = ",".join(item["covered_by"])
+            elif item.get("is_pure_container") and item.get("has_written_descendant"):
+                cov = "CONTAINER_ONLY"
+            else:
+                cov = "NOT_IN_MODULES"
+            print(
+                f"- L{item['line']} [{item['signal']}] {item['path']} "
+                f"(✅={item['check_count']} ⭐={item['star_count']} tag_h={item['heading_tag']} tag_b={item['body_tag_lines']}) -> {cov}"
+            )
+        if audit["sprint_tag_only"]:
+            print(f"WARNING: {len(audit['sprint_tag_only'])} sprint-tag-only section(s) lack ✅/⭐ marks (possible missing background color).")
+        if audit["unmarked_body_lines"]:
+            print(f"WARNING: {len(audit['unmarked_body_lines'])} sprint-tagged body line(s) lack ✅/⭐ marks:")
+            for bm in audit["unmarked_body_lines"]:
+                print(f"  - L{bm['line']} [{bm['path']}]: {bm['text']}")
+        if audit["uncovered_sprint_sections"]:
+            print(f"WARNING: {len(audit['uncovered_sprint_sections'])} sprint-tagged section(s) are NOT covered by any written module output.")
+        if audit["mark_only"]:
+            print(f"NOTICE: {len(audit['mark_only'])} mark-only section(s) have ✅/⭐ without sprint tag (review for stray highlight vs untagged table).")
     return 0
 
 
@@ -155,6 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     inspect_parser = subparsers.add_parser("inspect", help="Read-only scan of headings, modules, and mapping.")
     add_common_args(inspect_parser)
+    inspect_parser.add_argument("--sprint", default=None, help="Optional sprint round (e.g. 16 or 十六) for dual-signal audit combining ✅/⭐ and sprint tags.")
     inspect_parser.set_defaults(func=command_inspect)
 
     plan_parser = subparsers.add_parser("plan", help="Create a reviewable split plan without writing module files.")

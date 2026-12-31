@@ -25,6 +25,7 @@ if __package__ in (None, ""):
         apply_background_marks,
         carry_existing_marks,
         inspect_markdown_colors,
+        inspect_markdown_sprint_tags,
         localize_markdown_images,
         normalize_color,
     )
@@ -40,6 +41,7 @@ else:
         apply_background_marks,
         carry_existing_marks,
         inspect_markdown_colors,
+        inspect_markdown_sprint_tags,
         localize_markdown_images,
         normalize_color,
     )
@@ -276,8 +278,10 @@ def inspect_doc_colors(
     *,
     dws_config_dir: str = DEFAULT_DWS_CONFIG_DIR,
     project_root: Path | None = None,
+    sprint: str | int | None = None,
+    mark_bg: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Temporarily export an adoc as Markdown, scan all background colors, and immediately delete temp files."""
+    """Temporarily export an adoc as Markdown, scan all background colors (and optional sprint tags), and immediately delete temp files."""
     root = (project_root or PROJECT_ROOT).resolve()
     stage_dir = root / f".dws_stage_{uuid.uuid4().hex[:10]}"
     stage_dir.mkdir(parents=True, exist_ok=True)
@@ -295,7 +299,11 @@ def inspect_doc_colors(
             return {"status": "auth_expired" if is_auth_expired_error(msg) else "error", "nodeId": node_id, "error": msg, "errorCode": code}
         md_text = tmp_file.read_text(encoding="utf-8", errors="replace")
         report = inspect_markdown_colors(md_text)
-        return {"status": "ok", "nodeId": node_id, "sizeBytes": tmp_file.stat().st_size, **report}
+        out: dict[str, Any] = {"status": "ok", "nodeId": node_id, "sizeBytes": tmp_file.stat().st_size, **report}
+        if sprint is not None and str(sprint).strip():
+            target_colors = set(mark_bg.keys()) if mark_bg else None
+            out["sprintAudit"] = inspect_markdown_sprint_tags(md_text, sprint, target_colors=target_colors)
+        return out
     finally:
         shutil.rmtree(stage_dir, ignore_errors=True)
 
@@ -322,6 +330,7 @@ def fetch_node(
     mark_bg: dict[str, str] | None = None,
     carry_marks_from: Path | None = None,
     strip_spans: bool = True,
+    sprint: str | int | None = None,
     project_root: Path | None = None,
 ) -> dict[str, Any]:
     """Export one exact DingTalk wiki node directly into dest_dir with optional color marking & mark carrying."""
@@ -368,8 +377,9 @@ def fetch_node(
                 msg, code, _ = classify_dws_error(res)
                 return {"nodeId": nid, "name": name, "status": "error", "error": msg, "errorCode": code}
 
-            if mark_bg or carry_marks_from or strip_spans or localize_images:
-                md_text = tmp_file.read_text(encoding="utf-8", errors="replace")
+            if mark_bg or carry_marks_from or strip_spans or localize_images or (sprint is not None and str(sprint).strip()):
+                raw_md_text = tmp_file.read_text(encoding="utf-8", errors="replace")
+                md_text = raw_md_text
                 if mark_bg:
                     extra_reports["colorReport"] = inspect_markdown_colors(md_text)
                     md_text, mark_stats = apply_background_marks(md_text, mark_bg, strip_spans=strip_spans)
@@ -385,6 +395,23 @@ def fetch_node(
                     old_text = carry_marks_from.read_text(encoding="utf-8", errors="replace")
                     md_text, carry_report = carry_existing_marks(md_text, old_text)
                     extra_reports["carryReport"] = carry_report
+                if sprint is not None and str(sprint).strip():
+                    audit_markers = tuple(dict.fromkeys(("✅", "⭐", *(mark_bg.values() if mark_bg else ()))))
+                    if not mark_bg and not carry_marks_from and strip_spans:
+                        extra_reports["sprintAudit"] = inspect_markdown_sprint_tags(
+                            raw_md_text,
+                            sprint,
+                            target_colors=None,
+                            markers=audit_markers,
+                        )
+                    else:
+                        target_colors = set(mark_bg.keys()) if (mark_bg and not strip_spans) else None
+                        extra_reports["sprintAudit"] = inspect_markdown_sprint_tags(
+                            md_text,
+                            sprint,
+                            target_colors=target_colors,
+                            markers=audit_markers,
+                        )
                 atomic_write_text(dest_path, md_text)
             else:
                 atomic_copy(tmp_file, dest_path)
@@ -478,14 +505,17 @@ def main(argv: list[str] | None = None) -> int:
     p_search = sub.add_parser("search", help="Zero-download online search by keyword inside the wiki")
     p_search.add_argument("query", help="Keyword to search")
 
-    p_colors = sub.add_parser("inspect-colors", help="Scan all text background colors in an adoc without keeping any file")
+    p_colors = sub.add_parser("inspect-colors", help="Scan all text background colors (and optional sprint tags) in an adoc without keeping any file")
     p_colors.add_argument("--node-id", required=True, help="Exact DingTalk wiki nodeId of an adoc")
+    p_colors.add_argument("--sprint", default="", help="Optional sprint round number (e.g. 16 or 十六) to cross-check sprint tags against background colors")
+    p_colors.add_argument("--mark-bg", action="append", default=None, help="Optional target background color(s) used with --sprint cross-check, e.g. '#E4EDDB=✅'")
 
     p_fetch = sub.add_parser("fetch", help="Download specific wiki node(s) directly into a chosen folder under global/source-materials/")
     p_fetch.add_argument("--node-id", action="append", required=True, help="Exact DingTalk wiki nodeId (repeatable)")
     p_fetch.add_argument("--dest", required=True, help="Target directory inside project (e.g. global/source-materials/current-requirement)")
     p_fetch.add_argument("--output-name", default="", help="Optional custom output filename (only when fetching a single node)")
     p_fetch.add_argument("--mark-bg", action="append", default=None, help="Wrap background color in marker, e.g. '#E4EDDB=✅' or '#FFF8B9=⭐' (repeatable)")
+    p_fetch.add_argument("--sprint", default="", help="Optional sprint round number (e.g. 16 or 十六) to audit sprint tags vs ✅/⭐ marks after fetch")
     p_fetch.add_argument("--carry-marks", default="", help="Optional path to previous MD file to preserve existing ✅/⭐ marks")
     p_fetch.add_argument("--keep-spans", action="store_true", help="Keep raw HTML <span> tags instead of stripping them")
     p_fetch.add_argument("--no-localize-images", action="store_true", help="Keep remote OSS image URLs instead of downloading into assets/")
@@ -510,7 +540,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result["status"] == "ok" else 1
 
     if args.cmd == "inspect-colors":
-        result = inspect_doc_colors(args.node_id.strip(), dws_config_dir=dws_dir)
+        color_map = parse_mark_bg_specs(args.mark_bg)
+        result = inspect_doc_colors(
+            args.node_id.strip(),
+            dws_config_dir=dws_dir,
+            sprint=args.sprint.strip() or None,
+            mark_bg=color_map or None,
+        )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0 if result["status"] == "ok" else 1
 
@@ -539,6 +575,7 @@ def main(argv: list[str] | None = None) -> int:
                 mark_bg=color_map or None,
                 carry_marks_from=carry_path,
                 strip_spans=not args.keep_spans,
+                sprint=args.sprint.strip() or None,
             )
             for nid in nids
         ]

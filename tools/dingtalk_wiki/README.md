@@ -20,22 +20,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\dingtalk_wiki\wiki.p
 # 2. 在线搜索文档（0 下载）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\dingtalk_wiki\wiki.ps1 search "PRD"
 
-# 3. 扫描文档中出现的所有背景色值（0 落盘，方便确认本轮要框选哪些色值）
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\dingtalk_wiki\wiki.ps1 inspect-colors --node-id l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4
+# 3. 扫描文档中出现的所有背景色值，并可按冲刺轮次（如 16）双信号交叉核对（0 落盘）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\dingtalk_wiki\wiki.ps1 inspect-colors --node-id l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4 --sprint 16 --mark-bg "#E4EDDB=✅" --mark-bg "#FCEFF3=⭐"
 
-# 4. 下载并按背景色自动加 ✅（支持多色映射 + 继承旧版 PRD 的 ✅ 标记）
+# 4. 下载并按背景色自动加 ✅/⭐，同时输出冲刺轮次双信号稽核报告（支持多色映射 + 可选继承旧版 ✅）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\dingtalk_wiki\wiki.ps1 fetch `
   --node-id l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4 `
   --dest global/source-materials/current-requirement `
-  --output-name "竞猜赛事运营系统需求PRD文档-15轮冲刺.md" `
+  --output-name "竞猜赛事运营系统需求PRD文档-16轮冲刺.md" `
   --mark-bg "#E4EDDB=✅" `
-  --carry-marks "global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-13轮冲刺.md" `
+  --mark-bg "#FCEFF3=⭐" `
+  --sprint 16 `
   --no-media
 ```
 
-## 参数说明（`fetch`）
+## 参数说明（`inspect-colors` / `fetch`）
 
-- `--mark-bg "<颜色>=<符号>"`：可重复传入，兼容 `#RRGGBB`、`rgb(...)`；省略 `=<符号>` 时默认用 `✅`（如 `--mark-bg "#E4EDDB=✅" --mark-bg "#FFF8B9=⭐"`）。自动合并相邻同色片段、跳过删除线 `~~...~~` 废弃项，并剥离冗余 `<span>` 标签。
+- `--mark-bg "<颜色>=<符号>"`：可重复传入，兼容 `#RRGGBB`、`rgb(...)`；省略 `=<符号>` 时默认用 `✅`（如 `--mark-bg "#E4EDDB=✅" --mark-bg "#FCEFF3=⭐"`）。自动合并相邻同色片段、跳过删除线 `~~...~~` 废弃项，并剥离冗余 `<span>` 标签。
+- `--sprint <轮次>`：可选，兼容阿拉伯数字与中文轮次（如 `16`、`十六`、`第16轮`、`第十六轮`）。交叉核对正文/标题中的轮次标注（如 `（16）`/`(16)`/`（十六）`）与背景色/`✅`/`⭐`，输出 `sprintAudit`：`unmarkedSprintSections` 与 `unmarkedBodyLines` 用于捕获“标了轮次但漏涂底色”的章节/条目，`colorOnlySections` 用于复核“仅有底色而无轮次标注”的章节（区分误涂底色与未标轮次的权限表等）。
 - `--carry-marks <旧版MD路径>`：将旧版需求中的 `✅`/`⭐` 标记按标题路径与文本对齐继承到新版，已由颜色规则覆盖的自动去重；若存在无法唯一匹配的条目，在返回 JSON 的 `carryReport.unmatched` 中明列，交给 AI/人工复核。
 - **默认自动本地化正文图片**：`adoc` 导出时会自动在临时签名过期前并发下载正文内所有远程图片到 `--dest` 下的 `assets/` 目录（可通过 `--assets-subdir` 调整，或 `--no-localize-images` 关闭），并将 Markdown 图片链接改写为永久可用的本地相对路径 `assets/<uuid>.png`（同文件名自动复用不重复下载）。
 

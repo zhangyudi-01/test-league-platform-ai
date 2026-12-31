@@ -4,7 +4,7 @@
 >
 > **新会话请先读两份入口文档**：
 > 1. 本文 —— 业务是什么（背景、术语、数据模型、接口、需求资料权威顺序、测试工程红线）。
-> 2. [`workflow-and-collaboration.md`](./workflow-and-collaboration.md) —— **工程怎么协作**：`test-league-platform-ai`（上游分析/审核）与 `test-league-platform`（下游 pytest 自动化）双仓关系、两条 Skill 链（功能测试链 / 接口测试四件套）、模块目录与 ID 体系、测试工程的 `liuyi` 极简架构约束、常用命令、当前模块进度与新会话接手清单。
+> 2. [`workflow-and-collaboration.md`](./workflow-and-collaboration.md) —— **工程怎么协作**：`test-league-platform-ai`（上游分析/审核）与 `test-league-platform`（下游 pytest 自动化）双仓关系、两条 Skill 链（功能测试链 / 接口测试四件套）、模块目录与 ID 体系、测试工程的极简架构约束、常用命令、当前模块进度与新会话接手清单。
 >
 > **形成与更新时间**：2026-10-26（基于全量架构分析报告 V1.0 + 第 12 轮冲刺沉淀 + **第 13 轮冲刺 PRD/PBL/竞彩数据库设计**生成）；2026-12-01 增补双仓协作入口（见上）；2026-12-18 增补北单赛程「编辑赛事/赛季」后 `manual_season_id` 与赛季球队北单全称统一口径及北单主客队调换与赛果审核方向不变量（§2.3、§7）。
 >
@@ -37,9 +37,6 @@
    - OpenAPI 规范：`global/source-materials/api-docs/league-core-api/*.json`（8 份微服务 OpenAPI 3.0/3.1 规范）。
    - **实库实时元数据与字典唯一入口（首选）**：
      - `tools/db_schema/db_inspect.py`（读取 `global/source-materials/database-docs/database.toml`，本地缓存 `.cache/db-schema/` 由 `.gitignore` 忽略、不入仓）：支持 `list` / `show` / `diff` / `dict`，直接查取测试库实时表结构、索引与 `toto_dict`（不再新增人工导出的带时间戳 `.sql` 快照）。
-   - **历史归档 DDL 快照（已停用新增，仅保留供既有历史模块链接兼容）**：
-     - `global/source-materials/database-docs/北单运营系统-test2_newgoal-202610261418.sql`（2026-10-26 历史快照，187 张表）；
-     - `global/source-materials/database-docs/北单运营系统-test2_newgoal-202609171050.sql`（2026-09-17 历史基线，153 张表）。
    - 第 13 轮库表设计（表未建库时的左移参考）：`global/source-materials/database-docs/第十三轮冲刺竞彩抓取数据库设计和变更.md`、`竞彩数据采集模块设计文档-第五段是数据库设计.md`。
 4. **全局分析底座与表模块接口追溯矩阵（全域架构指南）**：
    - `global/source-materials/analysis-docs/README.md`
@@ -48,7 +45,7 @@
    - `global/source-materials/analysis-docs/竞猜赛事运营系统-表模块接口追溯矩阵.md`（表 ↔ 模块 ↔ 接口 ↔ 权限点四方追溯矩阵，已同步实库 149 项权限与第 13 轮增量）
 5. **历史需求与旧数据库设计文档（仅供演进与历史对比参考）**：
    - `global/source-materials/history-requirements/竞猜赛事运营系统需求PRD文档-12轮冲刺.md`
-   - `global/source-materials/database-docs/赛事数据管理系统数据库设计.md`、`数据采集系统数据库设计.md`（注：早期 md 设计文档部分字段如 `tx_id_match_status` 在实库已演进为 `beitai_id_match_status`，一律以 SQL DDL + 实库为准）。
+   - `global/source-materials/database-docs/数据采集系统数据库设计.md`（注：早期 md 设计文档部分字段如 `tx_id_match_status` 在实库已演进为 `beitai_id_match_status`，一律以实库元数据为准）。
 
 ### 1.2 三大测试工程必读红线
 
@@ -81,7 +78,7 @@
   1. 00-module-requirement-pack.md          ← 模块需求包（输入）
   2. 01-迭代深度分析报告.md                 ← 需求拆解 + ✅/⭐变更影响面 + 实库核验 + 遗留待确认问题
   3. test-points/01-迭代测试点.md           ← 四类合法依据断言 + 待确认问题引用 + 已确认结论回填
-  4. test-points/gen_test_cases.py & *.xlsx ← 按 global/source-materials/template/功能测试用例-模板.xlsx 生成十列标准 Excel（归档至 test-cases/）
+  4. module-test-cases/*.xlsx ← 按 global/source-materials/template/功能测试用例-模板.xlsx 生成十列标准 Excel（同步归档至 global/source-materials/test-cases/）
   5. <模块名>查询.sql                       ← 配套数据造数、映射核验与落库断言 SQL
   ```
 
@@ -95,7 +92,6 @@ global/
     ├── 必读-测试点编写规范.md                              # 必读规范一：断言四大合法依据与推断隔离
     ├── 必读-需求包标记符号说明.md                            # 必读规范二：⭐ > ✅ > ~~删除线~~ 变更优先级
     ├── 必读-需求文档版本管理规则.md                           # 必读规范三：替换与历史归档规则
-    ├── 项目全局上下文生成提示词.txt                         # 全局上下文初始化提示词
     ├── current-requirement/                              # 当前生效需求目录（每份文档只留最新版；现存为第 15 轮 PRD，待版本核对）
     │   ├── 竞猜赛事运营系统需求PRD文档-15轮冲刺.md           # 第 15 轮 PRD（新到版本，既有模块口径仍以第 13 轮为准，见 §1.1）
     │   └── attachments/                                  # 需求附件目录
@@ -110,9 +106,8 @@ global/
     │   ├── 赛事运营系统第十二轮冲刺测试方案.md                # 第 12 轮主数据源删除/置换校验测试方案
     │   ├── 赛事运营系统第十一轮冲刺测试方案.md                # 第 11 轮提交球队筛选优化测试方案
     │   └── 赛事运营系统第十轮冲刺测试方案.md                 # 第 10 轮比赛进行时间显示修复测试方案
-    ├── test-cases/                                       # 测试用例沉淀目录（分层治理）
-    │   ├── functional-test-cases/                        # 功能测试用例目录（按模块沉淀 Excel/Markdown）
-    │   └── script-test-cases/                            # 自动化脚本、接口与造数断言用例目录
+    ├── test-cases/                                       # 功能测试用例 Excel 全局汇总目录
+    │   └── functional-test-cases/                        # 功能测试用例目录（按模块沉淀 Excel/Markdown）
     ├── template/                                         # 标准用例与交付物模板
     │   └── 功能测试用例-模板.xlsx                           # 十列标准功能测试用例 Excel 模板
     ├── analysis-docs/                                    # 系统级深度分析底座（已同步第 13 轮与 2026-10-26 实库）
@@ -122,15 +117,12 @@ global/
     │   └── 竞猜赛事运营系统-表模块接口追溯矩阵.md             # 表 ↔ 模块 ↔ 接口 ↔ 权限点四方追溯矩阵
     ├── api-docs/                                         # 微服务 OpenAPI 规范与契约
     │   └── league-core-api/                              # 8 份微服务 OpenAPI 3.0/3.1 JSON 规范
-    └── database-docs/                                    # 数据库设计文档、连接配置与历史快照归档
+    └── database-docs/                                    # 数据库设计文档与连接配置
         ├── database.toml                                 # 测试库 MySQL 连接配置（不入仓，供 tools/db_schema/db_inspect.py 使用）
         ├── database.toml.example                         # 连接配置模板
-        ├── 北单运营系统-test2_newgoal-202610261418.sql     # [历史归档快照] 2026-10-26 DDL（停用新增；新分析改用 db_inspect.py）
-        ├── 北单运营系统-test2_newgoal-202609171050.sql     # [历史归档快照] 2026-09-17 基线 DDL（仅兼容旧模块链接）
         ├── 第十三轮冲刺竞彩抓取数据库设计和变更.md             # 第 13 轮竞彩抓取 DDL、增量字段与存量迁移脚本
         ├── 竞彩数据采集模块设计文档-第五段是数据库设计.md       # 竞彩 7 个采集接口与 20 张表详细设计
-        ├── 数据采集系统数据库设计.md                         # 早期数据采集设计
-        └── 赛事数据管理系统数据库设计.md                     # 早期数据中心设计
+        └── 数据采集系统数据库设计.md                         # 早期数据采集设计
 
 ---
 
@@ -462,8 +454,7 @@ sporttery_football_match / sporttery_basketball_match (官方 match_id)
 1. **测试方案（Test Plan）**：
    - 存放于 `global/source-materials/test-plan/`，按冲刺沉淀（如 `赛事运营系统第十三轮冲刺测试方案.md`），作为用例覆盖率和测试项拆解的高优先级输入依据。
 2. **测试用例（Test Cases）**：
-   - **功能测试用例**：统一沉淀至 `global/source-materials/test-cases/functional-test-cases/`（或对应模块目录下的 `test-cases/` 目录），必须严格基于 `global/source-materials/template/功能测试用例-模板.xlsx` 生成或维护标准 10 列 Excel（用例编号、用例名称、前置条件、操作步骤、预期结果、测试数据、优先级、所属模块、执行结果、备注）。
-   - **脚本自动化与造数用例**：统一沉淀至 `global/source-materials/test-cases/script-test-cases/`，维护自动化断言脚本、API 批量校验脚本以及 SQL 数据准备与落库断言脚本（如 `<模块名>查询.sql`）。
+   - **功能测试用例**：统一沉淀至 `global/source-materials/test-cases/`（含 `functional-test-cases/` 及对应模块目录下的 `module-test-cases/`），必须严格基于 `global/source-materials/template/功能测试用例-模板.xlsx` 生成或维护标准 10 列 Excel。
 
 ---
 

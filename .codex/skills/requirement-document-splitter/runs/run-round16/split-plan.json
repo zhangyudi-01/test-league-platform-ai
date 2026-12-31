@@ -1,0 +1,2626 @@
+{
+  "schema_version": 2,
+  "created_at": "2026-12-30T10:08:11.289408+00:00",
+  "config": {
+    "config_path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\config\\split-config.local.json",
+    "source": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-16轮冲刺.md",
+    "source_format": "markdown",
+    "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+    "attachments_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments",
+    "scope_headings": [
+      "产品详细功能说明"
+    ],
+    "stop_headings": [
+      "非功能性需求"
+    ],
+    "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round16",
+    "output_name": "00-module-requirement-pack.md",
+    "write_scope": "direct",
+    "module_dir_pattern": "^(?P<prefix>MOD)-(?P<id>(?:05|13|14|15|17|18)(?:-\\d+)*)-(?P<title>(?!\\d+-).+)$",
+    "docx": {},
+    "agent": "none",
+    "agent_scope": "problems",
+    "agent_task": "review",
+    "claude_command": "",
+    "codex_command": ""
+  },
+  "source": {
+    "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\竞猜赛事运营系统需求PRD文档-16轮冲刺.md",
+    "kind": "markdown",
+    "raw_sha256": "aac560d2239f0851bd6ce56d185131fca2e0040b03ad0283d1dc6cba85ef277f",
+    "canonical_sha256": "aac560d2239f0851bd6ce56d185131fca2e0040b03ad0283d1dc6cba85ef277f",
+    "sha256": "aac560d2239f0851bd6ce56d185131fca2e0040b03ad0283d1dc6cba85ef277f",
+    "line_count": 4444,
+    "stats": {
+      "source_kind": "markdown",
+      "line_count": 4444,
+      "heading_count": 172
+    },
+    "warnings": [],
+    "docx_options": {}
+  },
+  "modules_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules",
+  "attachments_root": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\global\\source-materials\\current-requirement\\attachments",
+  "scope": {
+    "scope_headings": [
+      "产品详细功能说明"
+    ],
+    "stop_headings": [
+      "非功能性需求"
+    ],
+    "ranges": [
+      {
+        "scope_heading": "**产品详细功能说明**",
+        "scope_heading_line": 58,
+        "stop_heading": null,
+        "stop_heading_line": null,
+        "start_line_index": 58,
+        "end_line_index_exclusive": 4439,
+        "start_line": 59,
+        "end_line": 4439
+      }
+    ],
+    "scope_heading": "**产品详细功能说明**",
+    "scope_heading_line": 58,
+    "stop_heading": null,
+    "stop_heading_line": null,
+    "start_line_index": 58,
+    "end_line_index_exclusive": 4439,
+    "start_line": 59,
+    "end_line": 4439
+  },
+  "write_scope": "direct",
+  "output_name": "00-module-requirement-pack.md",
+  "run_dir": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\.codex\\skills\\requirement-document-splitter\\runs\\run-round16",
+  "modules": [
+    {
+      "module_id": "MOD-05",
+      "id_part": "05",
+      "prefix": "MOD",
+      "title": "北单赛程管理-赛程批次",
+      "normalized_title": "北单赛程管理-赛程批次",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": false,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 368,
+          "line_index": 367,
+          "level": 2,
+          "title": "**北单赛程管理-赛程批次**",
+          "normalized_title": "北单赛程管理-赛程批次",
+          "end_line": 1887,
+          "end_line_index_exclusive": 1887,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 368,
+        "line_index": 367,
+        "level": 2,
+        "title": "**北单赛程管理-赛程批次**",
+        "normalized_title": "北单赛程管理-赛程批次",
+        "end_line": 1887,
+        "end_line_index_exclusive": 1887,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 367,
+        "end_line_index_exclusive": 1887,
+        "start_line": 368,
+        "end_line": 1887
+      },
+      "direct_body_range": {
+        "start_line_index": 367,
+        "end_line_index_exclusive": 376,
+        "start_line": 368,
+        "end_line": 376
+      },
+      "direct_body_sha256": "03eaf1d6c1721cd5944db35a2d9c1ab7a94156de1e7684e9e4c518925039c074",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png"
+        ],
+        "images": [
+          "![drawio (1).png](assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "43d972ca20a542ea6b8b8052f0457d8f52e7f54618eadb53a98a445d07a67a32",
+      "link_inventory": {
+        "image_count": 64,
+        "image_targets": [
+          "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png",
+          "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "assets/9d555476-6bab-4d46-8393-70efe08db1cb.png",
+          "assets/821db607-c0b1-450d-844d-8ef7745c1b76.png",
+          "assets/b56ff79f-3456-4e77-a6b1-232f222f97c4.png",
+          "assets/821db607-c0b1-450d-844d-8ef7745c1b76.png",
+          "assets/3d84a30f-4b28-4655-9c00-69d2111f54e9.png",
+          "assets/9119edd2-e495-4bd5-b247-be4ed6a899c0.png",
+          "assets/97f1f563-3839-4618-9d17-ba0d651d9b7a.png",
+          "assets/f19c7b60-a3ae-491f-8365-b2fd556c689d.png",
+          "assets/26008fee-662f-4722-8cd9-6ea8b2df9ad2.png",
+          "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "assets/126502cf-7a33-4b36-bc01-7d1c508ddfe1.png",
+          "assets/b07181bf-2ec3-4c7b-9396-0c90c4bd2669.png",
+          "assets/e4f59946-8cad-40f3-b729-e61576ed0e76.png",
+          "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "assets/6f35b30d-7c1b-4b46-8304-9be7c9a34429.png",
+          "assets/2665408f-249b-465f-bf36-fa19d584a172.png",
+          "assets/ebc466f2-320f-4523-a805-2856b8a6aa3b.png",
+          "assets/af4adf2a-8f68-46fa-8f23-606d966a8e22.png",
+          "assets/28c30653-ab90-47e1-bd69-c76e6b7d86de.png",
+          "assets/a9bcc834-6f75-4b1c-be16-1ebda2c517b9.png",
+          "assets/b88c0d64-a746-4023-8e77-3421407d17d7.png",
+          "assets/e061fc47-1bc3-45b4-bb66-19efa66c5dda.png",
+          "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "assets/f3564d3f-45a1-4395-9f35-fa70891df2e0.png",
+          "assets/b697cc84-513f-43c7-bce6-a73d023dcbc7.png",
+          "assets/550e193d-c3ea-4786-9dc5-3d93d1f76c35.png",
+          "assets/31afaac0-767e-4f53-889e-28c8ea092d01.png",
+          "assets/5ab2cac2-4023-4c9f-9fa7-2dd3c36c70a8.png",
+          "assets/876622b1-7125-463b-8146-54aacfe3c0f8.png",
+          "assets/57c645fb-5c6f-4884-b581-a2b3f03434e9.png",
+          "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "assets/0967b1bd-568a-4042-acfc-5c1803169f01.png",
+          "assets/9f3204a4-3426-4dfd-a8ef-23fe714065ae.png",
+          "assets/2703e587-a03c-4013-ae04-c85e4983afcb.png",
+          "assets/ac8f544c-774e-4901-a53d-ab46008967a6.png",
+          "assets/ebb557ea-3b74-434e-b3a4-5ea62a67eb00.png",
+          "assets/3144bd03-cb23-431f-9df6-2d4f77a26243.png",
+          "assets/5b7b09fd-09ba-4573-af92-6460acae1bab.png",
+          "assets/fbfeda65-9063-4ba8-9c53-5b74b2383e73.png",
+          "assets/4ac97799-ade5-4b2e-84f0-b1c9ea54d04a.png",
+          "assets/7dfa3555-9e04-45b6-b095-278d78ef7208.png",
+          "assets/8e13d950-7cd8-405f-b493-34c6eed175c1.png",
+          "assets/fff00f00-33d4-47e0-b687-6f339e30808f.png",
+          "assets/dca66a66-91d1-4c42-9f8a-98b6921aa523.png",
+          "assets/17267246-4e4f-4fad-b3d0-51add3ab56d3.png",
+          "assets/27ee1de0-94eb-49db-aa27-37aec96bde6a.png"
+        ],
+        "images": [
+          "![drawio (1).png](assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png)",
+          "![image.png](assets/645aaf70-c566-4496-9eef-b3a2655a1399.png)",
+          "![image.png](assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png)",
+          "![image.png](assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png)",
+          "![image.png](assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png)",
+          "![image.png](assets/fb923f85-fccd-43e1-8509-041120eac829.png)",
+          "![image.png](assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png)",
+          "![image.png](assets/9d555476-6bab-4d46-8393-70efe08db1cb.png)",
+          "![image.png](assets/821db607-c0b1-450d-844d-8ef7745c1b76.png)",
+          "![image.png](assets/b56ff79f-3456-4e77-a6b1-232f222f97c4.png)",
+          "![image.png](assets/821db607-c0b1-450d-844d-8ef7745c1b76.png)",
+          "![image.png](assets/3d84a30f-4b28-4655-9c00-69d2111f54e9.png)",
+          "![image.png](assets/9119edd2-e495-4bd5-b247-be4ed6a899c0.png)",
+          "![image.png](assets/97f1f563-3839-4618-9d17-ba0d651d9b7a.png)",
+          "![image.png](assets/f19c7b60-a3ae-491f-8365-b2fd556c689d.png)",
+          "![image.png](assets/26008fee-662f-4722-8cd9-6ea8b2df9ad2.png)",
+          "![image.png](assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png)",
+          "![image.png](assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png)",
+          "![image.png](assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png)",
+          "![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)",
+          "![09dd97e29d127954b53a79103ac9d99.png](assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png)",
+          "![image.png](assets/aea5d868-9157-42ee-a458-03a60f622322.png)",
+          "![image.png](assets/126502cf-7a33-4b36-bc01-7d1c508ddfe1.png)",
+          "![image.png](assets/b07181bf-2ec3-4c7b-9396-0c90c4bd2669.png)",
+          "![image.png](assets/e4f59946-8cad-40f3-b729-e61576ed0e76.png)",
+          "![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)",
+          "![image.png](assets/6f35b30d-7c1b-4b46-8304-9be7c9a34429.png)",
+          "![image.png](assets/2665408f-249b-465f-bf36-fa19d584a172.png)",
+          "![image.png](assets/ebc466f2-320f-4523-a805-2856b8a6aa3b.png)",
+          "![image.png](assets/af4adf2a-8f68-46fa-8f23-606d966a8e22.png)",
+          "![image.png](assets/28c30653-ab90-47e1-bd69-c76e6b7d86de.png)",
+          "![image.png](assets/a9bcc834-6f75-4b1c-be16-1ebda2c517b9.png)",
+          "![image.png](assets/b88c0d64-a746-4023-8e77-3421407d17d7.png)",
+          "![image.png](assets/e061fc47-1bc3-45b4-bb66-19efa66c5dda.png)",
+          "![image.png](assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png)",
+          "![image.png](assets/f3564d3f-45a1-4395-9f35-fa70891df2e0.png)",
+          "![image.png](assets/b697cc84-513f-43c7-bce6-a73d023dcbc7.png)",
+          "![image.png](assets/550e193d-c3ea-4786-9dc5-3d93d1f76c35.png)",
+          "![image.png](assets/31afaac0-767e-4f53-889e-28c8ea092d01.png)",
+          "![image.png](assets/5ab2cac2-4023-4c9f-9fa7-2dd3c36c70a8.png)",
+          "![image.png](assets/876622b1-7125-463b-8146-54aacfe3c0f8.png)",
+          "![image.png](assets/57c645fb-5c6f-4884-b581-a2b3f03434e9.png)",
+          "![image.png](assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png)",
+          "![image.png](assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png)",
+          "![image.png](assets/2209eab0-c526-4225-a484-70fafcc364bb.png)",
+          "![image.png](assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png)",
+          "![image.png](assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png)",
+          "![image.png](assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png)",
+          "![image.png](assets/6975db99-f065-4732-951a-6aa1cceada60.png)",
+          "![image.png](assets/0967b1bd-568a-4042-acfc-5c1803169f01.png)",
+          "![image.png](assets/9f3204a4-3426-4dfd-a8ef-23fe714065ae.png)",
+          "![image.png](assets/2703e587-a03c-4013-ae04-c85e4983afcb.png)",
+          "![image.png](assets/ac8f544c-774e-4901-a53d-ab46008967a6.png)",
+          "![image.png](assets/ebb557ea-3b74-434e-b3a4-5ea62a67eb00.png)",
+          "![image.png](assets/3144bd03-cb23-431f-9df6-2d4f77a26243.png)",
+          "![image.png](assets/5b7b09fd-09ba-4573-af92-6460acae1bab.png)",
+          "![image.png](assets/fbfeda65-9063-4ba8-9c53-5b74b2383e73.png)",
+          "![image.png](assets/4ac97799-ade5-4b2e-84f0-b1c9ea54d04a.png)",
+          "![image.png](assets/7dfa3555-9e04-45b6-b095-278d78ef7208.png)",
+          "![image.png](assets/8e13d950-7cd8-405f-b493-34c6eed175c1.png)",
+          "![image.png](assets/fff00f00-33d4-47e0-b687-6f339e30808f.png)",
+          "![image.png](assets/dca66a66-91d1-4c42-9f8a-98b6921aa523.png)",
+          "![image.png](assets/17267246-4e4f-4fad-b3d0-51add3ab56d3.png)",
+          "![image.png](assets/27ee1de0-94eb-49db-aa27-37aec96bde6a.png)"
+        ],
+        "link_count": 20,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc",
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=dxXB52LJq02bEAOdsvZg5poKVqjMp697&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=pYLaezmVN6aYBbpQSaKEKK7lVrMqPxX6&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpcGqgkw4MW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc",
+          "https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc",
+          "https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHD0EAMljWyMoPYe1?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m3y2znhawvwr8n5q1rn",
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m40oglugprsdj0bmwg",
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m3y2znhawvwr8n5q1rn",
+          "https://alidocs.dingtalk.com/i/nodes/ndMj49yWjjgZOEdpcbr4d4PmW3pmz5aA?corpId=ding996055794e6a1c2624f2f5cc6abecb85&iframeQuery=utm_source=portal&utm_medium=portal_move_jump_to_view",
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m9jrabnio0yyqplwdvp",
+          "https://alidocs.dingtalk.com/i/nodes/Amq4vjg89nQ4pK9kT1k1M0eaW3kdP0wQ?utm_scene=team_space&iframeQuery=anchorId%3Duu_lkur58flitjbu65iwfs",
+          "https://alidocs.dingtalk.com/i/nodes/D1YKdxGX7EqVQZYDlmkeJe4QrZk95AzP?utm_scene=team_space&iframeQuery=anchorId%3Duu_lvc8e7nyrozetwcnbs",
+          "https://alidocs.dingtalk.com/i/nodes/Amq4vjg89nQ4pK9kT1k1M0eaW3kdP0wQ?utm_scene=team_space&iframeQuery=anchorId%3Duu_lkuv6x5440dr5xetjgw",
+          "https://alidocs.dingtalk.com/i/nodes/Amq4vjg89nQ4pK9kT1k1M0eaW3kdP0wQ?utm_scene=team_space&iframeQuery=anchorId%3Duu_lmfprst3b3wey3qa9ha"
+        ],
+        "links": [
+          "[赛程批次备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)",
+          "[赛程明细表](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space)",
+          "[赛程初版草稿导出模板-含表格尺寸 .xlsx](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=dxXB52LJq02bEAOdsvZg5poKVqjMp697&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)",
+          "[正式赛程导出模板-含表格尺寸.xlsx](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=pYLaezmVN6aYBbpQSaKEKK7lVrMqPxX6&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)",
+          "[官网公告表模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpcGqgkw4MW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)",
+          "[比赛列表赛事排序](https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space)",
+          "[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)",
+          "[草稿备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)",
+          "[比赛列表赛事排序](https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space)",
+          "[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)",
+          "[胜负比赛导入模板](https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHD0EAMljWyMoPYe1?utm_scene=team_space)",
+          "[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m3y2znhawvwr8n5q1rn)",
+          "[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m40oglugprsdj0bmwg)",
+          "[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m3y2znhawvwr8n5q1rn)",
+          "[亚盘盘口数字转中文盘口名称 — 系统转换规则](https://alidocs.dingtalk.com/i/nodes/ndMj49yWjjgZOEdpcbr4d4PmW3pmz5aA?corpId=ding996055794e6a1c2624f2f5cc6abecb85&iframeQuery=utm_source=portal&utm_medium=portal_move_jump_to_view)",
+          "[竞猜赛事运营系统需求PRD文档](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OC7GLn35qWxLq0Ee4?utm_scene=team_space&iframeQuery=anchorId%3Duu_m9jrabnio0yyqplwdvp)",
+          "[管理平台概要设计及任务计划](https://alidocs.dingtalk.com/i/nodes/Amq4vjg89nQ4pK9kT1k1M0eaW3kdP0wQ?utm_scene=team_space&iframeQuery=anchorId%3Duu_lkur58flitjbu65iwfs)",
+          "[Vegas2.0安全加密与消息认证标准](https://alidocs.dingtalk.com/i/nodes/D1YKdxGX7EqVQZYDlmkeJe4QrZk95AzP?utm_scene=team_space&iframeQuery=anchorId%3Duu_lvc8e7nyrozetwcnbs)",
+          "[管理平台概要设计及任务计划](https://alidocs.dingtalk.com/i/nodes/Amq4vjg89nQ4pK9kT1k1M0eaW3kdP0wQ?utm_scene=team_space&iframeQuery=anchorId%3Duu_lkuv6x5440dr5xetjgw)",
+          "[管理平台概要设计及任务计划](https://alidocs.dingtalk.com/i/nodes/Amq4vjg89nQ4pK9kT1k1M0eaW3kdP0wQ?utm_scene=team_space&iframeQuery=anchorId%3Duu_lmfprst3b3wey3qa9ha)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png",
+          "sha256": "4989e31dc033ff6861a5a8420caac4d8a663523fa6e17b667cc1dbe681e31040",
+          "source_name": "assets/ed8856a5-964e-4b15-89e6-b4367a16f413.png",
+          "size_bytes": 151422
+        },
+        {
+          "relative_path": "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "sha256": "f0160aef76773e52f5869b8070439845da5e209e81e59b73290383624a4a7a32",
+          "source_name": "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "size_bytes": 125572
+        },
+        {
+          "relative_path": "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "sha256": "e9e0ef8bedcbda92a908d8dca66fcd4c99b0f80f5b23a7dd26e4d97efe250a4f",
+          "source_name": "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "size_bytes": 87540
+        },
+        {
+          "relative_path": "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "sha256": "97722ab837cd7de9b22dbb6000d4f2f3acb16262dbf9b8ab520c667933ce08fc",
+          "source_name": "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "size_bytes": 37293
+        },
+        {
+          "relative_path": "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "sha256": "194d57a84593241c88ef360adfaf309ff30ab9d42a70b478d08fcb469f263d52",
+          "source_name": "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "size_bytes": 27650
+        },
+        {
+          "relative_path": "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "sha256": "780c7576b1b1da200212020c9ff6968fee79a3dcee693be72e7214adaa17525c",
+          "source_name": "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "size_bytes": 19900
+        },
+        {
+          "relative_path": "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "sha256": "a6cb0513f6f4fdb9ba51225924b56e2e7c5b35e80f49c6386cf941058ac9c7c5",
+          "source_name": "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "size_bytes": 10714
+        },
+        {
+          "relative_path": "assets/9d555476-6bab-4d46-8393-70efe08db1cb.png",
+          "sha256": "7609b96da78342761d2b5d2c9abfdb69719554bb53ee647d30005046cccf7b3b",
+          "source_name": "assets/9d555476-6bab-4d46-8393-70efe08db1cb.png",
+          "size_bytes": 58250
+        },
+        {
+          "relative_path": "assets/821db607-c0b1-450d-844d-8ef7745c1b76.png",
+          "sha256": "ea2f3301adb614533ff920ee0169c7b1f51b19bba4599bbb2bad6ebf69a1b1c5",
+          "source_name": "assets/821db607-c0b1-450d-844d-8ef7745c1b76.png",
+          "size_bytes": 93015
+        },
+        {
+          "relative_path": "assets/b56ff79f-3456-4e77-a6b1-232f222f97c4.png",
+          "sha256": "13867617d6e28ac217f5d0b0245088f1f1121fefac421615e1f9edef782b218d",
+          "source_name": "assets/b56ff79f-3456-4e77-a6b1-232f222f97c4.png",
+          "size_bytes": 35716
+        },
+        {
+          "relative_path": "assets/3d84a30f-4b28-4655-9c00-69d2111f54e9.png",
+          "sha256": "64e24fa1f01cc9e07e4e0f359e15d5c92c7c2310a60e879382907ab6b49c48a2",
+          "source_name": "assets/3d84a30f-4b28-4655-9c00-69d2111f54e9.png",
+          "size_bytes": 156202
+        },
+        {
+          "relative_path": "assets/9119edd2-e495-4bd5-b247-be4ed6a899c0.png",
+          "sha256": "72ee1fa1d7e7e0d416c98b7a5219247b4f94cc7c5ac011014d657687063a7b25",
+          "source_name": "assets/9119edd2-e495-4bd5-b247-be4ed6a899c0.png",
+          "size_bytes": 64140
+        },
+        {
+          "relative_path": "assets/97f1f563-3839-4618-9d17-ba0d651d9b7a.png",
+          "sha256": "e90345ee03a969f5fb518671e14725736866a18c4b6e040db3cf60605154b62a",
+          "source_name": "assets/97f1f563-3839-4618-9d17-ba0d651d9b7a.png",
+          "size_bytes": 22105
+        },
+        {
+          "relative_path": "assets/f19c7b60-a3ae-491f-8365-b2fd556c689d.png",
+          "sha256": "5754a03dc938e2d60a57905524b79efc7bb6b0887d5a4042c09bb0b064561de9",
+          "source_name": "assets/f19c7b60-a3ae-491f-8365-b2fd556c689d.png",
+          "size_bytes": 39012
+        },
+        {
+          "relative_path": "assets/26008fee-662f-4722-8cd9-6ea8b2df9ad2.png",
+          "sha256": "c6fea0cfb1faa5b3e500b3d3d72057a05bd304cb370cc191257d025c7b3edcc6",
+          "source_name": "assets/26008fee-662f-4722-8cd9-6ea8b2df9ad2.png",
+          "size_bytes": 42292
+        },
+        {
+          "relative_path": "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "sha256": "b2d77884d271fd903a9f31daa974e709570a723c15d2e09513939fcdea034f6c",
+          "source_name": "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "size_bytes": 216731
+        },
+        {
+          "relative_path": "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "sha256": "c3bb476df430cbe2a3dfb4b41e46230e0f315f569eab91097fc22e7e94a59ced",
+          "source_name": "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "size_bytes": 36196
+        },
+        {
+          "relative_path": "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "sha256": "00835e8f28b10e88118650c0d1e5c6d22d677b1e03ac27959e455466172dffbb",
+          "source_name": "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "size_bytes": 6088
+        },
+        {
+          "relative_path": "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "sha256": "321b593aa38f1a563d1e2fb51f463fb1e1a5a125f4138d2f22e13104a15ae065",
+          "source_name": "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "size_bytes": 46895
+        },
+        {
+          "relative_path": "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "sha256": "b94977a83ad28ca1fac08461ca85adc92c7306bb81fbeb3967fc4eb33bd2df4a",
+          "source_name": "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "size_bytes": 16728
+        },
+        {
+          "relative_path": "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "sha256": "ec41200a159afb92f2a49839468242c2399e60db5932b48fbd6c71e6932e8964",
+          "source_name": "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "size_bytes": 52962
+        },
+        {
+          "relative_path": "assets/126502cf-7a33-4b36-bc01-7d1c508ddfe1.png",
+          "sha256": "786daf296c180e781421044414d316ce8bc5c833084be766c4a0ce7c846fc9b2",
+          "source_name": "assets/126502cf-7a33-4b36-bc01-7d1c508ddfe1.png",
+          "size_bytes": 115335
+        },
+        {
+          "relative_path": "assets/b07181bf-2ec3-4c7b-9396-0c90c4bd2669.png",
+          "sha256": "f7fb50c071326a8f6abab79ccc80db7f7de5d49cb1c8af1bb17961d1ae0c05c9",
+          "source_name": "assets/b07181bf-2ec3-4c7b-9396-0c90c4bd2669.png",
+          "size_bytes": 92072
+        },
+        {
+          "relative_path": "assets/e4f59946-8cad-40f3-b729-e61576ed0e76.png",
+          "sha256": "cb04768ff99a1db1e9b5ab2cd6ff7475dbf86fe2a9977fec808b2868a96acc63",
+          "source_name": "assets/e4f59946-8cad-40f3-b729-e61576ed0e76.png",
+          "size_bytes": 83911
+        },
+        {
+          "relative_path": "assets/6f35b30d-7c1b-4b46-8304-9be7c9a34429.png",
+          "sha256": "ec0b7ba2a0b4e4177d927314e0e43c97fb0d2e98e26aeb738a2c89bdd97086ad",
+          "source_name": "assets/6f35b30d-7c1b-4b46-8304-9be7c9a34429.png",
+          "size_bytes": 3585
+        },
+        {
+          "relative_path": "assets/2665408f-249b-465f-bf36-fa19d584a172.png",
+          "sha256": "a1eef951be0c41650e34c42f9824e580967ab32a2174f7dcbb00980a32632809",
+          "source_name": "assets/2665408f-249b-465f-bf36-fa19d584a172.png",
+          "size_bytes": 16626
+        },
+        {
+          "relative_path": "assets/ebc466f2-320f-4523-a805-2856b8a6aa3b.png",
+          "sha256": "0da39745ed3185662c6229b672397065b55cd1075bd53f3ec4b56c18c2e8910e",
+          "source_name": "assets/ebc466f2-320f-4523-a805-2856b8a6aa3b.png",
+          "size_bytes": 24504
+        },
+        {
+          "relative_path": "assets/af4adf2a-8f68-46fa-8f23-606d966a8e22.png",
+          "sha256": "4634c5d42ffc22a38b51338dc01b740c63a5fade5156a57a256b995a701a8cce",
+          "source_name": "assets/af4adf2a-8f68-46fa-8f23-606d966a8e22.png",
+          "size_bytes": 49148
+        },
+        {
+          "relative_path": "assets/28c30653-ab90-47e1-bd69-c76e6b7d86de.png",
+          "sha256": "e9d3bcdc90ddbbf73abd9e48ae504e96e6c0341e7bb9d24347f2fcaba8b8365d",
+          "source_name": "assets/28c30653-ab90-47e1-bd69-c76e6b7d86de.png",
+          "size_bytes": 38022
+        },
+        {
+          "relative_path": "assets/a9bcc834-6f75-4b1c-be16-1ebda2c517b9.png",
+          "sha256": "5608b38a10f2b202fede12ed2d236316964da89aee01b5805f9b65ad452c5736",
+          "source_name": "assets/a9bcc834-6f75-4b1c-be16-1ebda2c517b9.png",
+          "size_bytes": 29625
+        },
+        {
+          "relative_path": "assets/b88c0d64-a746-4023-8e77-3421407d17d7.png",
+          "sha256": "1dec361a2020a19112cd7a376b0e455b010603504d6ecd4446334a21625ca7d4",
+          "source_name": "assets/b88c0d64-a746-4023-8e77-3421407d17d7.png",
+          "size_bytes": 44946
+        },
+        {
+          "relative_path": "assets/e061fc47-1bc3-45b4-bb66-19efa66c5dda.png",
+          "sha256": "0975e1fa2db54288349200c5767c30b3a47520b7f7847c1eb506d08d8d393808",
+          "source_name": "assets/e061fc47-1bc3-45b4-bb66-19efa66c5dda.png",
+          "size_bytes": 57532
+        },
+        {
+          "relative_path": "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "sha256": "65b9eeaaead0321e9ac6327840bc308cdfce3ce16d1ff15253fdad59545e9909",
+          "source_name": "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "size_bytes": 134477
+        },
+        {
+          "relative_path": "assets/f3564d3f-45a1-4395-9f35-fa70891df2e0.png",
+          "sha256": "ce05115317a0930439ce0f7d303cd0b22082ca69df393f4561b099084ab01b9c",
+          "source_name": "assets/f3564d3f-45a1-4395-9f35-fa70891df2e0.png",
+          "size_bytes": 86902
+        },
+        {
+          "relative_path": "assets/b697cc84-513f-43c7-bce6-a73d023dcbc7.png",
+          "sha256": "ef9aed48f0373e7cfecc6723421c512a523a454e82fb7051ae10a8db5de6b6e2",
+          "source_name": "assets/b697cc84-513f-43c7-bce6-a73d023dcbc7.png",
+          "size_bytes": 209471
+        },
+        {
+          "relative_path": "assets/550e193d-c3ea-4786-9dc5-3d93d1f76c35.png",
+          "sha256": "48eb585a2060657b39ea5f3c88b2a34aa379a1c159ec7f841c3b1daf88b28d51",
+          "source_name": "assets/550e193d-c3ea-4786-9dc5-3d93d1f76c35.png",
+          "size_bytes": 47246
+        },
+        {
+          "relative_path": "assets/31afaac0-767e-4f53-889e-28c8ea092d01.png",
+          "sha256": "fb37936f489a1a80ea44b74d17408c0e4ea168221486519bb19ab87c17d96c02",
+          "source_name": "assets/31afaac0-767e-4f53-889e-28c8ea092d01.png",
+          "size_bytes": 123268
+        },
+        {
+          "relative_path": "assets/5ab2cac2-4023-4c9f-9fa7-2dd3c36c70a8.png",
+          "sha256": "517d76bf99e175b0033349f3a9f49d9668b80555e56f6372a1e6e6b6d622c3b5",
+          "source_name": "assets/5ab2cac2-4023-4c9f-9fa7-2dd3c36c70a8.png",
+          "size_bytes": 179753
+        },
+        {
+          "relative_path": "assets/876622b1-7125-463b-8146-54aacfe3c0f8.png",
+          "sha256": "1d3eda825aa1192ffab44953b8706e29a932761d6d35aeadaa3b744dc218bea0",
+          "source_name": "assets/876622b1-7125-463b-8146-54aacfe3c0f8.png",
+          "size_bytes": 59576
+        },
+        {
+          "relative_path": "assets/57c645fb-5c6f-4884-b581-a2b3f03434e9.png",
+          "sha256": "882917ea39bb182e7c1b6ec9453f8fde409c864da47515301cc161f8a9366552",
+          "source_name": "assets/57c645fb-5c6f-4884-b581-a2b3f03434e9.png",
+          "size_bytes": 123391
+        },
+        {
+          "relative_path": "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "sha256": "44686771fa3621c7efbde957aa2c53a6dea57acbd741d930d2c75534ae1faaef",
+          "source_name": "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "size_bytes": 184976
+        },
+        {
+          "relative_path": "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "sha256": "6986bd04c37d061c2409c1b7341b8179fe1343ea2499430a067e9c90d723af78",
+          "source_name": "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "size_bytes": 15231
+        },
+        {
+          "relative_path": "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "sha256": "c4cc3de0ccb04bc7c98729d64e53396174cb24f919cf89672ef7d03b1022ada0",
+          "source_name": "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "size_bytes": 22543
+        },
+        {
+          "relative_path": "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "sha256": "3da6463a581aaaf1b132d0ae7b60c0da3512893ae56839cb7d98221d7e85d3f0",
+          "source_name": "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "size_bytes": 54944
+        },
+        {
+          "relative_path": "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "sha256": "81433a563a7ab3bd80ac56f87ec09178316e22c115fff2e87f962a3973fa0de3",
+          "source_name": "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "size_bytes": 13220
+        },
+        {
+          "relative_path": "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "sha256": "0f690fad63bb069b8ca6ed3569d4934b133f942195dc97d8c9afb2e3115e3cdc",
+          "source_name": "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "size_bytes": 13188
+        },
+        {
+          "relative_path": "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "sha256": "809a25ba32f6f87f0c2231245dee0f93efa4a8b7ba019c6649789922919f8bce",
+          "source_name": "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "size_bytes": 99567
+        },
+        {
+          "relative_path": "assets/0967b1bd-568a-4042-acfc-5c1803169f01.png",
+          "sha256": "6741cec13d6d43af71bc9ff19ec6c4264724948131b945a7a8121ddfd8e07c1a",
+          "source_name": "assets/0967b1bd-568a-4042-acfc-5c1803169f01.png",
+          "size_bytes": 116639
+        },
+        {
+          "relative_path": "assets/9f3204a4-3426-4dfd-a8ef-23fe714065ae.png",
+          "sha256": "4c7c90a5231f5bcedcbb9886569a8ce16e207cfc7bdb4ae0313da99dbca422f2",
+          "source_name": "assets/9f3204a4-3426-4dfd-a8ef-23fe714065ae.png",
+          "size_bytes": 60187
+        },
+        {
+          "relative_path": "assets/2703e587-a03c-4013-ae04-c85e4983afcb.png",
+          "sha256": "bcfe365bf2b33379b7f2a2697336509c1469c3c8b749384840693f504fcbec7f",
+          "source_name": "assets/2703e587-a03c-4013-ae04-c85e4983afcb.png",
+          "size_bytes": 125753
+        },
+        {
+          "relative_path": "assets/ac8f544c-774e-4901-a53d-ab46008967a6.png",
+          "sha256": "097d356094b2c19d26af0ef1651b19aefab24ab7dab8546be0bde75cfb4dc8e4",
+          "source_name": "assets/ac8f544c-774e-4901-a53d-ab46008967a6.png",
+          "size_bytes": 109403
+        },
+        {
+          "relative_path": "assets/ebb557ea-3b74-434e-b3a4-5ea62a67eb00.png",
+          "sha256": "d58ef8ba65e1c29fba36394b91fc59e0076ca1854012cf6d8fdab9620dbf2b05",
+          "source_name": "assets/ebb557ea-3b74-434e-b3a4-5ea62a67eb00.png",
+          "size_bytes": 103132
+        },
+        {
+          "relative_path": "assets/3144bd03-cb23-431f-9df6-2d4f77a26243.png",
+          "sha256": "62399086693da57beee6ade91cbd2d0d391fc4d5b48be0f74fa044c25aa460f4",
+          "source_name": "assets/3144bd03-cb23-431f-9df6-2d4f77a26243.png",
+          "size_bytes": 152676
+        },
+        {
+          "relative_path": "assets/5b7b09fd-09ba-4573-af92-6460acae1bab.png",
+          "sha256": "5433050f5e45a7d978e7b10b5c283c21b5fa524b90250f3304d66683aa027d69",
+          "source_name": "assets/5b7b09fd-09ba-4573-af92-6460acae1bab.png",
+          "size_bytes": 141937
+        },
+        {
+          "relative_path": "assets/fbfeda65-9063-4ba8-9c53-5b74b2383e73.png",
+          "sha256": "fd21ad582e1e1fa62774e52b2640d8acb0df53400e44e3a2eb71ddce610bdaef",
+          "source_name": "assets/fbfeda65-9063-4ba8-9c53-5b74b2383e73.png",
+          "size_bytes": 98470
+        },
+        {
+          "relative_path": "assets/4ac97799-ade5-4b2e-84f0-b1c9ea54d04a.png",
+          "sha256": "3ce0a5fb52975983f1b64517e4791b05d2bc300c097b97418d4c3ca0a4b41010",
+          "source_name": "assets/4ac97799-ade5-4b2e-84f0-b1c9ea54d04a.png",
+          "size_bytes": 18190
+        },
+        {
+          "relative_path": "assets/7dfa3555-9e04-45b6-b095-278d78ef7208.png",
+          "sha256": "e162970d79b880d4d0966a7cd556585b17c0c13137ba7d9e2e99cfb297082594",
+          "source_name": "assets/7dfa3555-9e04-45b6-b095-278d78ef7208.png",
+          "size_bytes": 21367
+        },
+        {
+          "relative_path": "assets/8e13d950-7cd8-405f-b493-34c6eed175c1.png",
+          "sha256": "e66dde5c1f375410b653be148ca7d56eb91030ae9f08263167540f1579de1a7b",
+          "source_name": "assets/8e13d950-7cd8-405f-b493-34c6eed175c1.png",
+          "size_bytes": 16773
+        },
+        {
+          "relative_path": "assets/fff00f00-33d4-47e0-b687-6f339e30808f.png",
+          "sha256": "62792c56d8fa5d6f57b90317b7390c28916dbafe1457bc8b08e7b52d13649531",
+          "source_name": "assets/fff00f00-33d4-47e0-b687-6f339e30808f.png",
+          "size_bytes": 51906
+        },
+        {
+          "relative_path": "assets/dca66a66-91d1-4c42-9f8a-98b6921aa523.png",
+          "sha256": "2fb476fca1ec6d040e4fb056a62f4395f474f9b71f0160c8e78873093fad2539",
+          "source_name": "assets/dca66a66-91d1-4c42-9f8a-98b6921aa523.png",
+          "size_bytes": 36830
+        },
+        {
+          "relative_path": "assets/17267246-4e4f-4fad-b3d0-51add3ab56d3.png",
+          "sha256": "c74e478f80a3d351307bd6dbeef2a551ae85d5bf4cd4bae9444bf5e6be088fdf",
+          "source_name": "assets/17267246-4e4f-4fad-b3d0-51add3ab56d3.png",
+          "size_bytes": 51244
+        },
+        {
+          "relative_path": "assets/27ee1de0-94eb-49db-aa27-37aec96bde6a.png",
+          "sha256": "6cfe2b4c82a5982d12f3321fd3a8c7284eb99b1024aa5742dd90655f42063872",
+          "source_name": "assets/27ee1de0-94eb-49db-aa27-37aec96bde6a.png",
+          "size_bytes": 37023
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-01",
+      "id_part": "05-01",
+      "prefix": "MOD",
+      "title": "赛程批次管理列表",
+      "normalized_title": "赛程批次管理列表",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-01-赛程批次管理列表",
+      "parent_id": "MOD-05",
+      "depth": 2,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "北单赛程管理-赛程批次"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 377,
+          "line_index": 376,
+          "level": 3,
+          "title": "**赛程批次管理列表（16）**",
+          "normalized_title": "赛程批次管理列表",
+          "end_line": 415,
+          "end_line_index_exclusive": 415,
+          "relative_ancestors": [
+            "北单赛程管理-赛程批次"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 377,
+        "line_index": 376,
+        "level": 3,
+        "title": "**赛程批次管理列表（16）**",
+        "normalized_title": "赛程批次管理列表",
+        "end_line": 415,
+        "end_line_index_exclusive": 415,
+        "relative_ancestors": [
+          "北单赛程管理-赛程批次"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 376,
+        "end_line_index_exclusive": 415,
+        "start_line": 377,
+        "end_line": 415
+      },
+      "direct_body_range": {
+        "start_line_index": 376,
+        "end_line_index_exclusive": 415,
+        "start_line": 377,
+        "end_line": 415
+      },
+      "direct_body_sha256": "0991db57b9b20e856ff936c1da0c0b66fb2b76545b0d12337b6629a846066f5a",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png"
+        ],
+        "images": [
+          "![image.png](assets/645aaf70-c566-4496-9eef-b3a2655a1399.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc"
+        ],
+        "links": [
+          "[赛程批次备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)"
+        ]
+      },
+      "source_slice_sha256": "0991db57b9b20e856ff936c1da0c0b66fb2b76545b0d12337b6629a846066f5a",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png"
+        ],
+        "images": [
+          "![image.png](assets/645aaf70-c566-4496-9eef-b3a2655a1399.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc"
+        ],
+        "links": [
+          "[赛程批次备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=1zknDm0WRLROv97xcZYEB0NeJBQEx5rG&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "sha256": "f0160aef76773e52f5869b8070439845da5e209e81e59b73290383624a4a7a32",
+          "source_name": "assets/645aaf70-c566-4496-9eef-b3a2655a1399.png",
+          "size_bytes": 125572
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-07",
+      "id_part": "05-07",
+      "prefix": "MOD",
+      "title": "草稿管理列表页",
+      "normalized_title": "草稿管理列表页",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-07-草稿管理列表页",
+      "parent_id": "MOD-05",
+      "depth": 2,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "北单赛程管理-赛程批次"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 703,
+          "line_index": 702,
+          "level": 3,
+          "title": "**草稿管理列表页（16）**",
+          "normalized_title": "草稿管理列表页",
+          "end_line": 931,
+          "end_line_index_exclusive": 931,
+          "relative_ancestors": [
+            "北单赛程管理-赛程批次"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 703,
+        "line_index": 702,
+        "level": 3,
+        "title": "**草稿管理列表页（16）**",
+        "normalized_title": "草稿管理列表页",
+        "end_line": 931,
+        "end_line_index_exclusive": 931,
+        "relative_ancestors": [
+          "北单赛程管理-赛程批次"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 702,
+        "end_line_index_exclusive": 931,
+        "start_line": 703,
+        "end_line": 931
+      },
+      "direct_body_range": {
+        "start_line_index": 702,
+        "end_line_index_exclusive": 931,
+        "start_line": 703,
+        "end_line": 931
+      },
+      "direct_body_sha256": "ff424bea5379e27d1d1bf3043bd45aada7b2df691a4b8bb0e1e99980ddfe8140",
+      "direct_link_inventory": {
+        "image_count": 6,
+        "image_targets": [
+          "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "assets/aea5d868-9157-42ee-a458-03a60f622322.png"
+        ],
+        "images": [
+          "![image.png](assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png)",
+          "![image.png](assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png)",
+          "![image.png](assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png)",
+          "![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)",
+          "![09dd97e29d127954b53a79103ac9d99.png](assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png)",
+          "![image.png](assets/aea5d868-9157-42ee-a458-03a60f622322.png)"
+        ],
+        "link_count": 3,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc"
+        ],
+        "links": [
+          "[比赛列表赛事排序](https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space)",
+          "[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)",
+          "[草稿备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)"
+        ]
+      },
+      "source_slice_sha256": "ff424bea5379e27d1d1bf3043bd45aada7b2df691a4b8bb0e1e99980ddfe8140",
+      "link_inventory": {
+        "image_count": 6,
+        "image_targets": [
+          "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "assets/aea5d868-9157-42ee-a458-03a60f622322.png"
+        ],
+        "images": [
+          "![image.png](assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png)",
+          "![image.png](assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png)",
+          "![image.png](assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png)",
+          "![image.png](assets/68a7724a-58ec-467b-b475-84af57e1e607.png)",
+          "![09dd97e29d127954b53a79103ac9d99.png](assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png)",
+          "![image.png](assets/aea5d868-9157-42ee-a458-03a60f622322.png)"
+        ],
+        "link_count": 3,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc"
+        ],
+        "links": [
+          "[比赛列表赛事排序](https://alidocs.dingtalk.com/i/nodes/dxXB52LJq02bEAOdsAzYEZoNVqjMp697?utm_scene=team_space)",
+          "[赛事筛选列表排序](https://alidocs.dingtalk.com/i/nodes/LeBq413JA2vkRNanSQMl0a0e8DOnGvpb?utm_scene=team_space)",
+          "[草稿备注导出模板](https://alidocs.dingtalk.com/api/doc/transit?dentryUuid=ndMj49yWjjgZOEdpc221ZjmDW3pmz5aA&queryString=utm_medium%3Ddingdoc_doc_plugin_card%26utm_source%3Ddingdoc_doc)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "sha256": "b2d77884d271fd903a9f31daa974e709570a723c15d2e09513939fcdea034f6c",
+          "source_name": "assets/12a14a0d-6903-4f02-a6b0-edaf04a87cd0.png",
+          "size_bytes": 216731
+        },
+        {
+          "relative_path": "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "sha256": "c3bb476df430cbe2a3dfb4b41e46230e0f315f569eab91097fc22e7e94a59ced",
+          "source_name": "assets/e0da0c3b-856d-4657-9b73-2bdac755def2.png",
+          "size_bytes": 36196
+        },
+        {
+          "relative_path": "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "sha256": "00835e8f28b10e88118650c0d1e5c6d22d677b1e03ac27959e455466172dffbb",
+          "source_name": "assets/3acbca6f-b2c0-4be8-872a-3c1e3a2d8b89.png",
+          "size_bytes": 6088
+        },
+        {
+          "relative_path": "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "sha256": "321b593aa38f1a563d1e2fb51f463fb1e1a5a125f4138d2f22e13104a15ae065",
+          "source_name": "assets/68a7724a-58ec-467b-b475-84af57e1e607.png",
+          "size_bytes": 46895
+        },
+        {
+          "relative_path": "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "sha256": "b94977a83ad28ca1fac08461ca85adc92c7306bb81fbeb3967fc4eb33bd2df4a",
+          "source_name": "assets/562e0566-fe5a-4196-a853-7ed4f7624d00.png",
+          "size_bytes": 16728
+        },
+        {
+          "relative_path": "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "sha256": "ec41200a159afb92f2a49839468242c2399e60db5932b48fbd6c71e6932e8964",
+          "source_name": "assets/aea5d868-9157-42ee-a458-03a60f622322.png",
+          "size_bytes": 52962
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-16",
+      "id_part": "05-16",
+      "prefix": "MOD",
+      "title": "让球配置",
+      "normalized_title": "让球配置",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-16-让球配置",
+      "parent_id": "MOD-05",
+      "depth": 2,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "北单赛程管理-赛程批次"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1227,
+          "line_index": 1226,
+          "level": 3,
+          "title": "**让球配置（16）**",
+          "normalized_title": "让球配置",
+          "end_line": 1297,
+          "end_line_index_exclusive": 1297,
+          "relative_ancestors": [
+            "北单赛程管理-赛程批次"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1227,
+        "line_index": 1226,
+        "level": 3,
+        "title": "**让球配置（16）**",
+        "normalized_title": "让球配置",
+        "end_line": 1297,
+        "end_line_index_exclusive": 1297,
+        "relative_ancestors": [
+          "北单赛程管理-赛程批次"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1226,
+        "end_line_index_exclusive": 1297,
+        "start_line": 1227,
+        "end_line": 1297
+      },
+      "direct_body_range": {
+        "start_line_index": 1226,
+        "end_line_index_exclusive": 1297,
+        "start_line": 1227,
+        "end_line": 1297
+      },
+      "direct_body_sha256": "eedc239d247acfb00b0250c63c94c2dcace01d6555691b067eca8f1971420a50",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png"
+        ],
+        "images": [
+          "![image.png](assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "eedc239d247acfb00b0250c63c94c2dcace01d6555691b067eca8f1971420a50",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png"
+        ],
+        "images": [
+          "![image.png](assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "sha256": "65b9eeaaead0321e9ac6327840bc308cdfce3ce16d1ff15253fdad59545e9909",
+          "source_name": "assets/63e6c916-049b-4cb7-90b4-ee8f15f1906d.png",
+          "size_bytes": 134477
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-20",
+      "id_part": "05-20",
+      "prefix": "MOD",
+      "title": "草稿比对",
+      "normalized_title": "草稿比对",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-20-草稿比对",
+      "parent_id": "MOD-05",
+      "depth": 2,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "北单赛程管理-赛程批次"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1421,
+          "line_index": 1420,
+          "level": 3,
+          "title": "**草稿比对（16）**",
+          "normalized_title": "草稿比对",
+          "end_line": 1538,
+          "end_line_index_exclusive": 1538,
+          "relative_ancestors": [
+            "北单赛程管理-赛程批次"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1421,
+        "line_index": 1420,
+        "level": 3,
+        "title": "**草稿比对（16）**",
+        "normalized_title": "草稿比对",
+        "end_line": 1538,
+        "end_line_index_exclusive": 1538,
+        "relative_ancestors": [
+          "北单赛程管理-赛程批次"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1420,
+        "end_line_index_exclusive": 1538,
+        "start_line": 1421,
+        "end_line": 1538
+      },
+      "direct_body_range": {
+        "start_line_index": 1420,
+        "end_line_index_exclusive": 1538,
+        "start_line": 1421,
+        "end_line": 1538
+      },
+      "direct_body_sha256": "4782a09850519091714c88b26d88e392091b82258232a3f722fe0aac628a46d4",
+      "direct_link_inventory": {
+        "image_count": 7,
+        "image_targets": [
+          "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "assets/6975db99-f065-4732-951a-6aa1cceada60.png"
+        ],
+        "images": [
+          "![image.png](assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png)",
+          "![image.png](assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png)",
+          "![image.png](assets/2209eab0-c526-4225-a484-70fafcc364bb.png)",
+          "![image.png](assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png)",
+          "![image.png](assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png)",
+          "![image.png](assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png)",
+          "![image.png](assets/6975db99-f065-4732-951a-6aa1cceada60.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "4782a09850519091714c88b26d88e392091b82258232a3f722fe0aac628a46d4",
+      "link_inventory": {
+        "image_count": 7,
+        "image_targets": [
+          "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "assets/6975db99-f065-4732-951a-6aa1cceada60.png"
+        ],
+        "images": [
+          "![image.png](assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png)",
+          "![image.png](assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png)",
+          "![image.png](assets/2209eab0-c526-4225-a484-70fafcc364bb.png)",
+          "![image.png](assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png)",
+          "![image.png](assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png)",
+          "![image.png](assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png)",
+          "![image.png](assets/6975db99-f065-4732-951a-6aa1cceada60.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "sha256": "44686771fa3621c7efbde957aa2c53a6dea57acbd741d930d2c75534ae1faaef",
+          "source_name": "assets/ccd9d3e3-808c-4005-ac89-9b52fc8209fc.png",
+          "size_bytes": 184976
+        },
+        {
+          "relative_path": "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "sha256": "6986bd04c37d061c2409c1b7341b8179fe1343ea2499430a067e9c90d723af78",
+          "source_name": "assets/062f9193-8f7a-4f3c-9ed6-8d975d6fee92.png",
+          "size_bytes": 15231
+        },
+        {
+          "relative_path": "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "sha256": "c4cc3de0ccb04bc7c98729d64e53396174cb24f919cf89672ef7d03b1022ada0",
+          "source_name": "assets/2209eab0-c526-4225-a484-70fafcc364bb.png",
+          "size_bytes": 22543
+        },
+        {
+          "relative_path": "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "sha256": "3da6463a581aaaf1b132d0ae7b60c0da3512893ae56839cb7d98221d7e85d3f0",
+          "source_name": "assets/7d1275db-70d0-4d9b-a9bb-ddf492830e5a.png",
+          "size_bytes": 54944
+        },
+        {
+          "relative_path": "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "sha256": "81433a563a7ab3bd80ac56f87ec09178316e22c115fff2e87f962a3973fa0de3",
+          "source_name": "assets/df5c99ab-fa93-4eae-bbf6-33cee44ede90.png",
+          "size_bytes": 13220
+        },
+        {
+          "relative_path": "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "sha256": "0f690fad63bb069b8ca6ed3569d4934b133f942195dc97d8c9afb2e3115e3cdc",
+          "source_name": "assets/898c2750-f292-4b95-a284-3dfb82b9dfca.png",
+          "size_bytes": 13188
+        },
+        {
+          "relative_path": "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "sha256": "809a25ba32f6f87f0c2231245dee0f93efa4a8b7ba019c6649789922919f8bce",
+          "source_name": "assets/6975db99-f065-4732-951a-6aa1cceada60.png",
+          "size_bytes": 99567
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-05-27",
+      "id_part": "05-27",
+      "prefix": "MOD",
+      "title": "导出赛程明细",
+      "normalized_title": "导出赛程明细",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-05-北单赛程管理-赛程批次\\MOD-05-27-导出赛程明细",
+      "parent_id": "MOD-05",
+      "depth": 2,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "北单赛程管理-赛程批次"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 416,
+          "line_index": 415,
+          "level": 3,
+          "title": "✅**导出赛程明细（16）**✅",
+          "normalized_title": "导出赛程明细",
+          "end_line": 498,
+          "end_line_index_exclusive": 498,
+          "relative_ancestors": [
+            "北单赛程管理-赛程批次"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 416,
+        "line_index": 415,
+        "level": 3,
+        "title": "✅**导出赛程明细（16）**✅",
+        "normalized_title": "导出赛程明细",
+        "end_line": 498,
+        "end_line_index_exclusive": 498,
+        "relative_ancestors": [
+          "北单赛程管理-赛程批次"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 415,
+        "end_line_index_exclusive": 498,
+        "start_line": 416,
+        "end_line": 498
+      },
+      "direct_body_range": {
+        "start_line_index": 415,
+        "end_line_index_exclusive": 498,
+        "start_line": 416,
+        "end_line": 498
+      },
+      "direct_body_sha256": "8b765a28230739b9a2df76407af2e37a5b7aa462af6a46c353c7650bf73b794b",
+      "direct_link_inventory": {
+        "image_count": 5,
+        "image_targets": [
+          "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png"
+        ],
+        "images": [
+          "![image.png](assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png)",
+          "![image.png](assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png)",
+          "![image.png](assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png)",
+          "![image.png](assets/fb923f85-fccd-43e1-8509-041120eac829.png)",
+          "![image.png](assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛程明细表](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space)"
+        ]
+      },
+      "source_slice_sha256": "8b765a28230739b9a2df76407af2e37a5b7aa462af6a46c353c7650bf73b794b",
+      "link_inventory": {
+        "image_count": 5,
+        "image_targets": [
+          "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png"
+        ],
+        "images": [
+          "![image.png](assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png)",
+          "![image.png](assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png)",
+          "![image.png](assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png)",
+          "![image.png](assets/fb923f85-fccd-43e1-8509-041120eac829.png)",
+          "![image.png](assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛程明细表](https://alidocs.dingtalk.com/i/nodes/l6Pm2Db8Dag2Yp5OCyKK14PdWxLq0Ee4?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "sha256": "e9e0ef8bedcbda92a908d8dca66fcd4c99b0f80f5b23a7dd26e4d97efe250a4f",
+          "source_name": "assets/02055c1e-29a7-4e6b-9e7b-311b843079cc.png",
+          "size_bytes": 87540
+        },
+        {
+          "relative_path": "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "sha256": "97722ab837cd7de9b22dbb6000d4f2f3acb16262dbf9b8ab520c667933ce08fc",
+          "source_name": "assets/9645435e-b8c9-41be-be48-91cd8ea41ba9.png",
+          "size_bytes": 37293
+        },
+        {
+          "relative_path": "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "sha256": "194d57a84593241c88ef360adfaf309ff30ab9d42a70b478d08fcb469f263d52",
+          "source_name": "assets/1d137b91-eb36-47b0-b870-a253dc86d3cb.png",
+          "size_bytes": 27650
+        },
+        {
+          "relative_path": "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "sha256": "780c7576b1b1da200212020c9ff6968fee79a3dcee693be72e7214adaa17525c",
+          "source_name": "assets/fb923f85-fccd-43e1-8509-041120eac829.png",
+          "size_bytes": 19900
+        },
+        {
+          "relative_path": "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "sha256": "a6cb0513f6f4fdb9ba51225924b56e2e7c5b35e80f49c6386cf941058ac9c7c5",
+          "source_name": "assets/c469aba9-7954-4d79-87b2-8cae4e670d12.png",
+          "size_bytes": 10714
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-13",
+      "id_part": "13",
+      "prefix": "MOD",
+      "title": "操作日志",
+      "normalized_title": "操作日志",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-13-操作日志",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": true,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4038,
+          "line_index": 4037,
+          "level": 2,
+          "title": "**操作日志（16）**",
+          "normalized_title": "操作日志",
+          "end_line": 4171,
+          "end_line_index_exclusive": 4171,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 4038,
+        "line_index": 4037,
+        "level": 2,
+        "title": "**操作日志（16）**",
+        "normalized_title": "操作日志",
+        "end_line": 4171,
+        "end_line_index_exclusive": 4171,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 4037,
+        "end_line_index_exclusive": 4171,
+        "start_line": 4038,
+        "end_line": 4171
+      },
+      "direct_body_range": {
+        "start_line_index": 4037,
+        "end_line_index_exclusive": 4171,
+        "start_line": 4038,
+        "end_line": 4171
+      },
+      "direct_body_sha256": "a46cc2af6b37be7cbe1afde313425268540a4220b6d13a8ac780539e1fdc6c0f",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png"
+        ],
+        "images": [
+          "![image.png](assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "a46cc2af6b37be7cbe1afde313425268540a4220b6d13a8ac780539e1fdc6c0f",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png"
+        ],
+        "images": [
+          "![image.png](assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png",
+          "sha256": "904e299bfa366b590c576111401f2f651fc945a4285c0dba06753a40a4741da2",
+          "source_name": "assets/46aba095-41bc-4a46-abd9-11ca1cbed5cb.png",
+          "size_bytes": 299598
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-14",
+      "id_part": "14",
+      "prefix": "MOD",
+      "title": "用户管理",
+      "normalized_title": "用户管理",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-14-用户管理",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": false,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4172,
+          "line_index": 4171,
+          "level": 2,
+          "title": "**用户管理**",
+          "normalized_title": "用户管理",
+          "end_line": 4356,
+          "end_line_index_exclusive": 4356,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 4172,
+        "line_index": 4171,
+        "level": 2,
+        "title": "**用户管理**",
+        "normalized_title": "用户管理",
+        "end_line": 4356,
+        "end_line_index_exclusive": 4356,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 4171,
+        "end_line_index_exclusive": 4356,
+        "start_line": 4172,
+        "end_line": 4356
+      },
+      "source_slice_sha256": "df71c2fda3d050bc9ca11375214151ce7354a7d185644dc4c8c08c7f592dfece",
+      "link_inventory": {
+        "image_count": 10,
+        "image_targets": [
+          "assets/a3f59bec-d450-4318-ad92-0f92adcf4508.png",
+          "assets/7c65a281-b7a6-4fd8-b7f0-f66483198676.png",
+          "assets/9f9dd544-d63d-4abb-b564-af48db0a1c0c.png",
+          "assets/92427730-5d4f-4f7c-ab7e-f060760876d4.png",
+          "assets/9e0d7ac9-a031-4324-a5e7-5988eb240c13.png",
+          "assets/2df186d0-be09-41c8-afef-21695bd94bab.png",
+          "assets/7089a614-de9b-4927-ab61-f20896829a2f.png",
+          "assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png",
+          "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png"
+        ],
+        "images": [
+          "![image.png](assets/a3f59bec-d450-4318-ad92-0f92adcf4508.png)",
+          "![image.png](assets/7c65a281-b7a6-4fd8-b7f0-f66483198676.png)",
+          "![image.png](assets/9f9dd544-d63d-4abb-b564-af48db0a1c0c.png)",
+          "![image.png](assets/92427730-5d4f-4f7c-ab7e-f060760876d4.png)",
+          "![image.png](assets/9e0d7ac9-a031-4324-a5e7-5988eb240c13.png)",
+          "![image.png](assets/2df186d0-be09-41c8-afef-21695bd94bab.png)",
+          "![image.png](assets/7089a614-de9b-4927-ab61-f20896829a2f.png)",
+          "![image.png](assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png)",
+          "![image.png](assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png)",
+          "![image.png](assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/a3f59bec-d450-4318-ad92-0f92adcf4508.png",
+          "sha256": "1e285a69ee530ec3883922cc31677ebd7dd138da1c8088d68729ee464125f522",
+          "source_name": "assets/a3f59bec-d450-4318-ad92-0f92adcf4508.png",
+          "size_bytes": 55070
+        },
+        {
+          "relative_path": "assets/7c65a281-b7a6-4fd8-b7f0-f66483198676.png",
+          "sha256": "a388ef491fe32083627410a5cb9649d336a5a922f46784e5afa7f6bd4eb247b6",
+          "source_name": "assets/7c65a281-b7a6-4fd8-b7f0-f66483198676.png",
+          "size_bytes": 59708
+        },
+        {
+          "relative_path": "assets/9f9dd544-d63d-4abb-b564-af48db0a1c0c.png",
+          "sha256": "838a3120a38675876900e387d17997ce69140e7b0840e93d04d92f8d86ce8a5b",
+          "source_name": "assets/9f9dd544-d63d-4abb-b564-af48db0a1c0c.png",
+          "size_bytes": 12994
+        },
+        {
+          "relative_path": "assets/92427730-5d4f-4f7c-ab7e-f060760876d4.png",
+          "sha256": "0d48068cc4b1d4dd1fd364dd7a26a40a9eab2d90e94af5d372b4e0b47b0169d1",
+          "source_name": "assets/92427730-5d4f-4f7c-ab7e-f060760876d4.png",
+          "size_bytes": 41018
+        },
+        {
+          "relative_path": "assets/9e0d7ac9-a031-4324-a5e7-5988eb240c13.png",
+          "sha256": "888f94c8ed8b18b900d81e76ca8ddcaa0b8b78784cb64a2b5377990cc61d5757",
+          "source_name": "assets/9e0d7ac9-a031-4324-a5e7-5988eb240c13.png",
+          "size_bytes": 61502
+        },
+        {
+          "relative_path": "assets/2df186d0-be09-41c8-afef-21695bd94bab.png",
+          "sha256": "d632a02cecbe387ee236e0dbd101c6a8a2c68925a94dec9883060558586b30ae",
+          "source_name": "assets/2df186d0-be09-41c8-afef-21695bd94bab.png",
+          "size_bytes": 65207
+        },
+        {
+          "relative_path": "assets/7089a614-de9b-4927-ab61-f20896829a2f.png",
+          "sha256": "44ab3a5924397dc80b9620414adb59aec41be196d14709ab16a09022ef37b371",
+          "source_name": "assets/7089a614-de9b-4927-ab61-f20896829a2f.png",
+          "size_bytes": 38468
+        },
+        {
+          "relative_path": "assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png",
+          "sha256": "f03b4f9bda739992c9ce862ef565b3d843d13013de97113e6d54d68738343e49",
+          "source_name": "assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png",
+          "size_bytes": 50986
+        },
+        {
+          "relative_path": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "sha256": "ebc21e065b79f642b095a7a4662b7b7e6325cee1a0fbee97dc025d42a34255bb",
+          "source_name": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "size_bytes": 52544
+        },
+        {
+          "relative_path": "assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png",
+          "sha256": "e30db0df1b87734d0864aed83a8e39861327d00c21b1819c0b9c7a132d281a45",
+          "source_name": "assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png",
+          "size_bytes": 53870
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-14-02",
+      "id_part": "14-02",
+      "prefix": "MOD",
+      "title": "角色管理",
+      "normalized_title": "角色管理",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-14-用户管理\\MOD-14-02-角色管理",
+      "parent_id": "MOD-14",
+      "depth": 2,
+      "is_leaf": false,
+      "ancestor_titles": [
+        "用户管理"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4249,
+          "line_index": 4248,
+          "level": 3,
+          "title": "**角色管理**",
+          "normalized_title": "角色管理",
+          "end_line": 4356,
+          "end_line_index_exclusive": 4356,
+          "relative_ancestors": [
+            "用户管理"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 4249,
+        "line_index": 4248,
+        "level": 3,
+        "title": "**角色管理**",
+        "normalized_title": "角色管理",
+        "end_line": 4356,
+        "end_line_index_exclusive": 4356,
+        "relative_ancestors": [
+          "用户管理"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 4248,
+        "end_line_index_exclusive": 4356,
+        "start_line": 4249,
+        "end_line": 4356
+      },
+      "source_slice_sha256": "8c2084c068280d6291e070cbf6b37f94fe2cfe0f9f5428f0902b80983f093b5c",
+      "link_inventory": {
+        "image_count": 4,
+        "image_targets": [
+          "assets/7089a614-de9b-4927-ab61-f20896829a2f.png",
+          "assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png",
+          "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png"
+        ],
+        "images": [
+          "![image.png](assets/7089a614-de9b-4927-ab61-f20896829a2f.png)",
+          "![image.png](assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png)",
+          "![image.png](assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png)",
+          "![image.png](assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/7089a614-de9b-4927-ab61-f20896829a2f.png",
+          "sha256": "44ab3a5924397dc80b9620414adb59aec41be196d14709ab16a09022ef37b371",
+          "source_name": "assets/7089a614-de9b-4927-ab61-f20896829a2f.png",
+          "size_bytes": 38468
+        },
+        {
+          "relative_path": "assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png",
+          "sha256": "f03b4f9bda739992c9ce862ef565b3d843d13013de97113e6d54d68738343e49",
+          "source_name": "assets/783d9222-82e0-4f40-baed-b8f7041bdb4a.png",
+          "size_bytes": 50986
+        },
+        {
+          "relative_path": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "sha256": "ebc21e065b79f642b095a7a4662b7b7e6325cee1a0fbee97dc025d42a34255bb",
+          "source_name": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "size_bytes": 52544
+        },
+        {
+          "relative_path": "assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png",
+          "sha256": "e30db0df1b87734d0864aed83a8e39861327d00c21b1819c0b9c7a132d281a45",
+          "source_name": "assets/be1f015b-bdf6-4cd8-aaad-3822d9bd83fe.png",
+          "size_bytes": 53870
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-14-02-03",
+      "id_part": "14-02-03",
+      "prefix": "MOD",
+      "title": "添加角色",
+      "normalized_title": "添加角色",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-14-用户管理\\MOD-14-02-角色管理\\MOD-14-02-03-添加角色",
+      "parent_id": "MOD-14-02",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "用户管理",
+        "角色管理"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4269,
+          "line_index": 4268,
+          "level": 4,
+          "title": "**（3）添加角色**",
+          "normalized_title": "添加角色",
+          "end_line": 4339,
+          "end_line_index_exclusive": 4339,
+          "relative_ancestors": [
+            "用户管理",
+            "角色管理"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 4269,
+        "line_index": 4268,
+        "level": 4,
+        "title": "**（3）添加角色**",
+        "normalized_title": "添加角色",
+        "end_line": 4339,
+        "end_line_index_exclusive": 4339,
+        "relative_ancestors": [
+          "用户管理",
+          "角色管理"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 4268,
+        "end_line_index_exclusive": 4339,
+        "start_line": 4269,
+        "end_line": 4339
+      },
+      "direct_body_range": {
+        "start_line_index": 4268,
+        "end_line_index_exclusive": 4339,
+        "start_line": 4269,
+        "end_line": 4339
+      },
+      "direct_body_sha256": "7dfbc1d3582d18130f1cc7b585050cf749de78a1eda3b49163dfade48c6f61b5",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png"
+        ],
+        "images": [
+          "![image.png](assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "7dfbc1d3582d18130f1cc7b585050cf749de78a1eda3b49163dfade48c6f61b5",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png"
+        ],
+        "images": [
+          "![image.png](assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "sha256": "ebc21e065b79f642b095a7a4662b7b7e6325cee1a0fbee97dc025d42a34255bb",
+          "source_name": "assets/7b009e03-9b25-4bac-bb76-5901de17ef88.png",
+          "size_bytes": 52544
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-15",
+      "id_part": "15",
+      "prefix": "MOD",
+      "title": "系统权限",
+      "normalized_title": "系统权限",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-15-系统权限",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": true,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 4357,
+          "line_index": 4356,
+          "level": 2,
+          "title": "**系统权限（16）**",
+          "normalized_title": "系统权限",
+          "end_line": 4401,
+          "end_line_index_exclusive": 4401,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 4357,
+        "line_index": 4356,
+        "level": 2,
+        "title": "**系统权限（16）**",
+        "normalized_title": "系统权限",
+        "end_line": 4401,
+        "end_line_index_exclusive": 4401,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 4356,
+        "end_line_index_exclusive": 4401,
+        "start_line": 4357,
+        "end_line": 4401
+      },
+      "direct_body_range": {
+        "start_line_index": 4356,
+        "end_line_index_exclusive": 4401,
+        "start_line": 4357,
+        "end_line": 4401
+      },
+      "direct_body_sha256": "191a9b21edd07ae08f4b0fee2828cc9db20f6c0832efe2a57b69c387243bd45e",
+      "direct_link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "191a9b21edd07ae08f4b0fee2828cc9db20f6c0832efe2a57b69c387243bd45e",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    },
+    {
+      "module_id": "MOD-17",
+      "id_part": "17",
+      "prefix": "MOD",
+      "title": "北单赛程管理-其他菜单",
+      "normalized_title": "北单赛程管理-其他菜单",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-17-北单赛程管理-其他菜单",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": false,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1888,
+          "line_index": 1887,
+          "level": 2,
+          "title": "**北单赛程管理-其他菜单**",
+          "normalized_title": "北单赛程管理-其他菜单",
+          "end_line": 2005,
+          "end_line_index_exclusive": 2005,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1888,
+        "line_index": 1887,
+        "level": 2,
+        "title": "**北单赛程管理-其他菜单**",
+        "normalized_title": "北单赛程管理-其他菜单",
+        "end_line": 2005,
+        "end_line_index_exclusive": 2005,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1887,
+        "end_line_index_exclusive": 2005,
+        "start_line": 1888,
+        "end_line": 2005
+      },
+      "source_slice_sha256": "d11db1b2c4dcd81777ce578bb41b7554d549edbb5350c43d84e54fa0337c46ae",
+      "link_inventory": {
+        "image_count": 3,
+        "image_targets": [
+          "assets/29e5f509-753a-4d37-a51e-3c87eb956446.png",
+          "assets/1b395919-96d2-4546-9d88-5a7d33ba6132.png",
+          "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png"
+        ],
+        "images": [
+          "![image.png](assets/29e5f509-753a-4d37-a51e-3c87eb956446.png)",
+          "![image.png](assets/1b395919-96d2-4546-9d88-5a7d33ba6132.png)",
+          "![image.png](assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png)"
+        ],
+        "link_count": 1,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/9E05BDRVQG7x4vpYSeMk3vkb863zgkYA?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛事计划文档](https://alidocs.dingtalk.com/i/nodes/9E05BDRVQG7x4vpYSeMk3vkb863zgkYA?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/29e5f509-753a-4d37-a51e-3c87eb956446.png",
+          "sha256": "bd051c41e2d5e8def61c3e1ceb0791f8f27743b3fcc49a6aad6fb03c978e2b22",
+          "source_name": "assets/29e5f509-753a-4d37-a51e-3c87eb956446.png",
+          "size_bytes": 335686
+        },
+        {
+          "relative_path": "assets/1b395919-96d2-4546-9d88-5a7d33ba6132.png",
+          "sha256": "342318ad9bd357189cea519846118ab329ecae782704c25d5d5e6bb410d9667a",
+          "source_name": "assets/1b395919-96d2-4546-9d88-5a7d33ba6132.png",
+          "size_bytes": 112432
+        },
+        {
+          "relative_path": "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "sha256": "647e5600cb71713a65228145a09a5a76c69d5653433cdfd2b8ad0167512b9d31",
+          "source_name": "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "size_bytes": 274417
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-17-02",
+      "id_part": "17-02",
+      "prefix": "MOD",
+      "title": "赛程删除记录",
+      "normalized_title": "赛程删除记录",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-17-北单赛程管理-其他菜单\\MOD-17-02-赛程删除记录",
+      "parent_id": "MOD-17",
+      "depth": 2,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "北单赛程管理-其他菜单"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 1982,
+          "line_index": 1981,
+          "level": 3,
+          "title": "✅赛程删除记录**（16）**✅",
+          "normalized_title": "赛程删除记录",
+          "end_line": 2005,
+          "end_line_index_exclusive": 2005,
+          "relative_ancestors": [
+            "北单赛程管理-其他菜单"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 1982,
+        "line_index": 1981,
+        "level": 3,
+        "title": "✅赛程删除记录**（16）**✅",
+        "normalized_title": "赛程删除记录",
+        "end_line": 2005,
+        "end_line_index_exclusive": 2005,
+        "relative_ancestors": [
+          "北单赛程管理-其他菜单"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 1981,
+        "end_line_index_exclusive": 2005,
+        "start_line": 1982,
+        "end_line": 2005
+      },
+      "direct_body_range": {
+        "start_line_index": 1981,
+        "end_line_index_exclusive": 2005,
+        "start_line": 1982,
+        "end_line": 2005
+      },
+      "direct_body_sha256": "7cdd151e4502ac6d9cd7bc16967a66d59f89dace94a9ba4cef4cf7a67fa72003",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png"
+        ],
+        "images": [
+          "![image.png](assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "7cdd151e4502ac6d9cd7bc16967a66d59f89dace94a9ba4cef4cf7a67fa72003",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png"
+        ],
+        "images": [
+          "![image.png](assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "sha256": "647e5600cb71713a65228145a09a5a76c69d5653433cdfd2b8ad0167512b9d31",
+          "source_name": "assets/791bee5b-522b-4cf9-a629-e7314fc418f1.png",
+          "size_bytes": 274417
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18",
+      "id_part": "18",
+      "prefix": "MOD",
+      "title": "数据报表",
+      "normalized_title": "数据报表",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表",
+      "parent_id": null,
+      "depth": 1,
+      "is_leaf": false,
+      "ancestor_titles": [],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 3904,
+          "line_index": 3903,
+          "level": 2,
+          "title": "**数据报表（16）**",
+          "normalized_title": "数据报表",
+          "end_line": 4037,
+          "end_line_index_exclusive": 4037,
+          "relative_ancestors": [],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 3904,
+        "line_index": 3903,
+        "level": 2,
+        "title": "**数据报表（16）**",
+        "normalized_title": "数据报表",
+        "end_line": 4037,
+        "end_line_index_exclusive": 4037,
+        "relative_ancestors": [],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 3903,
+        "end_line_index_exclusive": 4037,
+        "start_line": 3904,
+        "end_line": 4037
+      },
+      "direct_body_range": {
+        "start_line_index": 3903,
+        "end_line_index_exclusive": 3907,
+        "start_line": 3904,
+        "end_line": 3907
+      },
+      "direct_body_sha256": "642bc51f6f3f56fcf507ed77381025e667c86103fa647c86ed8e44391b699963",
+      "direct_link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "e999dfc89a5b72a93d4ec1c2a73220365667df57f918ffee25693af9e65d58fd",
+      "link_inventory": {
+        "image_count": 4,
+        "image_targets": [
+          "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "assets/365223aa-c5b6-4942-aa02-1c4260234982.png"
+        ],
+        "images": [
+          "![image.png](assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png)",
+          "![image.png](assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png)",
+          "![image.png](assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png)",
+          "![image.png](assets/365223aa-c5b6-4942-aa02-1c4260234982.png)"
+        ],
+        "link_count": 2,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛事运营部周报-第202634期-20260903.docx](https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space)",
+          "[周报文档格式要求.md](https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "sha256": "df3f20f5d45be53f8d6229bda20a273e8d49ff6c8c0eac35ac96e177f8cfd836",
+          "source_name": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "size_bytes": 89224
+        },
+        {
+          "relative_path": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "sha256": "72c0352026ddcbb9918ba9f8a836ca61158d228ee25a28581de8fb47f4dccb18",
+          "source_name": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "size_bytes": 89132
+        },
+        {
+          "relative_path": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "sha256": "50ae0633775ae3eb01201cb02b50f8a329e5d389e7244aac73f7ce77d05d68af",
+          "source_name": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "size_bytes": 42950
+        },
+        {
+          "relative_path": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "sha256": "a1318422ad205f51319be3769f74ac2ade2780cdfc36ecd3832087f062adf773",
+          "source_name": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "size_bytes": 121342
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18-01",
+      "id_part": "18-01",
+      "prefix": "MOD",
+      "title": "周报报表",
+      "normalized_title": "周报报表",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表",
+      "parent_id": "MOD-18",
+      "depth": 2,
+      "is_leaf": false,
+      "ancestor_titles": [
+        "数据报表"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 3908,
+          "line_index": 3907,
+          "level": 3,
+          "title": "✅**周报报表（16）**✅",
+          "normalized_title": "周报报表",
+          "end_line": 4037,
+          "end_line_index_exclusive": 4037,
+          "relative_ancestors": [
+            "数据报表"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 3908,
+        "line_index": 3907,
+        "level": 3,
+        "title": "✅**周报报表（16）**✅",
+        "normalized_title": "周报报表",
+        "end_line": 4037,
+        "end_line_index_exclusive": 4037,
+        "relative_ancestors": [
+          "数据报表"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 3907,
+        "end_line_index_exclusive": 4037,
+        "start_line": 3908,
+        "end_line": 4037
+      },
+      "direct_body_range": {
+        "start_line_index": 3907,
+        "end_line_index_exclusive": 3912,
+        "start_line": 3908,
+        "end_line": 3912
+      },
+      "direct_body_sha256": "7b005ca20c40d6bf85a552330332e97169ece3be8e73be53abb6feaea28890c3",
+      "direct_link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "73c684903310486c99cf01ddbc0e841d571a061509abd2980cd63e4da954a86e",
+      "link_inventory": {
+        "image_count": 4,
+        "image_targets": [
+          "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "assets/365223aa-c5b6-4942-aa02-1c4260234982.png"
+        ],
+        "images": [
+          "![image.png](assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png)",
+          "![image.png](assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png)",
+          "![image.png](assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png)",
+          "![image.png](assets/365223aa-c5b6-4942-aa02-1c4260234982.png)"
+        ],
+        "link_count": 2,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛事运营部周报-第202634期-20260903.docx](https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space)",
+          "[周报文档格式要求.md](https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "sha256": "df3f20f5d45be53f8d6229bda20a273e8d49ff6c8c0eac35ac96e177f8cfd836",
+          "source_name": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "size_bytes": 89224
+        },
+        {
+          "relative_path": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "sha256": "72c0352026ddcbb9918ba9f8a836ca61158d228ee25a28581de8fb47f4dccb18",
+          "source_name": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "size_bytes": 89132
+        },
+        {
+          "relative_path": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "sha256": "50ae0633775ae3eb01201cb02b50f8a329e5d389e7244aac73f7ce77d05d68af",
+          "source_name": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "size_bytes": 42950
+        },
+        {
+          "relative_path": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "sha256": "a1318422ad205f51319be3769f74ac2ade2780cdfc36ecd3832087f062adf773",
+          "source_name": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "size_bytes": 121342
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18-01-01",
+      "id_part": "18-01-01",
+      "prefix": "MOD",
+      "title": "周报报表列表",
+      "normalized_title": "周报报表列表",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-01-周报报表列表",
+      "parent_id": "MOD-18-01",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "数据报表",
+        "周报报表"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 3913,
+          "line_index": 3912,
+          "level": 4,
+          "title": "**（1）周报报表列表**",
+          "normalized_title": "周报报表列表",
+          "end_line": 3949,
+          "end_line_index_exclusive": 3949,
+          "relative_ancestors": [
+            "数据报表",
+            "周报报表"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 3913,
+        "line_index": 3912,
+        "level": 4,
+        "title": "**（1）周报报表列表**",
+        "normalized_title": "周报报表列表",
+        "end_line": 3949,
+        "end_line_index_exclusive": 3949,
+        "relative_ancestors": [
+          "数据报表",
+          "周报报表"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 3912,
+        "end_line_index_exclusive": 3949,
+        "start_line": 3913,
+        "end_line": 3949
+      },
+      "direct_body_range": {
+        "start_line_index": 3912,
+        "end_line_index_exclusive": 3949,
+        "start_line": 3913,
+        "end_line": 3949
+      },
+      "direct_body_sha256": "54b71705337f3545a99a62c0602f1ff346a47cecebd582d4291768189ac2307a",
+      "direct_link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png"
+        ],
+        "images": [
+          "![image.png](assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "54b71705337f3545a99a62c0602f1ff346a47cecebd582d4291768189ac2307a",
+      "link_inventory": {
+        "image_count": 1,
+        "image_targets": [
+          "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png"
+        ],
+        "images": [
+          "![image.png](assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "sha256": "df3f20f5d45be53f8d6229bda20a273e8d49ff6c8c0eac35ac96e177f8cfd836",
+          "source_name": "assets/df9026cc-4d07-425a-bdf2-4abc10c489a9.png",
+          "size_bytes": 89224
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18-01-02",
+      "id_part": "18-01-02",
+      "prefix": "MOD",
+      "title": "周报线上预览页",
+      "normalized_title": "周报线上预览页",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-02-周报线上预览页",
+      "parent_id": "MOD-18-01",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "数据报表",
+        "周报报表"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 3950,
+          "line_index": 3949,
+          "level": 4,
+          "title": "**（2）周报线上预览页**",
+          "normalized_title": "周报线上预览页",
+          "end_line": 3965,
+          "end_line_index_exclusive": 3965,
+          "relative_ancestors": [
+            "数据报表",
+            "周报报表"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 3950,
+        "line_index": 3949,
+        "level": 4,
+        "title": "**（2）周报线上预览页**",
+        "normalized_title": "周报线上预览页",
+        "end_line": 3965,
+        "end_line_index_exclusive": 3965,
+        "relative_ancestors": [
+          "数据报表",
+          "周报报表"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 3949,
+        "end_line_index_exclusive": 3965,
+        "start_line": 3950,
+        "end_line": 3965
+      },
+      "direct_body_range": {
+        "start_line_index": 3949,
+        "end_line_index_exclusive": 3965,
+        "start_line": 3950,
+        "end_line": 3965
+      },
+      "direct_body_sha256": "e27fedc7b38f241e6f083571ef281621edbce62d978c1bbbd8091821bb607457",
+      "direct_link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "e27fedc7b38f241e6f083571ef281621edbce62d978c1bbbd8091821bb607457",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    },
+    {
+      "module_id": "MOD-18-01-03",
+      "id_part": "18-01-03",
+      "prefix": "MOD",
+      "title": "新增和修改周报页",
+      "normalized_title": "新增和修改周报页",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-03-新增和修改周报页",
+      "parent_id": "MOD-18-01",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "数据报表",
+        "周报报表"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 3966,
+          "line_index": 3965,
+          "level": 4,
+          "title": "**（3）新增和修改周报页**",
+          "normalized_title": "新增和修改周报页",
+          "end_line": 3998,
+          "end_line_index_exclusive": 3998,
+          "relative_ancestors": [
+            "数据报表",
+            "周报报表"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 3966,
+        "line_index": 3965,
+        "level": 4,
+        "title": "**（3）新增和修改周报页**",
+        "normalized_title": "新增和修改周报页",
+        "end_line": 3998,
+        "end_line_index_exclusive": 3998,
+        "relative_ancestors": [
+          "数据报表",
+          "周报报表"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 3965,
+        "end_line_index_exclusive": 3998,
+        "start_line": 3966,
+        "end_line": 3998
+      },
+      "direct_body_range": {
+        "start_line_index": 3965,
+        "end_line_index_exclusive": 3998,
+        "start_line": 3966,
+        "end_line": 3998
+      },
+      "direct_body_sha256": "7da7a268992c9ecb1b2e3a0ab58cbc5a25e5880c7723bf3e5b9d0cc77a29744c",
+      "direct_link_inventory": {
+        "image_count": 3,
+        "image_targets": [
+          "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "assets/365223aa-c5b6-4942-aa02-1c4260234982.png"
+        ],
+        "images": [
+          "![image.png](assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png)",
+          "![image.png](assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png)",
+          "![image.png](assets/365223aa-c5b6-4942-aa02-1c4260234982.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "source_slice_sha256": "7da7a268992c9ecb1b2e3a0ab58cbc5a25e5880c7723bf3e5b9d0cc77a29744c",
+      "link_inventory": {
+        "image_count": 3,
+        "image_targets": [
+          "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "assets/365223aa-c5b6-4942-aa02-1c4260234982.png"
+        ],
+        "images": [
+          "![image.png](assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png)",
+          "![image.png](assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png)",
+          "![image.png](assets/365223aa-c5b6-4942-aa02-1c4260234982.png)"
+        ],
+        "link_count": 0,
+        "link_targets": [],
+        "links": []
+      },
+      "attachment_candidates": [],
+      "source_assets": [
+        {
+          "relative_path": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "sha256": "72c0352026ddcbb9918ba9f8a836ca61158d228ee25a28581de8fb47f4dccb18",
+          "source_name": "assets/497cad3e-bc48-43f4-88de-af5ee8b25174.png",
+          "size_bytes": 89132
+        },
+        {
+          "relative_path": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "sha256": "50ae0633775ae3eb01201cb02b50f8a329e5d389e7244aac73f7ce77d05d68af",
+          "source_name": "assets/b8f6e290-8ac7-4c1d-af08-efa2f218c2a3.png",
+          "size_bytes": 42950
+        },
+        {
+          "relative_path": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "sha256": "a1318422ad205f51319be3769f74ac2ade2780cdfc36ecd3832087f062adf773",
+          "source_name": "assets/365223aa-c5b6-4942-aa02-1c4260234982.png",
+          "size_bytes": 121342
+        }
+      ]
+    },
+    {
+      "module_id": "MOD-18-01-04",
+      "id_part": "18-01-04",
+      "prefix": "MOD",
+      "title": "周报内容生成与下载",
+      "normalized_title": "周报内容生成与下载",
+      "path": "D:\\pythonProject\\sdd-league-platform\\tests\\test-league-platform-ai\\modules\\MOD-18-数据报表\\MOD-18-01-周报报表\\MOD-18-01-04-周报内容生成与下载",
+      "parent_id": "MOD-18-01",
+      "depth": 3,
+      "is_leaf": true,
+      "ancestor_titles": [
+        "数据报表",
+        "周报报表"
+      ],
+      "status": "mapped",
+      "reason": "title, depth, and ancestor path matched",
+      "candidates": [
+        {
+          "line": 3999,
+          "line_index": 3998,
+          "level": 4,
+          "title": "**（4）周报内容生成与下载**",
+          "normalized_title": "周报内容生成与下载",
+          "end_line": 4037,
+          "end_line_index_exclusive": 4037,
+          "relative_ancestors": [
+            "数据报表",
+            "周报报表"
+          ],
+          "source_info": {}
+        }
+      ],
+      "agent_decisions": [],
+      "heading": {
+        "line": 3999,
+        "line_index": 3998,
+        "level": 4,
+        "title": "**（4）周报内容生成与下载**",
+        "normalized_title": "周报内容生成与下载",
+        "end_line": 4037,
+        "end_line_index_exclusive": 4037,
+        "relative_ancestors": [
+          "数据报表",
+          "周报报表"
+        ],
+        "source_info": {}
+      },
+      "range": {
+        "start_line_index": 3998,
+        "end_line_index_exclusive": 4037,
+        "start_line": 3999,
+        "end_line": 4037
+      },
+      "direct_body_range": {
+        "start_line_index": 3998,
+        "end_line_index_exclusive": 4037,
+        "start_line": 3999,
+        "end_line": 4037
+      },
+      "direct_body_sha256": "7d0de0fb780d78e7b64c7a93f8deb56aa63ade505a7a7ee715c3a431392e6167",
+      "direct_link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 2,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛事运营部周报-第202634期-20260903.docx](https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space)",
+          "[周报文档格式要求.md](https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space)"
+        ]
+      },
+      "source_slice_sha256": "7d0de0fb780d78e7b64c7a93f8deb56aa63ade505a7a7ee715c3a431392e6167",
+      "link_inventory": {
+        "image_count": 0,
+        "image_targets": [],
+        "images": [],
+        "link_count": 2,
+        "link_targets": [
+          "https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space",
+          "https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space"
+        ],
+        "links": [
+          "[赛事运营部周报-第202634期-20260903.docx](https://alidocs.dingtalk.com/i/nodes/b9Y4gmKWrdrYKEX0Sr6gOemyJGXn6lpz?utm_scene=team_space)",
+          "[周报文档格式要求.md](https://alidocs.dingtalk.com/i/nodes/DnRL6jAJM7Zbl0QeHOYbDelRWyMoPYe1?utm_scene=team_space)"
+        ]
+      },
+      "attachment_candidates": [],
+      "source_assets": []
+    }
+  ],
+  "summary": {
+    "total": 19,
+    "mapped": 19,
+    "agent_mapped": 0,
+    "ambiguous": 0,
+    "unmapped": 0,
+    "agent_conflict": 0
+  }
+}

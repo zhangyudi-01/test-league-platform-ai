@@ -32,7 +32,7 @@ modules/<模块路径>/functional-test/
 └── module-test-cases/
     ├── 测试用例-<模块中文名>-第13轮冲刺.xlsx
     └── 逐点覆盖与来源追溯.md
-test-cases/测试用例-<模块中文名>-第13轮冲刺.xlsx
+global/source-materials/test-cases/测试用例-<模块中文名>-第13轮冲刺.xlsx
 ```
 
 模块生成脚本只维护该模块的 `DETAILS`（每点前置、步骤、预期）与必要的追溯关系；不要在模块脚本重复实现表格解析、样式、双路径写入或通用结构审计。脚本以 UTF-8 读取 Markdown 和写追溯文件；共享函数接收 Python 字符串和路径，不经系统默认编码转换。
@@ -83,7 +83,7 @@ python modules/<模块路径>/functional-test/module-test-points/audit_test_case
 git diff --check
 ```
 
-生成脚本应同时写入模块归档目录和根目录 `test-cases/`。如项目采用其他冲刺标签或文件名，沿用当期标准并在模块生成器中显式设置；不要另造一套格式。
+生成脚本应同时写入模块归档目录和 `global/source-materials/test-cases/`。如项目采用其他冲刺标签或文件名，沿用当期标准并在模块生成器中显式设置；不要另造一套格式。
 
 审计必须覆盖：
 

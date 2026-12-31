@@ -71,22 +71,20 @@ tests/test-league-platform-ai/
 │       ├── history-requirements/       # 历史轮次 PRD（新版到来时旧版移到这里）
 │       ├── test-plan/                  # 历次冲刺测试方案
 │       ├── template/                   # 功能测试用例-模板.xlsx、测试方案模板.md
-│       ├── test-cases/                 # functional- / script-test-cases/
-│       ├── analysis-docs/              # 全局架构报告、ER 图、追溯矩阵、接口测试框架设计
+│       ├── test-cases/                 # 功能用例 Excel 全局汇总（含 functional-test-cases/）
+│       ├── analysis-docs/              # 全局架构报告、ER 图、追溯矩阵
 │       ├── api-docs/                   # Vegas2.0 接口错误码；league-api-definition/（嵌套仓库，只 pull）
 │       ├── automation-contracts/       # 历史接口契约资料（供旧接口复用回顾）
-│       └── database-docs/              # 数据库设计文档与历史 DDL 快照归档；database.toml（不入仓）
+│       └── database-docs/              # 数据库设计文档；database.toml（不入仓）
 ├── modules/MOD-xx-.../                 # 按模块组织的全部产物（见 §3）
-├── test-cases/                         # 功能用例 Excel 的全局汇总
-├── .codex/skills/                      # 全部 Skill（见 §2）
-├── .claude/skills/                     # 仅同步了 4 个 OpenSpec skill
+├── .agents/skills/                     # 跨宿主共享 Skill（如 league-platform-kb）
+├── .codex/skills/                      # 主力工作流 Skill（见 §2）
 └── tools/
     ├── db_schema/                      # 实库只读元数据/字典 CLI（db_inspect.py，缓存于 .cache/db-schema/）
     └── dingtalk_wiki/                  # 钉钉知识库按需抓取工具
 ```
 
-- **所有 Skill 都在 `.codex/skills/`**。在 Claude Code 里使用时直接读取 `.codex/skills/<name>/SKILL.md` 并照做，不要去找 `.claude/skills/`。
-- `.codex/skills/league-platform-kb/`（知识库抓取）与 `tools/`、`.agents/` 是进行中的未入仓内容，不是本流程的必需项。
+- **主力 Skill 都在 `.codex/skills/`**；`.agents/skills/league-platform-kb/` 为 Codex 与 Antigravity 共同扫描的跨宿主知识库抓取 Skill（与 `tools/` 为进行中的未入仓内容，不是本流程的必需项）。
 
 ---
 
@@ -103,7 +101,7 @@ tests/test-league-platform-ai/
 | `module-requirement-preanalysis` | `preanalysis/`：`01-context-pack.md`、`02-sentence-test-point-map.md`（RSU 映射）、`03-clarification-questions.md`、`context-cards/FC-*`、`data-closures/DC-*`、`preanalysis-manifest.json` | 不改写需求原文；`validate_preanalysis.py` 强校验 |
 | `rsu-test-point-generation` | `test-points/` 模块测试点 | 父 Runner + 零工具 Worker；一候选一 TP；只以需求/已确认规则为边界 |
 | `tp-test-case-generation` | `test-cases/` 用例 Markdown | SQL 一次规划、简单 TP 批量、复杂 TP 隔离 |
-| `testcase-excel-converter` / `sql-md-merger` / `tp-test-plan-conversion` | Excel / SQL 汇总 / 方案片段 | 纯格式转换，不改内容 |
+| `testcase-excel-converter` / `tp-test-plan-conversion` | Excel / 方案片段 | 纯格式转换，不改内容 |
 
 **链 B · 接口测试四件套**（当前主力，产出：单接口分析 → 方案 → 设计 → 测试仓脚本）
 
@@ -122,7 +120,7 @@ tests/test-league-platform-ai/
 | Skill | 产物（`modules/<模块>/functional-test/`） | 要点 |
 |---|---|---|
 | `functional-residual-test-point` | `01-迭代深度分析报告.md`（内部底稿）、`module-test-points/01-迭代测试点.md`（对外评审） | 以 RSU 为分母逐句对账；剥离接口已覆盖的纯后端逻辑；对外文档不得出现 `类别 A/B/C`、`RSU-`、`API-`、`Q-` 等内部代号 |
-| `functional-residual-test-case` | `module-test-cases/测试用例-<模块>-第N轮冲刺.xlsx` + 同步到 `test-cases/` | `xlsxwriter` 生成，标准 10 列；测试点与用例默认 1:1 |
+| `functional-residual-test-case` | `module-test-cases/测试用例-<模块>-第N轮冲刺.xlsx` + 同步到 `global/source-materials/test-cases/` | `xlsxwriter` 生成，标准 10 列；测试点与用例默认 1:1 |
 
 ### 2.2 接口测试的关键原则
 

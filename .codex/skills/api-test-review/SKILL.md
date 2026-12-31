@@ -1,6 +1,6 @@
 ---
 name: api-test-review
-description: 全阶段 API 测试审核助手。可在测试方案（api-test-plan）、自动化设计（api-test-automation-design）与实施交付（api-test-implementation）任一阶段独立介入，按“原始需求追溯 + 跨接口横向一致性 + liuyi 四维价值审讯 + 仓库规范与机械门禁”深度审核漏测点、样板膨胀、工程冲突与实现偏差，客观区分必改项与合理保留项（不硬挑刺）。
+description: 全阶段 API 测试审核助手。可在测试方案（api-test-plan）、自动化设计（api-test-automation-design）与实施交付（api-test-implementation）任一阶段独立介入，按“原始需求追溯 + 跨接口横向一致性 + 四维价值审讯 + 仓库规范与机械门禁”深度审核漏测点、样板膨胀、工程冲突与实现偏差，客观区分必改项与合理保留项（不硬挑刺）。
 ---
 
 # API 测试全阶段审核助手（`api-test-review`）
@@ -16,7 +16,7 @@ description: 全阶段 API 测试审核助手。可在测试方案（api-test-pl
 | 阶段模式 | 触发对象 | 必读上游真值（只读核源） | 核心审核目标 |
 | --- | --- | --- | --- |
 | **`plan`（测试方案阶段）** | `api-test-plan.md`（单接口或同模块全量 `interfaces/API-*`） | 子模块/父模块 `00-module-requirement-pack.md`、共享条款、原型记录、`03-clarification-questions.md`、`interface-analysis.md`、OpenAPI、实库结构缓存 | 核查需求覆盖漏点、对偶/状态全分区、反代码妥协预期、反样板膨胀（拦截无价值测试点）及跨接口口径一致 |
-| **`design`（自动化设计阶段）** | `api-test-automation-plan.md` + `api-query-oracle.sql` | 对应 `api-test-plan.md`、`interface-analysis.md`、`api-test-automation-design/SKILL.md`、同模块其他 `API-*` 自动化方案、`AGENTS.md` | 核查 TP 全追溯与条数对账、**`liuyi` 四维价值审讯**（每个非主处理函数/传参是否确有必要）、SQL/Excel 纯净性及同模块跨方案工程一致性 |
+| **`design`（自动化设计阶段）** | `api-test-automation-plan.md` + `api-query-oracle.sql` | 对应 `api-test-plan.md`、`interface-analysis.md`、`api-test-automation-design/SKILL.md`、同模块其他 `API-*` 自动化方案、`AGENTS.md` | 核查 TP 全追溯与条数对账、**四维价值审讯**（每个非主处理函数/传参是否确有必要）、SQL/Excel 纯净性及同模块跨方案工程一致性 |
 | **`impl`（自动化实施/执行后阶段）** | `test_*.py`、`conftest.py`、`接口测试用例_*.xlsx`、`data/init/*.xlsx` | 已审核 `api-test-automation-plan.md`、`api-test-implementation/SKILL.md`、`代码编写规则.md`、`audit_test_module.py`、执行日志 | 核查机械 AST 门禁、Excel 三重读回、TP 落地无漏项、权威预期未妥协、SQL 排版与 `toto_dict` 复用、双轮串行零残留及结构规范 |
 
 ---
@@ -50,14 +50,14 @@ description: 全阶段 API 测试审核助手。可在测试方案（api-test-pl
 
 ### 3.2 阶段二：`design`（`api-test-automation-plan.md` + `api-query-oracle.sql` 审核）
 
-1. **`liuyi` 四维价值审讯（逐一审查每个非主处理函数与非默认入参）**：
+1. **四维价值审讯（逐一审查每个非主处理函数与非默认入参）**：
    对方案中出现的每一个辅助处理函数（如 `set_param`、`set_random`、`assert_*_repeat`、`assert_*_read_only`、`assert_*_tz_window` 等）及每一个声明 `data_bff` 的函数，必须依次拷问 4 问：
    - **维度 1（真实检出价值）**：它测的场景在生产中是否真的可能出 Bug，且未被现有主用例覆盖？（例：`assert_*_tz_window` 能在 `2024`/`2088` 远时间样本全绿时精准抓出容器 UTC 时区 Bug → **高价值**；类型错配/整型位数溢出/0 字节空 body、`unknownParam='123'`、独立 DTO 伪造不存在字段、纯 `SELECT` GET 连查 → **非业务健壮性/极低价值，裁剪**。）
    - **维度 2（静态机制不可替代性）**：能不能直接通过 `data/init` 静态基线 + Excel 参数列表达？（检查：GET 参数 Sheet 是否已去掉 `|int` 并用 `write_string` 防大整数失真；写接口重复冲突是否已用 `data/init` 预置行覆盖。若静态可表达或已有等价覆盖 → **裁剪该函数**；若如动态时差窗 3 小时即过期、1000/3000 字超长随机串、平铺列拼嵌套后置 `None`/`[]` → **不可替代，保留**。）
-   - **维度 3（框架与 `liuyi` 极简契约合规性）**：
+   - **维度 3（框架与极简契约合规性）**：
      - 首参严格 `case_dict: CaseDict`、`test_<api>` 严格 1 行、无 `restore` 开关、无 `_` 私有微函数、无动态覆写 `预期['message']`、无跨接口调用、无多线程并发；
      - **0 无用 `data_bff` 且禁用 `__defaults__` 反射**：严禁使用 `DataBff.login.__defaults__[0]` 反射默认参数；仅允许在两类正当场景声明 `data_bff: DataBff`：① 写接口在 `yield` 后读取框架原生 `data_bff.username`；② 满足三类架构准入条件（写接口缓存更新/失效、写接口异步队列/状态机流转、特殊 GET 缓存失效实时读回/懒初始化写库/有状态游标）且实际调用 `data_bff.session`；
-     - **反巨型单函数与反擅删共享审计**：避免把 40+ 条参数校验失败用例全部塞进一个 80+ 行重型总函数陪跑全库多表快照（按 `liuyi` 风格拆出轻量单参 `assert_*_fail`）；严禁在 Python 重复硬编码 `data/init` 全量主键元组；严禁 `DELETE` `toto_operation_record`/`audit_*`/`revinfo` 等共享审计表；
+     - **反巨型单函数与反擅删共享审计**：避免把 40+ 条参数校验失败用例全部塞进一个 80+ 行重型总函数陪跑全库多表快照（按成功与失败分流拆出轻量单参 `assert_*_fail`）；严禁在 Python 重复硬编码 `data/init` 全量主键元组；严禁 `DELETE` `toto_operation_record`/`audit_*`/`revinfo` 等共享审计表；
      - SQL 主干纯净（顶层 `*_SQL` 无 `WHERE`/`ORDER BY`/`LIMIT`）、排序交由 MySQL `ORDER BY`、优先 `LEFT JOIN toto_dict`、长 SQL 采用三引号美化排版。
    - **维度 4（防抖与环境前提自洽性）**：动态时间窗是否留足安全缓冲（如 `±30m..±180m`，既防跨秒抖动又稳落 `< 8h` 时差窗）、是否使用数据库时钟（`UTC_TIMESTAMP() + 8h`）防本机偏差、是否写明环境前提与精确 `finally` 清理。
 2. **计划 ↔ 自动化方案追溯与数学对账**：

@@ -176,7 +176,7 @@ word/media/*
 ### 步骤 1：inspect
 
 ```powershell
-py -3 "<SkillDir>/scripts/document_split_orchestrator.py" inspect --config "<config.json>"
+py -3 "<SkillDir>/scripts/document_split_orchestrator.py" inspect --config "<config.json>" [--sprint <轮次>]
 ```
 
 检查：
@@ -187,6 +187,10 @@ py -3 "<SkillDir>/scripts/document_split_orchestrator.py" inspect --config "<con
 - 模块目录树是否正确。
 - 映射行号是否合理。
 - 是否存在 unmapped / ambiguous。
+- **按冲刺增量拆分时必须传 `--sprint <轮次>`（如 `--sprint 16`）执行双信号核对**：同时扫描正文/标题中的 **背景色标记（`✅`/`⭐`）** 与 **冲刺轮次标注（如 `（16）`/`(16)`/`（十六）`/`（第16轮冲刺）`）**，并按当前 `write_scope` 核查实际写入覆盖：
+  - `both` / `inherited-tag+mark` / `inherited-tag`：本节或父节具备本轮次标注，确认所有此类章节均已被目标模块目录覆盖（若出现 `NOT_IN_MODULES` / `WARNING` 须先补目录或调整 `write_scope`）；
+  - `sprint-tag-only` 及正文级 `WARNING`（`unmarked_body_lines`）：带本轮次标注但缺少 `✅`/`⭐`（大概率是 PM 漏涂背景色），先核实补标再拆分；
+  - `mark-only`：有 `✅`/`⭐` 但无轮次标注（区分历史/误涂单字底色与未标轮次的权限表更新，如 `添加角色`）。
 
 ### 步骤 2：plan
 

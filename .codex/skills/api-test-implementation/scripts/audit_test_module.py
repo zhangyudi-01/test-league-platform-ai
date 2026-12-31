@@ -104,7 +104,7 @@ def _check_sql_text(test_name: str, raw_sql: str, errors: list[str]) -> None:
     if banned_funcs:
         errors.append(
             f'[禁止SQL复杂函数] {test_name} 的 SQL 中使用了复杂函数 {sorted(set(banned_funcs))}；'
-            '请遵循 liuyi 简洁 SQL 风格，仅用直观的 IF()/CONCAT()，嵌套结构在 for r in rows 中用短 SQL 或 r.pop() 处理'
+            '请遵循简洁 SQL 风格，仅用直观的 IF()/CONCAT()，嵌套结构在 for r in rows 中用短 SQL 或 r.pop() 处理'
         )
     has_join = bool(re.search(r'\bJOIN\b', cleaned, re.IGNORECASE))
     is_crammed_single = len(sql_lines) == 1 and (len(cleaned) > 240 or (has_join and len(cleaned) > 160))
@@ -301,7 +301,7 @@ def _audit_handler_signature(
         if phys_lines > 75:
             errors.append(
                 f'[单处理函数过度膨胀] {func.name} 物理行数达 {phys_lines} 行（写接口单函数上限 75 行），'
-                '请按 liuyi 风格拆出轻量单参失败校验函数，避免所有失败用例陪跑重型多表快照'
+                '请拆出轻量单参失败校验函数，避免所有失败用例陪跑重型多表快照'
             )
 
     for node in ast.walk(func):
@@ -787,7 +787,7 @@ def audit_workbooks(
                     elif target_key and target_key not in param_sheet_keys and notes is not None:
                         notes.append(
                             f'[非契约字段set_param人工复核提示] 第 {idx} 条用例 ({c.get("测试内容")}) 用 set_param 注入了不在参数 Sheet 中的字段 {target_key!r}；'
-                            '请确认其非无价值的 GET unknownParam 或独立 DTO 不存在的伪造字段（liuyi 105 个脚本均仅对真实契约字段使用前置改参）'
+                            '请确认其非无价值的 GET unknownParam 或独立 DTO 不存在的伪造字段（仓库既有脚本实践均仅对真实契约字段使用前置改参）'
                         )
 
         expect = c.get('预期')

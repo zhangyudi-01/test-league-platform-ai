@@ -60,11 +60,210 @@ def normalize_title(value: str) -> str:
     value = re.sub(r"\\([_`*\[\]()#+.!-])", r"\1", value)
     value = value.replace("**", "")
     value = re.sub(r"[✅⭐]", "", value)
-    value = re.sub(r"[（(]\s*(?:十五|十四|十三|十二|十一|十|\d+)\s*[）)]", "", value)
+    value = re.sub(
+        r"[（(]\s*(?:第\s*)?(?:[二三四五六七八九]?十[一二三四五六七八九]?|\d+)\s*(?:轮\s*(?:冲刺)?|冲刺)?\s*[）)]",
+        "",
+        value,
+    )
     value = re.sub(r"^\s*[（(]?(?:\d+|[一二三四五六七八九十百千万]+)[）).、．.\-]\s*", "", value)
     value = re.sub(r"[（(]\s*(?:增|新增|改|修改|删|删除|原|旧|新)\s*[）)]", "", value)
     value = re.sub(r"\s+", " ", value)
     return value.strip()
+
+
+_ZH_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_INT_TO_ZH = {v: k for k, v in _ZH_DIGITS.items()}
+
+
+def normalize_sprint_number(sprint: str | int) -> tuple[int, str]:
+    if isinstance(sprint, bool):
+        raise SplitError(f"Invalid sprint number: {sprint!r}")
+    if isinstance(sprint, int):
+        num = sprint
+    else:
+        raw = str(sprint or "").strip()
+        raw = re.sub(r"^[（(\s]+|[）)\s]+$", "", raw).strip()
+        raw = re.sub(r"^第\s*", "", raw)
+        raw = re.sub(r"\s*(?:轮\s*(?:冲刺)?|冲刺)$", "", raw).strip()
+        if not raw:
+            raise SplitError(f"Invalid sprint number: {sprint!r}")
+        if raw.isdigit():
+            num = int(raw)
+        elif raw == "十":
+            num = 10
+        elif "十" in raw:
+            left, right = raw.split("十", 1)
+            tens = 1 if left == "" else _ZH_DIGITS.get(left, -1)
+            ones = 0 if right == "" else _ZH_DIGITS.get(right, -1)
+            if tens < 1 or ones < 0:
+                raise SplitError(f"Invalid sprint number: {sprint!r}")
+            num = tens * 10 + ones
+        elif raw in _ZH_DIGITS:
+            num = _ZH_DIGITS[raw]
+        else:
+            raise SplitError(f"Invalid sprint number: {sprint!r}")
+    if not (1 <= num <= 99):
+        raise SplitError(f"Sprint number out of supported range 1..99: {sprint!r}")
+    if num < 10:
+        zh = _INT_TO_ZH[num]
+    elif num == 10:
+        zh = "十"
+    elif num < 20:
+        zh = "十" + _INT_TO_ZH[num - 10]
+    else:
+        tens, ones = divmod(num, 10)
+        zh = _INT_TO_ZH[tens] + "十" + (_INT_TO_ZH[ones] if ones else "")
+    return num, zh
+
+
+def build_sprint_tag_regex(sprint: str | int) -> re.Pattern[str]:
+    num, zh = normalize_sprint_number(sprint)
+    return re.compile(rf"[（(]\s*(?:第\s*)?(?:{num}|{re.escape(zh)})\s*(?:轮\s*(?:冲刺)?|冲刺)?\s*[）)]")
+
+
+def _is_fully_struck_line(text: str) -> bool:
+    s = re.sub(r"^\s*(?:(?:#{1,6}\s+)|(?:[-*+]\s+)|(?:\d+\.\s+))", "", text).strip()
+    s = re.sub(r"^\*+|\*+$", "", s).strip()
+    return s.startswith("~~") and s.endswith("~~") and len(s) > 4 and "~~" not in s[2:-2]
+
+
+def audit_sprint_headings(
+    source: "DocumentSource",
+    scope_resolver: "ScopeResolver",
+    plan_modules: list[dict[str, Any]],
+    sprint: str | int,
+    *,
+    write_scope: str = "direct",
+) -> dict[str, Any]:
+    """Dual-signal audit combining ✅/⭐ marks and sprint tags like （16）/（十六） across scoped headings."""
+    num, zh = normalize_sprint_number(sprint)
+    tag_re = build_sprint_tag_regex(num)
+    written_ranges: list[tuple[int, int, str]] = []
+    for mod in plan_modules:
+        rng = mod.get("range")
+        if not rng:
+            continue
+        if write_scope == "all":
+            eff = rng
+        elif write_scope == "leaf":
+            if not mod.get("is_leaf"):
+                continue
+            eff = rng
+        elif write_scope == "direct":
+            if not (mod.get("is_leaf") or mod.get("direct_body_range")):
+                continue
+            eff = mod["direct_body_range"] if mod.get("direct_body_range") else rng
+        else:
+            raise SplitError(f"Unsupported write scope: {write_scope}")
+        written_ranges.append((eff["start_line"], eff["end_line"], mod["module_id"]))
+
+    items: list[dict[str, Any]] = []
+    unmarked_body_lines: list[dict[str, Any]] = []
+    for heading in scope_resolver.headings_in_scope():
+        direct_start, direct_end = source.direct_range_for(heading)
+        direct_lines = source.lines_text[direct_start:direct_end]
+        full_lines = source.lines_text[heading.line_index : heading.end_line_index_exclusive]
+
+        clean_title = heading.title.replace("**", "").replace("\u00a0", " ")
+        heading_struck = _is_fully_struck_line(clean_title)
+        heading_tag = False if heading_struck else bool(tag_re.search(clean_title))
+        ancestor_tag = any(
+            (not _is_fully_struck_line(a.title.replace("**", "")))
+            and bool(tag_re.search(a.title.replace("**", "").replace("\u00a0", " ")))
+            for a in heading.ancestors
+        )
+
+        scope_range = scope_resolver.scope_for_heading(heading)
+        ancestors = source.relative_ancestors(heading, scope_range.scope_heading if scope_range else None)
+        heading_path = " > ".join(ancestors + [heading.normalized_title])
+
+        direct_body_tag_lines = 0
+        direct_check_count = 0
+        direct_star_count = 0
+        section_unmarked_body: list[dict[str, Any]] = []
+        for offset, raw_ln in enumerate(direct_lines):
+            clean_ln = raw_ln.replace("**", "").replace("\u00a0", " ")
+            if _is_fully_struck_line(clean_ln):
+                continue
+            ln_checks = raw_ln.count("✅")
+            ln_stars = raw_ln.count("⭐")
+            direct_check_count += ln_checks
+            direct_star_count += ln_stars
+            if offset > 0 and tag_re.search(clean_ln):
+                direct_body_tag_lines += 1
+                if (ln_checks + ln_stars) == 0:
+                    entry = {
+                        "line": direct_start + offset + 1,
+                        "path": heading_path,
+                        "text": clean_ln.strip()[:140],
+                    }
+                    section_unmarked_body.append(entry)
+                    unmarked_body_lines.append(entry)
+
+        subtree_has_mark = any(
+            (not _is_fully_struck_line(ln.replace("**", ""))) and ("✅" in ln or "⭐" in ln)
+            for ln in full_lines
+        )
+
+        has_own_tag = heading_tag or direct_body_tag_lines > 0
+        has_direct_mark = (direct_check_count + direct_star_count) > 0
+        has_inherited_tag = ancestor_tag and not heading_struck
+        if not has_own_tag and not has_direct_mark and not has_inherited_tag:
+            continue
+        if has_own_tag and (has_direct_mark or subtree_has_mark):
+            signal = "both"
+        elif has_own_tag:
+            signal = "sprint-tag-only"
+        elif has_inherited_tag and has_direct_mark:
+            signal = "inherited-tag+mark"
+        elif has_inherited_tag:
+            signal = "inherited-tag"
+        else:
+            signal = "mark-only"
+
+        covered_by = [mid for start, end, mid in written_ranges if start <= heading.start_line <= end]
+        is_pure_container = (
+            direct_end < heading.end_line_index_exclusive
+            and not source.has_body_content(direct_start, direct_end)
+        )
+        has_written_descendant = any(
+            heading.start_line < start <= heading.end_line for start, _end, _mid in written_ranges
+        )
+        items.append(
+            {
+                "line": heading.start_line,
+                "level": heading.level,
+                "title": heading.title,
+                "path": heading_path,
+                "signal": signal,
+                "check_count": direct_check_count,
+                "star_count": direct_star_count,
+                "heading_tag": heading_tag,
+                "body_tag_lines": direct_body_tag_lines,
+                "unmarked_body_tag_lines": section_unmarked_body,
+                "is_pure_container": is_pure_container,
+                "has_written_descendant": has_written_descendant,
+                "covered_by": covered_by,
+            }
+        )
+
+    sprint_signals = {"both", "sprint-tag-only", "inherited-tag+mark", "inherited-tag"}
+    return {
+        "sprint": num,
+        "chinese_sprint": zh,
+        "write_scope": write_scope,
+        "items": items,
+        "sprint_tag_only": [it for it in items if it["signal"] == "sprint-tag-only"],
+        "unmarked_body_lines": unmarked_body_lines,
+        "mark_only": [it for it in items if it["signal"] == "mark-only"],
+        "uncovered_sprint_sections": [
+            it
+            for it in items
+            if it["signal"] in sprint_signals
+            and not it["covered_by"]
+            and not (it["is_pure_container"] and it["has_written_descendant"])
+        ],
+    }
 
 
 def strip_closing_hashes(title: str) -> str:
